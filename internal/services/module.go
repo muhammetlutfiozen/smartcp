@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 
 	"gorm.io/gorm"
@@ -100,6 +101,12 @@ type SaveInput struct {
 // Masked values are treated as "unchanged" and never overwrite a real secret.
 func (s *ModuleService) Save(ctx context.Context, in SaveInput) error {
 	kind := modules.Kind(in.Kind)
+	if kind == modules.KindServer {
+		// Provisioning modules carry no shared configuration: their credentials
+		// belong to individual server records. Writing one here would create a
+		// row nothing ever reads.
+		return httpx.BadRequest("Sunucu modülleri Sunucular sayfasından yapılandırılır")
+	}
 	meta, err := s.metaFor(kind, in.Module)
 	if err != nil {
 		return err
@@ -194,6 +201,12 @@ func (s *ModuleService) Save(ctx context.Context, in SaveInput) error {
 		}
 	}
 
+	if kind == modules.KindAddon && in.Active {
+		if err := s.c.AddonModules.Activate(ctx, in.Module); err != nil {
+			return err
+		}
+	}
+
 	s.c.Activity.Recordf(ctx, "module.configure", "module", 0,
 		"%s modülü yapılandırıldı (%s)", meta.DisplayName, in.Kind)
 	return nil
@@ -278,6 +291,47 @@ func (s *ModuleService) Test(ctx context.Context, kind, name string) (string, er
 		}
 		return "Ödeme modülü yapılandırması geçerli", nil
 
+	case modules.KindFraud:
+		mod, err := s.c.Registry.Fraud(name)
+		if err != nil {
+			return "", httpx.NotFound(err.Error())
+		}
+		var row models.AddonModule
+		if err := s.c.DB.WithContext(ctx).Where("module = ?", name).First(&row).Error; err != nil {
+			return "", httpx.BadRequest("Önce modülü yapılandırın")
+		}
+		// A harmless probe order: the point is to prove the credentials and
+		// the rule set answer, not to judge this particular request.
+		result, err := mod.Screen(ctx, modules.FraudRequest{
+			Config: modules.FraudConfig{
+				Module: name,
+				Params: modules.Params(s.c.Cipher.DecryptMap(row.Settings)),
+			},
+			IPAddress: "8.8.8.8", Email: "test@example.com", Amount: "1",
+			Currency: s.c.Pricing.Default(ctx).Code, Country: "TR",
+		})
+		if err != nil {
+			return "", httpx.BadRequest("Risk taraması başarısız: " + err.Error())
+		}
+		return fmt.Sprintf("Risk taraması çalıştı (karar: %s, skor: %.0f)",
+			result.Decision, result.Score), nil
+
+	case modules.KindAddon:
+		if _, err := s.c.Registry.Addon(name); err != nil {
+			return "", httpx.NotFound(err.Error())
+		}
+		var row models.AddonModule
+		if err := s.c.DB.WithContext(ctx).Where("module = ?", name).First(&row).Error; err != nil {
+			return "", httpx.BadRequest("Önce modülü yapılandırın")
+		}
+		if err := s.c.AddonModules.Activate(ctx, name); err != nil {
+			return "", err
+		}
+		return "Eklenti yapılandırması geçerli", nil
+
+	case modules.KindServer:
+		return "", httpx.BadRequest("Sunucu modülleri Sunucular sayfasından test edilir")
+
 	default:
 		return "", httpx.BadRequest("Bu modül tipi için test desteklenmiyor")
 	}
@@ -286,6 +340,26 @@ func (s *ModuleService) Test(ctx context.Context, kind, name string) (string, er
 // Toggle enables or disables a configured module.
 func (s *ModuleService) Toggle(ctx context.Context, kind, name string, active bool) error {
 	switch modules.Kind(kind) {
+	case modules.KindServer:
+		return httpx.BadRequest("Sunucu modülleri Sunucular sayfasından yönetilir")
+
+	case modules.KindAddon:
+		if active {
+			// Activation may fail (a missing dependency, an unreachable
+			// service); the module then stays off rather than half enabled.
+			if err := s.c.AddonModules.Activate(ctx, name); err != nil {
+				return err
+			}
+		}
+		if err := s.c.DB.WithContext(ctx).Model(&models.AddonModule{}).
+			Where("module = ?", name).Update("active", active).Error; err != nil {
+			return err
+		}
+		if !active {
+			s.c.AddonModules.Deactivate(ctx, name)
+		}
+		return nil
+
 	case modules.KindGateway:
 		return s.c.DB.WithContext(ctx).Model(&models.Gateway{}).
 			Where("module = ?", name).Update("active", active).Error

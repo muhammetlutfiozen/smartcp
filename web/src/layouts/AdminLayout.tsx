@@ -4,11 +4,20 @@ import {
   LayoutDashboard, Users, Server, Globe, Receipt, ShoppingCart, LifeBuoy,
   Package, Boxes, BarChart3, Settings, Search, Bell, ScrollText, Percent,
   Handshake, Megaphone, HardDrive, Clock, Wrench, FileText, CalendarDays,
+  Key, Kanban, FileBarChart, Puzzle,
 } from 'lucide-react'
 import { Shell, type NavSection } from './Shell'
+import { useAddonPages } from '@/pages/admin/Addons'
 import { NotificationBell } from '@/components/NotificationBell'
 import { fetchData } from '@/lib/api'
 import { Input } from '@/components/ui'
+
+/** ADDON_ICONS maps the icon name an addon declares to a rendered glyph. */
+const ADDON_ICONS: Record<string, React.ReactNode> = {
+  key: <Key className="size-4" />,
+  kanban: <Kanban className="size-4" />,
+  'file-chart': <FileBarChart className="size-4" />,
+}
 
 /** counters powers the sidebar badges: the queues staff must clear. */
 interface DashboardCounts {
@@ -31,6 +40,10 @@ export function AdminLayout() {
     staleTime: 30_000,
   })
   const counts = data?.counts
+
+  // Addon modules contribute their own screens; the sidebar shows whatever is
+  // enabled rather than a hard-coded list.
+  const { data: addonPages } = useAddonPages()
 
   const sections: NavSection[] = [
     {
@@ -78,6 +91,18 @@ export function AdminLayout() {
       ],
     },
   ]
+
+  if (addonPages && addonPages.length > 0) {
+    sections.push({
+      title: 'Eklentiler',
+      items: addonPages.map((page) => ({
+        to: `/admin/eklentiler/${page.slug}`,
+        label: page.title,
+        icon: ADDON_ICONS[page.icon] ?? <Puzzle className="size-4" />,
+        permission: page.permission,
+      })),
+    })
+  }
 
   return (
     <Shell

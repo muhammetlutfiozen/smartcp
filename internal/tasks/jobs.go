@@ -102,6 +102,11 @@ func (s *Scheduler) registerDefaults() {
 		Run:         s.pipeMail,
 	})
 	s.Register(Task{
+		Name: "addons.cron", Title: "Eklenti Görevleri", Schedule: "0 15 7 * * *",
+		Description: "Zamanlanmış işi olan etkin eklentilere sıra verir.",
+		Run:         s.runAddons,
+	})
+	s.Register(Task{
 		Name: "system.cleanup", Title: "Günlük Temizliği", Schedule: "0 0 1 * * 0",
 		Description: "Eski günlük kayıtlarını, oturumları ve bağlanmamış dosyaları temizler.",
 		Run:         s.cleanup,
@@ -607,3 +612,16 @@ func maxInt(v, min int) int {
 
 // ensure decimal stays referenced for future monetary task additions.
 var _ = decimal.Zero
+
+// runAddons gives every active addon that implements CronAware a turn. One
+// addon failing is reported, not fatal: the others still run.
+func (s *Scheduler) runAddons(ctx context.Context) (Result, error) {
+	ran, err := s.svc.AddonModules.RunCron(ctx)
+	result := Result{Processed: ran}
+	if err != nil {
+		result.Message = err.Error()
+		return result, err
+	}
+	result.Message = fmt.Sprintf("%d eklenti görevi çalıştı", ran)
+	return result, nil
+}

@@ -335,3 +335,17 @@ type MigrationRun struct {
 
 // TableName pins the table name.
 func (MigrationRun) TableName() string { return "migration_runs" }
+
+// AddonRecord is one document belonging to an addon module. Addons persist
+// their data here instead of creating their own tables, so installing or
+// removing one never changes the schema.
+type AddonRecord struct {
+	Base
+	Module     string  `gorm:"size:64;index:idx_addon_record,unique" json:"module"`
+	Collection string  `gorm:"size:64;index:idx_addon_record,unique" json:"collection"`
+	Key        string  `gorm:"size:190;index:idx_addon_record,unique" json:"key"`
+	Data       JSONMap `gorm:"type:text" json:"data"`
+}
+
+// TableName pins the table name.
+func (AddonRecord) TableName() string { return "addon_records" }

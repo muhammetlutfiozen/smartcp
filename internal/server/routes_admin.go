@@ -264,6 +264,11 @@ func mountAdmin(api chi.Router, adm *admin.Handler, authn *middleware.Authentica
 		a.With(middleware.RequirePermission("modules.manage")).Post("/modules/test", adm.TestModule)
 		a.With(middleware.RequirePermission("modules.manage")).Post("/modules/toggle", adm.ToggleModule)
 
+		// Addon modules contribute their own screens; each action is gated by
+		// the permission the addon declares on the page it belongs to.
+		a.Get("/addon-pages", adm.AddonPages)
+		a.Post("/addons/{module}/{action}", adm.AddonAction)
+
 		// Staff and access control
 		a.With(middleware.RequirePermission("staff.view")).Get("/staff", adm.Staff)
 		a.With(middleware.RequirePermission("staff.view")).Get("/roles", adm.Roles)

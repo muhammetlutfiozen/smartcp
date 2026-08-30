@@ -51,6 +51,10 @@ func Router(svc *services.Container, cfg *config.Config, scheduler *tasks.Schedu
 		api.Get("/health", pub.Health)
 		api.Get("/bootstrap", pub.Bootstrap)
 
+		// Licensed software checks its key here. It is rate limited because the
+		// key is the only credential the caller presents.
+		api.With(loginLimiter.Middleware).Post("/license/check", pub.LicenseCheck)
+
 		mountAuth(api, pub, loginLimiter, strictLimiter)
 		mountPublic(api, pub, authn)
 		mountWebhooks(api, pub)

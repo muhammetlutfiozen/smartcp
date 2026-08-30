@@ -53,6 +53,7 @@ type Container struct {
 	Exports      *ExportService
 	Bundles      *BundleService
 	Addons       *AddonService
+	AddonModules *AddonModuleService
 	MailPipe     *MailPipeService
 	Landing      *LandingService
 }
@@ -98,6 +99,7 @@ func New(db *database.DB, cfg *config.Config, log *slog.Logger) (*Container, err
 	c.Exports = &ExportService{c: c}
 	c.Bundles = &BundleService{c: c}
 	c.Addons = &AddonService{c: c}
+	c.AddonModules = &AddonModuleService{c: c}
 	c.MailPipe = &MailPipeService{c: c}
 	c.Landing = &LandingService{c: c}
 

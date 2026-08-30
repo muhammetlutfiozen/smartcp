@@ -33,7 +33,7 @@ func Entities() []any {
 		&models.AffiliateWithdrawal{}, &models.AffiliateClick{},
 		&models.Setting{}, &models.LandingBlock{}, &models.EmailTemplate{}, &models.EmailLog{},
 		&models.CustomField{}, &models.CustomFieldValue{},
-		&models.ActivityLog{}, &models.ModuleLog{}, &models.ModuleQueue{}, &models.AddonModule{},
+		&models.ActivityLog{}, &models.ModuleLog{}, &models.ModuleQueue{}, &models.AddonModule{}, &models.AddonRecord{},
 		&models.NotificationRule{}, &models.Notification{},
 		&models.Todo{}, &models.CalendarEvent{}, &models.Attachment{},
 		&models.CronTaskRun{}, &models.LoginAttempt{}, &models.RefreshToken{}, &models.IPBan{},

@@ -5,6 +5,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/go-chi/chi/v5"
+
 	"github.com/smartcp/smartcp/internal/auth"
 	"github.com/smartcp/smartcp/internal/handlers"
 	"github.com/smartcp/smartcp/internal/httpx"
@@ -503,4 +505,66 @@ func respond(w http.ResponseWriter, r *http.Request, data any, err error) {
 		return
 	}
 	httpx.OK(w, data)
+}
+
+// AddonPages lists the admin screens the active addon modules contribute, so
+// the panel can build its navigation from what is actually enabled.
+func (h *Handler) AddonPages(w http.ResponseWriter, r *http.Request) {
+	actor := auth.FromRequest(r)
+	pages := h.svc.AddonModules.Pages(r.Context())
+
+	// A staff member is only shown the screens they could open.
+	visible := make([]services.AddonPageView, 0, len(pages))
+	for _, page := range pages {
+		if page.Permission == "" || actor.Can(page.Permission) {
+			visible = append(visible, page)
+		}
+	}
+	httpx.OK(w, visible)
+}
+
+// AddonAction runs one action of an addon module. The addon's own page
+// permission is applied here: an addon that contributes a screen gated behind
+// "reports.view" must not be reachable by someone without it.
+func (h *Handler) AddonAction(w http.ResponseWriter, r *http.Request) {
+	module := chi.URLParam(r, "module")
+	action := chi.URLParam(r, "action")
+
+	// Pages only exist for addons that are registered and active; a missing or
+	// disabled one is reported as such by Invoke rather than as a permission
+	// problem, which would send an operator looking in the wrong place.
+	pages := h.svc.AddonModules.Pages(r.Context())
+	actor := auth.FromRequest(r)
+	var found, allowed bool
+	for _, page := range pages {
+		if page.Module != module {
+			continue
+		}
+		found = true
+		if page.Permission == "" || actor.Can(page.Permission) {
+			allowed = true
+			break
+		}
+	}
+	if found && !allowed {
+		httpx.Error(w, r, httpx.Forbidden("Bu eklenti için yetkiniz yok"))
+		return
+	}
+
+	payload := map[string]any{}
+	if r.ContentLength > 0 {
+		if err := httpx.Decode(r, &payload); err != nil {
+			httpx.Error(w, r, err)
+			return
+		}
+	}
+
+	result, err := h.svc.AddonModules.Invoke(r.Context(), module, action, payload)
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	h.svc.Activity.Recordf(r.Context(), "addon.action", "addon", 0,
+		"%s eklentisinde %s işlemi çalıştırıldı", module, action)
+	httpx.OK(w, result)
 }

@@ -59,6 +59,7 @@ const AdminLogs = lazy(() => import('@/pages/admin/Logs'))
 const AdminAutomation = lazy(() => import('@/pages/admin/Automation'))
 const AdminAffiliates = lazy(() => import('@/pages/admin/Affiliates'))
 const AdminContent = lazy(() => import('@/pages/admin/Content'))
+const AdminAddons = lazy(() => import('@/pages/admin/Addons'))
 const AdminTransactions = lazy(() => import('@/pages/admin/Transactions'))
 const AdminSearch = lazy(() => import('@/pages/admin/Search'))
 const AdminProfile = lazy(() => import('@/pages/admin/Profile'))
@@ -161,6 +162,8 @@ export function App() {
           <Route path="urunler" element={<AdminProducts />} />
           <Route path="sunucular" element={<AdminServers />} />
           <Route path="moduller" element={<AdminModules />} />
+          <Route path="eklentiler" element={<AdminAddons />} />
+          <Route path="eklentiler/:slug" element={<AdminAddons />} />
           <Route path="ayarlar" element={<AdminSettings />} />
           <Route path="raporlar" element={<AdminReports />} />
           <Route path="gunlukler" element={<AdminLogs />} />

@@ -90,10 +90,16 @@ type FraudModule interface {
 	Screen(ctx context.Context, req FraudRequest) (FraudResult, error)
 }
 
-// AddonConfig carries an addon module's decrypted settings.
+// AddonConfig carries an addon module's decrypted settings together with the
+// host services it is allowed to use.
 type AddonConfig struct {
 	Module string
 	Params Params
+	// Store persists the addon's own records. It is never nil when the addon
+	// is invoked through the host; guard anyway in unit tests.
+	Store AddonStore
+	// Host exposes mail delivery and platform metrics.
+	Host AddonHost
 }
 
 // AddonPage is a UI surface an addon contributes to the admin area.
