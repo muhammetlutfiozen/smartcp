@@ -1,0 +1,394 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Lock, Unlock, KeyRound, Plus, Trash2, Save } from 'lucide-react'
+import { api, fetchData, ApiError } from '@/lib/api'
+import { date } from '@/lib/format'
+import { status } from '@/lib/status'
+import { PageHeader } from '@/layouts/Shell'
+import {
+  Badge, Button, Card, CardBody, Checkbox, Field, Input, LoadingBlock,
+  Select, Tabs, useToast,
+} from '@/components/ui'
+
+interface DomainResponse {
+  domain: {
+    id: number
+    domain: string
+    status: string
+    registrar: string
+    reg_date: string
+    expiry_date: string
+    next_due_date: string
+    auto_renew: boolean
+    registrar_lock: boolean
+    id_protection: boolean
+    nameservers: string[] | null
+  }
+  capabilities: string[]
+}
+
+interface DNSRecord {
+  id?: string
+  host: string
+  type: string
+  address: string
+  priority?: number
+  ttl?: number
+}
+
+export default function ClientDomainDetail() {
+  const { id } = useParams()
+  const toast = useToast()
+  const queryClient = useQueryClient()
+  const [tab, setTab] = useState('genel')
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['client', 'domain', id],
+    queryFn: () => fetchData<DomainResponse>(`/client/domains/${id}`),
+    enabled: !!id,
+  })
+
+  if (isLoading || !data) {
+    return (
+      <Card>
+        <LoadingBlock rows={8} />
+      </Card>
+    )
+  }
+
+  const { domain, capabilities } = data
+  const info = status('domain', domain.status)
+  const can = (capability: string) => capabilities.includes(capability)
+
+  const tabs = [
+    { id: 'genel', label: 'Genel' },
+    ...(can('nameservers') ? [{ id: 'ns', label: 'İsim sunucuları' }] : []),
+    ...(can('dns') ? [{ id: 'dns', label: 'DNS kayıtları' }] : []),
+  ]
+
+  return (
+    <>
+      <PageHeader
+        title={domain.domain}
+        breadcrumb={
+          <Link to="/panel/alan-adlari" className="hover:underline">
+            ← Alan Adlarım
+          </Link>
+        }
+        actions={
+          <Badge tone={info.tone} dot>
+            {info.label}
+          </Badge>
+        }
+      />
+
+      <Card>
+        <Tabs tabs={tabs} active={tab} onChange={setTab} />
+
+        {tab === 'genel' && (
+          <CardBody className="space-y-6">
+            <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+              <Detail label="Kayıt tarihi" value={date(domain.reg_date)} />
+              <Detail label="Bitiş tarihi" value={date(domain.expiry_date)} />
+              <Detail label="Sonraki ödeme" value={date(domain.next_due_date)} />
+              <Detail label="Kayıt firması" value={domain.registrar || '—'} />
+            </dl>
+
+            <div className="space-y-3 border-t border-[var(--border)] pt-5">
+              <AutoRenewToggle domainId={domain.id} enabled={domain.auto_renew} />
+              {can('registrar_lock') && (
+                <LockToggle domainId={domain.id} locked={domain.registrar_lock} />
+              )}
+              {can('epp') && <EPPCode domainId={domain.id} />}
+            </div>
+          </CardBody>
+        )}
+
+        {tab === 'ns' && <NameserverPanel domainId={domain.id} initial={domain.nameservers ?? []} />}
+        {tab === 'dns' && <DNSPanel domainId={domain.id} />}
+      </Card>
+    </>
+  )
+
+  function AutoRenewToggle({ domainId, enabled }: { domainId: number; enabled: boolean }) {
+    const mutation = useMutation({
+      mutationFn: (value: boolean) =>
+        api.post(`/client/domains/${domainId}/auto-renew`, { auto_renew: value }),
+      onSuccess: () => {
+        toast.success('Otomatik yenileme güncellendi')
+        void queryClient.invalidateQueries({ queryKey: ['client', 'domain', id] })
+      },
+      onError: (error) => toast.error('Güncellenemedi', describe(error)),
+    })
+
+    return (
+      <div className="flex items-center justify-between gap-4 rounded-lg border border-[var(--border)] p-3">
+        <div>
+          <p className="text-sm font-medium">Otomatik yenileme</p>
+          <p className="muted-text text-xs">
+            Kapatırsanız alan adı süresi dolduğunda yenilenmez.
+          </p>
+        </div>
+        <Checkbox
+          label=""
+          checked={enabled}
+          disabled={mutation.isPending}
+          onChange={(event) => mutation.mutate(event.target.checked)}
+        />
+      </div>
+    )
+  }
+
+  function LockToggle({ domainId, locked }: { domainId: number; locked: boolean }) {
+    const mutation = useMutation({
+      mutationFn: (value: boolean) =>
+        api.post(`/client/domains/${domainId}/lock`, { locked: value }),
+      onSuccess: () => {
+        toast.success('Kayıt kilidi güncellendi')
+        void queryClient.invalidateQueries({ queryKey: ['client', 'domain', id] })
+      },
+      onError: (error) => toast.error('Güncellenemedi', describe(error)),
+    })
+
+    return (
+      <div className="flex items-center justify-between gap-4 rounded-lg border border-[var(--border)] p-3">
+        <div>
+          <p className="text-sm font-medium">Transfer kilidi</p>
+          <p className="muted-text text-xs">
+            Açıkken alan adınız izinsiz başka firmaya taşınamaz.
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          loading={mutation.isPending}
+          onClick={() => mutation.mutate(!locked)}
+        >
+          {locked ? <Lock className="size-4" /> : <Unlock className="size-4" />}
+          {locked ? 'Kilitli' : 'Açık'}
+        </Button>
+      </div>
+    )
+  }
+
+  function EPPCode({ domainId }: { domainId: number }) {
+    const [code, setCode] = useState('')
+    const mutation = useMutation({
+      mutationFn: () => api.post<{ epp_code: string }>(`/client/domains/${domainId}/epp`),
+      onSuccess: ({ data: result }) => setCode(result.epp_code),
+      onError: (error) => toast.error('EPP kodu alınamadı', describe(error)),
+    })
+
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--border)] p-3">
+        <div className="min-w-0">
+          <p className="text-sm font-medium">Transfer (EPP) kodu</p>
+          {code ? (
+            <code className="mt-1 block font-mono text-sm break-all text-[var(--primary)]">
+              {code}
+            </code>
+          ) : (
+            <p className="muted-text text-xs">
+              Alan adını başka bir firmaya taşımak için gereklidir.
+            </p>
+          )}
+        </div>
+        <Button variant="outline" size="sm" loading={mutation.isPending} onClick={() => mutation.mutate()}>
+          <KeyRound className="size-4" />
+          Kodu göster
+        </Button>
+      </div>
+    )
+  }
+}
+
+function NameserverPanel({ domainId, initial }: { domainId: number; initial: string[] }) {
+  const toast = useToast()
+  const [servers, setServers] = useState<string[]>(() => {
+    const padded = [...initial]
+    while (padded.length < 4) padded.push('')
+    return padded
+  })
+
+  const { data } = useQuery({
+    queryKey: ['client', 'domain', domainId, 'ns'],
+    queryFn: () => fetchData<{ nameservers: string[] }>(`/client/domains/${domainId}/nameservers`),
+  })
+
+  useEffect(() => {
+    if (!data?.nameservers) return
+    const padded = [...data.nameservers]
+    while (padded.length < 4) padded.push('')
+    setServers(padded)
+  }, [data])
+
+  const save = useMutation({
+    mutationFn: () =>
+      api.put(`/client/domains/${domainId}/nameservers`, {
+        nameservers: servers.map((value) => value.trim()).filter(Boolean),
+      }),
+    onSuccess: () => toast.success('İsim sunucuları güncellendi'),
+    onError: (error) => toast.error('Güncellenemedi', describe(error)),
+  })
+
+  return (
+    <CardBody className="space-y-4">
+      <p className="muted-text text-sm">
+        En az iki isim sunucusu girmelisiniz. Değişikliğin yayılması 24 saati bulabilir.
+      </p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {servers.map((value, index) => (
+          <Field key={index} label={`İsim sunucusu ${index + 1}`} htmlFor={`ns-${index}`} required={index < 2}>
+            <Input
+              id={`ns-${index}`}
+              value={value}
+              placeholder={`ns${index + 1}.ornek.com`}
+              onChange={(event) =>
+                setServers((current) =>
+                  current.map((item, position) => (position === index ? event.target.value : item)),
+                )
+              }
+            />
+          </Field>
+        ))}
+      </div>
+      <Button onClick={() => save.mutate()} loading={save.isPending}>
+        <Save className="size-4" />
+        Kaydet
+      </Button>
+    </CardBody>
+  )
+}
+
+const RECORD_TYPES = ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'NS', 'SRV']
+
+function DNSPanel({ domainId }: { domainId: number }) {
+  const toast = useToast()
+  const [records, setRecords] = useState<DNSRecord[]>([])
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['client', 'domain', domainId, 'dns'],
+    queryFn: () => fetchData<DNSRecord[]>(`/client/domains/${domainId}/dns`),
+  })
+
+  useEffect(() => {
+    if (data) setRecords(data)
+  }, [data])
+
+  const save = useMutation({
+    mutationFn: () => api.put(`/client/domains/${domainId}/dns`, { records }),
+    onSuccess: () => toast.success('DNS kayıtları güncellendi'),
+    onError: (error) => toast.error('Kaydedilemedi', describe(error)),
+  })
+
+  const update = (index: number, patch: Partial<DNSRecord>) =>
+    setRecords((current) =>
+      current.map((record, position) => (position === index ? { ...record, ...patch } : record)),
+    )
+
+  if (isLoading) return <LoadingBlock rows={5} />
+
+  return (
+    <CardBody className="space-y-4">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-max text-sm">
+          <thead>
+            <tr>
+              <th className="data-label px-2 pb-2 text-left">Ad</th>
+              <th className="data-label px-2 pb-2 text-left">Tür</th>
+              <th className="data-label px-2 pb-2 text-left">Değer</th>
+              <th className="data-label px-2 pb-2 text-left">Öncelik</th>
+              <th className="px-2 pb-2" />
+            </tr>
+          </thead>
+          <tbody>
+            {records.map((record, index) => (
+              <tr key={index}>
+                <td className="px-2 py-1">
+                  <Input
+                    aria-label={`Kayıt ${index + 1} adı`}
+                    value={record.host}
+                    onChange={(event) => update(index, { host: event.target.value })}
+                    className="h-9 w-40"
+                  />
+                </td>
+                <td className="px-2 py-1">
+                  <Select
+                    aria-label={`Kayıt ${index + 1} türü`}
+                    value={record.type}
+                    onChange={(event) => update(index, { type: event.target.value })}
+                    className="h-9 w-28"
+                  >
+                    {RECORD_TYPES.map((type) => (
+                      <option key={type} value={type}>
+                        {type}
+                      </option>
+                    ))}
+                  </Select>
+                </td>
+                <td className="px-2 py-1">
+                  <Input
+                    aria-label={`Kayıt ${index + 1} değeri`}
+                    value={record.address}
+                    onChange={(event) => update(index, { address: event.target.value })}
+                    className="h-9 w-72"
+                  />
+                </td>
+                <td className="px-2 py-1">
+                  <Input
+                    aria-label={`Kayıt ${index + 1} önceliği`}
+                    type="number"
+                    value={record.priority ?? 0}
+                    onChange={(event) => update(index, { priority: Number(event.target.value) })}
+                    className="h-9 w-24"
+                    disabled={record.type !== 'MX' && record.type !== 'SRV'}
+                  />
+                </td>
+                <td className="px-2 py-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Kayıt ${index + 1} sil`}
+                    onClick={() => setRecords((current) => current.filter((_, p) => p !== index))}
+                  >
+                    <Trash2 className="size-4 text-[var(--danger)]" />
+                  </Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          onClick={() =>
+            setRecords((current) => [...current, { host: '@', type: 'A', address: '', ttl: 3600 }])
+          }
+        >
+          <Plus className="size-4" />
+          Kayıt ekle
+        </Button>
+        <Button onClick={() => save.mutate()} loading={save.isPending}>
+          <Save className="size-4" />
+          Değişiklikleri kaydet
+        </Button>
+      </div>
+    </CardBody>
+  )
+}
+
+function Detail({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="data-label">{label}</dt>
+      <dd className="mt-1 text-sm">{value}</dd>
+    </div>
+  )
+}
+
+function describe(error: unknown): string {
+  return error instanceof ApiError ? error.message : 'Bilinmeyen hata'
+}

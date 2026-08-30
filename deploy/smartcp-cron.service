@@ -1,0 +1,15 @@
+# systemd birim dosyası: /etc/systemd/system/smartcp-cron.service
+# CRON_ENABLED=false ile birlikte kullanın; timer ile tetiklenir.
+[Unit]
+Description=Smart CP otomasyon görevleri
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=smartcp
+Group=smartcp
+WorkingDirectory=/opt/smartcp
+EnvironmentFile=/opt/smartcp/.env
+ExecStart=/opt/smartcp/bin/smartcp-cron
+NoNewPrivileges=true
+PrivateTmp=true

@@ -1,0 +1,127 @@
+import { useQuery } from '@tanstack/react-query'
+import { Activity, CheckCircle2 } from 'lucide-react'
+import { PageHeader } from '@/layouts/Shell'
+import { Badge, Card, EmptyState, LoadingBlock, type Tone } from '@/components/ui'
+import { fetchData } from '@/lib/api'
+import { dateTime } from '@/lib/format'
+
+interface NetworkIssue {
+  id: number
+  title: string
+  type: string
+  priority: string
+  status: string
+  start_date: string
+  end_date: string | null
+  affected_servers: string[] | null
+  description: string
+  last_update: string
+}
+
+const TYPES: Record<string, string> = {
+  outage: 'Kesinti',
+  scheduled: 'Planlı Bakım',
+  degraded: 'Yavaşlama',
+}
+
+const STATUSES: Record<string, { label: string; tone: Tone }> = {
+  reported: { label: 'Bildirildi', tone: 'warning' },
+  investigating: { label: 'İnceleniyor', tone: 'warning' },
+  in_progress: { label: 'Çalışma Sürüyor', tone: 'info' },
+  resolved: { label: 'Çözüldü', tone: 'success' },
+}
+
+export default function ClientNetworkStatus() {
+  const { data, isLoading } = useQuery({
+    queryKey: ['network-status'],
+    queryFn: () => fetchData<NetworkIssue[]>('/support/network-status'),
+    // Incidents change while the page is open, so it refreshes on its own.
+    refetchInterval: 60_000,
+  })
+
+  const issues = data ?? []
+  const active = issues.filter((issue) => issue.status !== 'resolved')
+
+  return (
+    <>
+      <PageHeader
+        title="Ağ Durumu"
+        description="Devam eden kesintiler ve planlı bakım çalışmaları."
+      />
+
+      {isLoading ? (
+        <LoadingBlock />
+      ) : (
+        <div className="space-y-3">
+          <Card className="flex items-center gap-3 p-5">
+            {active.length === 0 ? (
+              <>
+                <CheckCircle2 className="size-6 text-[var(--success)]" />
+                <div>
+                  <p className="font-semibold">Tüm sistemler çalışıyor</p>
+                  <p className="muted-text text-sm">Bilinen bir kesinti bulunmuyor.</p>
+                </div>
+              </>
+            ) : (
+              <>
+                <Activity className="size-6 text-[var(--warning)]" />
+                <div>
+                  <p className="font-semibold">{active.length} açık kayıt var</p>
+                  <p className="muted-text text-sm">
+                    Ekibimiz konuyla ilgileniyor; güncellemeler aşağıda.
+                  </p>
+                </div>
+              </>
+            )}
+          </Card>
+
+          {issues.length === 0 ? (
+            <Card className="p-6">
+              <EmptyState
+                icon={<Activity className="size-6" />}
+                title="Son 30 günde kayıt yok"
+                description="Geçmiş kesinti bildirimleri burada listelenir."
+              />
+            </Card>
+          ) : (
+            issues.map((issue) => {
+              const status = STATUSES[issue.status] ?? { label: issue.status, tone: 'neutral' }
+              return (
+                <Card key={issue.id} className="p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <h2 className="font-semibold">{issue.title}</h2>
+                      <p className="muted-text mt-0.5 text-sm">
+                        {TYPES[issue.type] ?? issue.type} · Başlangıç:{' '}
+                        {dateTime(issue.start_date)}
+                        {issue.end_date ? ` · Bitiş: ${dateTime(issue.end_date)}` : ''}
+                      </p>
+                    </div>
+                    <Badge tone={status.tone}>{status.label}</Badge>
+                  </div>
+
+                  {issue.description && (
+                    <p className="mt-3 whitespace-pre-line text-sm">{issue.description}</p>
+                  )}
+                  {issue.last_update && (
+                    <div className="mt-3 rounded-lg bg-[var(--surface-2)] p-3">
+                      <p className="text-xs font-semibold uppercase tracking-wide">
+                        Son güncelleme
+                      </p>
+                      <p className="mt-1 whitespace-pre-line text-sm">{issue.last_update}</p>
+                    </div>
+                  )}
+                  {issue.affected_servers && issue.affected_servers.length > 0 && (
+                    <p className="muted-text mt-3 text-xs">
+                      Etkilenen sunucular: {issue.affected_servers.join(', ')}
+                    </p>
+                  )}
+                </Card>
+              )
+            })
+          )}
+        </div>
+      )}
+    </>
+  )
+}

@@ -1,0 +1,31 @@
+# systemd birim dosyası: /etc/systemd/system/smartcp.service
+[Unit]
+Description=Smart CP hosting kontrol paneli
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=smartcp
+Group=smartcp
+WorkingDirectory=/opt/smartcp
+EnvironmentFile=/opt/smartcp/.env
+ExecStart=/opt/smartcp/bin/smartcpd
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+# Güvenlik sıkılaştırması
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/smartcp/storage
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

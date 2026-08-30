@@ -1,0 +1,403 @@
+import { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  Server, Globe, CreditCard, Bell, ShieldAlert, Puzzle, CheckCircle2, Settings2, Play,
+} from 'lucide-react'
+import { api, fetchData, ApiError } from '@/lib/api'
+import { PageHeader } from '@/layouts/Shell'
+import { useAuth } from '@/hooks/useAuth'
+import { cn } from '@/lib/cn'
+import {
+  Badge, Button, Card, CardBody, Checkbox, Field, Input, LoadingBlock, Modal,
+  Select, Tabs, Textarea, useToast,
+} from '@/components/ui'
+
+interface ModuleField {
+  name: string
+  label: string
+  type: 'text' | 'password' | 'textarea' | 'checkbox' | 'dropdown' | 'number'
+  default?: string
+  description?: string
+  options?: string[]
+  required: boolean
+  sensitive: boolean
+}
+
+interface ModuleView {
+  name: string
+  display_name: string
+  kind: string
+  version: string
+  author: string
+  description: string
+  fields: ModuleField[]
+  capabilities: string[]
+  whmcs_equivalent?: string[]
+  configured: boolean
+  active: boolean
+  test_mode: boolean
+  settings?: Record<string, unknown>
+}
+
+const KINDS = [
+  { id: 'server', label: 'Sunucu Modülleri', icon: Server, hint: 'Hosting ve VPS sağlama' },
+  { id: 'registrar', label: 'Kayıt Firmaları', icon: Globe, hint: 'Alan adı kayıt ve transfer' },
+  { id: 'gateway', label: 'Ödeme Yöntemleri', icon: CreditCard, hint: 'Tahsilat ve iade' },
+  { id: 'notification', label: 'Bildirimler', icon: Bell, hint: 'Slack, Telegram, SMS' },
+  { id: 'fraud', label: 'Dolandırıcılık Kontrolü', icon: ShieldAlert, hint: 'Sipariş risk analizi' },
+  { id: 'addon', label: 'Eklentiler', icon: Puzzle, hint: 'Ek özellikler' },
+]
+
+export default function AdminModules() {
+  const [kind, setKind] = useState('server')
+  const [editing, setEditing] = useState<ModuleView | null>(null)
+  const { can } = useAuth()
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin', 'modules', kind],
+    queryFn: () => fetchData<ModuleView[]>('/admin/modules', { kind }),
+  })
+
+  const active = KINDS.find((item) => item.id === kind)
+
+  return (
+    <>
+      <PageHeader
+        title="Modüller"
+        description="WHMCS modüllerinin Smart CP karşılıkları. Her modül tek tıkla yapılandırılır."
+      />
+
+      <Card>
+        <Tabs
+          tabs={[
+            ...KINDS.map((item) => ({ id: item.id, label: item.label })),
+            { id: 'esleme', label: 'WHMCS eşlemesi' },
+          ]}
+          active={kind}
+          onChange={setKind}
+        />
+        {kind === 'esleme' ? (
+          <WHMCSMapping />
+        ) : (
+        <CardBody>
+          {active && <p className="muted-text mb-4 text-sm">{active.hint}</p>}
+
+          {isLoading ? (
+            <LoadingBlock rows={4} />
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {data?.map((module) => (
+                <ModuleCard
+                  key={module.name}
+                  module={module}
+                  editable={can('modules.manage')}
+                  onEdit={() => setEditing(module)}
+                />
+              ))}
+            </div>
+          )}
+        </CardBody>
+        )}
+      </Card>
+
+      <ModuleModal module={editing} kind={kind} onClose={() => setEditing(null)} />
+    </>
+  )
+}
+
+const KIND_LABELS: Record<string, string> = {
+  server: 'Sunucu modülleri',
+  registrar: 'Kayıt firmaları',
+  gateway: 'Ödeme yöntemleri',
+  notification: 'Bildirim kanalları',
+  fraud: 'Dolandırıcılık kontrolü',
+  addon: 'Eklentiler',
+}
+
+/** WHMCSMapping shows which legacy WHMCS module name each Smart CP module
+ *  takes over during an import, so an operator can predict the migration. */
+function WHMCSMapping() {
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin', 'whmcs-mapping'],
+    queryFn: () => fetchData<Record<string, Record<string, string>>>('/admin/modules/whmcs-mapping'),
+  })
+
+  if (isLoading) return <LoadingBlock rows={6} />
+
+  const groups = Object.entries(data ?? {})
+
+  return (
+    <CardBody className="space-y-6">
+      <p className="muted-text text-sm">
+        Aktarım sırasında soldaki WHMCS modül adı sağdaki Smart CP modülüne çevrilir.
+        Listede olmayan modüller <code>manual</code> olarak atanır.
+      </p>
+
+      {groups.map(([kind, mapping]) => {
+        const pairs = Object.entries(mapping).filter(([legacy, target]) => legacy !== target)
+        if (pairs.length === 0) return null
+        return (
+          <section key={kind}>
+            <h3 className="data-label mb-2">{KIND_LABELS[kind] ?? kind}</h3>
+            <div className="overflow-x-auto rounded-lg border border-[var(--border)]">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-[var(--border)] bg-[var(--surface-2)] text-left">
+                    <th className="data-label px-4 py-2">WHMCS modülü</th>
+                    <th className="data-label px-4 py-2">Smart CP karşılığı</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pairs.map(([legacy, target]) => (
+                    <tr key={legacy} className="border-b border-[var(--border)] last:border-0">
+                      <td className="px-4 py-2 font-mono text-xs">{legacy}</td>
+                      <td className="px-4 py-2 font-mono text-xs">{target}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )
+      })}
+    </CardBody>
+  )
+}
+
+function ModuleCard({
+  module, editable, onEdit,
+}: {
+  module: ModuleView
+  editable: boolean
+  onEdit: () => void
+}) {
+  return (
+    <div
+      className={cn(
+        'flex flex-col rounded-xl border p-4 transition-colors',
+        module.configured && module.active
+          ? 'border-[var(--primary)]/40 bg-[var(--info-bg)]/40'
+          : 'border-[var(--border)]',
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="truncate font-medium">{module.display_name}</h3>
+          <p className="muted-text font-mono text-xs">{module.name}</p>
+        </div>
+        {module.configured ? (
+          <Badge tone={module.active ? 'success' : 'neutral'} dot>
+            {module.active ? 'Aktif' : 'Kapalı'}
+          </Badge>
+        ) : (
+          <Badge tone="neutral">Kurulmadı</Badge>
+        )}
+      </div>
+
+      <p className="muted-text mt-2 line-clamp-3 flex-1 text-sm">{module.description}</p>
+
+      {module.whmcs_equivalent && module.whmcs_equivalent.filter(Boolean).length > 0 && (
+        <p className="muted-text mt-3 text-xs">
+          WHMCS karşılığı:{' '}
+          <span className="font-mono">{module.whmcs_equivalent.filter(Boolean).join(', ')}</span>
+        </p>
+      )}
+
+      {module.capabilities.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-1">
+          {module.capabilities.slice(0, 4).map((capability) => (
+            <span
+              key={capability}
+              className="rounded bg-[var(--muted)] px-1.5 py-0.5 font-mono text-2xs"
+            >
+              {capability}
+            </span>
+          ))}
+          {module.capabilities.length > 4 && (
+            <span className="muted-text text-2xs">+{module.capabilities.length - 4}</span>
+          )}
+        </div>
+      )}
+
+      {editable && module.kind !== 'server' && (
+        <Button variant="outline" size="sm" className="mt-4 justify-center" onClick={onEdit}>
+          <Settings2 className="size-4" />
+          {module.configured ? 'Yapılandırmayı düzenle' : 'Yapılandır'}
+        </Button>
+      )}
+      {module.kind === 'server' && (
+        <p className="muted-text mt-4 text-xs">
+          Sunucu modülleri “Sunucular” sayfasından yapılandırılır.
+        </p>
+      )}
+    </div>
+  )
+}
+
+function ModuleModal({
+  module, kind, onClose,
+}: {
+  module: ModuleView | null
+  kind: string
+  onClose: () => void
+}) {
+  const toast = useToast()
+  const queryClient = useQueryClient()
+  const [values, setValues] = useState<Record<string, string | boolean>>({})
+  const [active, setActive] = useState(true)
+  const [testMode, setTestMode] = useState(false)
+  const [initialised, setInitialised] = useState('')
+
+  // Seed the form the first time a module opens.
+  if (module && initialised !== module.name) {
+    const seeded: Record<string, string | boolean> = {}
+    for (const field of module.fields) {
+      const stored = module.settings?.[field.name]
+      seeded[field.name] =
+        field.type === 'checkbox'
+          ? stored === true || stored === '1' || stored === 'true'
+          : ((stored as string) ?? field.default ?? '')
+    }
+    setValues(seeded)
+    setActive(module.configured ? module.active : true)
+    setTestMode(module.test_mode)
+    setInitialised(module.name)
+  }
+
+  const save = useMutation({
+    mutationFn: () =>
+      api.post('/admin/modules', {
+        module: module?.name,
+        kind,
+        active,
+        test_mode: testMode,
+        settings: values,
+      }),
+    onSuccess: () => {
+      toast.success('Modül kaydedildi')
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'modules'] })
+      onClose()
+    },
+    onError: (error) =>
+      toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
+  })
+
+  const test = useMutation({
+    mutationFn: () => api.post<{ ok: boolean }>('/admin/modules/test', { kind, module: module?.name }),
+    onSuccess: (result) => toast.success('Test başarılı', result.message),
+    onError: (error) =>
+      toast.error('Test başarısız', error instanceof ApiError ? error.message : ''),
+  })
+
+  if (!module) return null
+
+  return (
+    <Modal
+      open={!!module}
+      onClose={onClose}
+      title={module.display_name}
+      description={module.description}
+      size="lg"
+      footer={
+        <>
+          {module.configured && (
+            <Button variant="outline" onClick={() => test.mutate()} loading={test.isPending}>
+              <Play className="size-4" />
+              Bağlantıyı test et
+            </Button>
+          )}
+          <Button variant="ghost" onClick={onClose}>
+            Vazgeç
+          </Button>
+          <Button onClick={() => save.mutate()} loading={save.isPending}>
+            <CheckCircle2 className="size-4" />
+            Kaydet
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        {module.fields.map((field) => {
+          const value = values[field.name]
+          const id = `module-${field.name}`
+
+          if (field.type === 'checkbox') {
+            return (
+              <Checkbox
+                key={field.name}
+                label={field.label}
+                description={field.description}
+                checked={value === true}
+                onChange={(event) =>
+                  setValues((current) => ({ ...current, [field.name]: event.target.checked }))
+                }
+              />
+            )
+          }
+
+          return (
+            <Field
+              key={field.name}
+              label={field.label}
+              htmlFor={id}
+              required={field.required}
+              hint={field.description}
+            >
+              {field.type === 'textarea' ? (
+                <Textarea
+                  id={id}
+                  value={String(value ?? '')}
+                  onChange={(event) =>
+                    setValues((current) => ({ ...current, [field.name]: event.target.value }))
+                  }
+                />
+              ) : field.type === 'dropdown' ? (
+                <Select
+                  id={id}
+                  value={String(value ?? '')}
+                  onChange={(event) =>
+                    setValues((current) => ({ ...current, [field.name]: event.target.value }))
+                  }
+                >
+                  {field.options?.map((option) => (
+                    <option key={option} value={option}>
+                      {option || '—'}
+                    </option>
+                  ))}
+                </Select>
+              ) : (
+                <Input
+                  id={id}
+                  type={field.type === 'password' ? 'password' : field.type === 'number' ? 'number' : 'text'}
+                  autoComplete="off"
+                  value={String(value ?? '')}
+                  placeholder={field.sensitive ? 'Değiştirmek için yeni değeri girin' : undefined}
+                  onChange={(event) =>
+                    setValues((current) => ({ ...current, [field.name]: event.target.value }))
+                  }
+                />
+              )}
+            </Field>
+          )
+        })}
+
+        <div className="space-y-2 border-t border-[var(--border)] pt-4">
+          <Checkbox
+            label="Modül aktif"
+            description="Kapalıyken müşterilere gösterilmez."
+            checked={active}
+            onChange={(event) => setActive(event.target.checked)}
+          />
+          {(kind === 'gateway' || kind === 'registrar') && (
+            <Checkbox
+              label="Test / sandbox modu"
+              description="Gerçek para hareketi veya kayıt yapılmaz."
+              checked={testMode}
+              onChange={(event) => setTestMode(event.target.checked)}
+            />
+          )}
+        </div>
+      </div>
+    </Modal>
+  )
+}

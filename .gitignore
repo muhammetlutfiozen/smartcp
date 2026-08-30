@@ -1,0 +1,20 @@
+# Derleme çıktıları
+bin/
+web/dist/
+web/node_modules/
+*.exe
+
+# Yerel yapılandırma ve veri
+.env
+.env.local
+*.db
+*.db-wal
+*.db-shm
+storage/uploads/*
+!storage/uploads/.gitkeep
+
+# Test ve araç çıktıları
+coverage.out
+*.test
+*.tsbuildinfo
+.DS_Store

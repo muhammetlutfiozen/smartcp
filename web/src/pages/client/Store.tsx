@@ -1,0 +1,282 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { Check, Search, ShoppingCart, Globe, Plus } from 'lucide-react'
+import { fetchData } from '@/lib/api'
+import { money } from '@/lib/format'
+import { cycleLabel } from '@/lib/status'
+import { PageHeader } from '@/layouts/Shell'
+import { cn } from '@/lib/cn'
+import { useCart } from '@/hooks/useCart'
+import {
+  Badge, Button, Card, CardBody, CardHeader, Input, LoadingBlock,
+  Select, Spinner, useToast,
+} from '@/components/ui'
+
+interface CyclePrice {
+  cycle: string
+  label: string
+  recurring: string
+  setup: string
+  monthly_equivalent: string
+}
+
+interface CatalogueProduct {
+  id: number
+  name: string
+  short_description: string
+  features: string[] | null
+  featured: boolean
+  free_domain: string
+  pricing: Record<string, CyclePrice>
+}
+
+interface CatalogueGroup {
+  group: { id: number; name: string; headline: string; tagline: string }
+  products: CatalogueProduct[]
+}
+
+interface DomainResult {
+  domain: string
+  tld: string
+  available: boolean
+  premium: boolean
+  register_price: string
+  currency: string
+  reason?: string
+}
+
+export default function ClientStore() {
+  const [cycle, setCycle] = useState('annually')
+  const cart = useCart()
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['store', 'catalogue'],
+    queryFn: () => fetchData<CatalogueGroup[]>('/store/catalogue'),
+  })
+
+  return (
+    <>
+      <PageHeader
+        title="Yeni Sipariş"
+        description="Paketlerimizi inceleyin ve alan adınızı bulun."
+        actions={
+          <Link
+            to="/panel/sepet"
+            className={cn(
+              'inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]',
+              cart.count > 0
+                ? 'bg-[var(--accent)] text-white hover:opacity-90'
+                : 'border border-[var(--border)] hover:bg-[var(--muted)]',
+            )}
+          >
+            <ShoppingCart className="size-4" />
+            Sepet{cart.count > 0 ? ` (${cart.count})` : ''}
+          </Link>
+        }
+      />
+
+      <DomainSearchPanel />
+
+      <div className="mt-8 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">Hosting paketleri</h2>
+        <div className="w-48">
+          <label htmlFor="cycle" className="sr-only">
+            Faturalama dönemi
+          </label>
+          <Select id="cycle" value={cycle} onChange={(event) => setCycle(event.target.value)}>
+            <option value="monthly">Aylık</option>
+            <option value="quarterly">3 Aylık</option>
+            <option value="semiannually">6 Aylık</option>
+            <option value="annually">Yıllık</option>
+            <option value="biennially">2 Yıllık</option>
+          </Select>
+        </div>
+      </div>
+
+      {isLoading && (
+        <Card>
+          <LoadingBlock rows={6} />
+        </Card>
+      )}
+
+      {data?.map((group) => (
+        <section key={group.group.id} className="mb-10">
+          {group.group.headline && (
+            <div className="mb-4">
+              <h3 className="text-base font-semibold">{group.group.headline}</h3>
+              {group.group.tagline && (
+                <p className="muted-text text-sm">{group.group.tagline}</p>
+              )}
+            </div>
+          )}
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {group.products.map((product) => (
+              <PlanCard key={product.id} product={product} cycle={cycle} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </>
+  )
+}
+
+function PlanCard({ product, cycle }: { product: CatalogueProduct; cycle: string }) {
+  const navigate = useNavigate()
+  const price = product.pricing[cycle]
+
+  if (!price) {
+    return (
+      <Card className="p-5">
+        <h4 className="font-semibold">{product.name}</h4>
+        <p className="muted-text mt-2 text-sm">Bu dönem için fiyat tanımlı değil.</p>
+      </Card>
+    )
+  }
+
+  return (
+    <Card
+      className={cn(
+        'flex flex-col transition-shadow hover:shadow-lg',
+        product.featured && 'ring-2 ring-[var(--primary)]',
+      )}
+    >
+      <div className="p-5">
+        <div className="flex items-start justify-between gap-2">
+          <h4 className="text-lg font-semibold">{product.name}</h4>
+          {product.featured && <Badge tone="brand">Popüler</Badge>}
+        </div>
+        {product.short_description && (
+          <p className="muted-text mt-1 text-sm">{product.short_description}</p>
+        )}
+
+        <div className="mt-5">
+          <span className="tabular text-3xl font-semibold">{money(price.recurring)}</span>
+          <span className="muted-text ml-1.5 text-sm">/ {cycleLabel(cycle)}</span>
+          {cycle !== 'monthly' && (
+            <p className="muted-text mt-1 text-xs">
+              Aylık {money(price.monthly_equivalent)} karşılığı
+            </p>
+          )}
+          {Number(price.setup) > 0 && (
+            <p className="muted-text mt-1 text-xs">+ {money(price.setup)} kurulum</p>
+          )}
+        </div>
+
+        {product.features && product.features.length > 0 && (
+          <ul className="mt-5 space-y-2">
+            {product.features.map((feature) => (
+              <li key={feature} className="flex items-start gap-2 text-sm">
+                <Check className="mt-0.5 size-4 shrink-0 text-[var(--success)]" />
+                {feature}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="mt-auto border-t border-[var(--border)] p-5">
+        <Button
+          className="w-full justify-center"
+          variant={product.featured ? 'accent' : 'primary'}
+          onClick={() => navigate(`/panel/magaza/urun/${product.id}`)}
+        >
+          <ShoppingCart className="size-4" />
+          Yapılandır ve seç
+        </Button>
+      </div>
+    </Card>
+  )
+}
+
+function DomainSearchPanel() {
+  const cart = useCart()
+  const toast = useToast()
+  const [query, setQuery] = useState('')
+  const [submitted, setSubmitted] = useState('')
+
+  function addDomain(result: DomainResult) {
+    cart.add({
+      type: 'domain_register',
+      domain: result.domain,
+      years: 1,
+      label: result.domain,
+    })
+    toast.success('Sepete eklendi', `${result.domain} · 1 yıl`)
+  }
+
+  const { data, isFetching } = useQuery({
+    queryKey: ['domain-search', submitted],
+    queryFn: () => fetchData<DomainResult[]>('/domains/search', { q: submitted }),
+    enabled: submitted.length > 1,
+  })
+
+  return (
+    <Card>
+      <CardHeader
+        title="Alan adı arayın"
+        description="Hayalinizdeki alan adı müsait mi, hemen kontrol edin."
+      />
+      <CardBody className="space-y-4">
+        <form
+          className="flex flex-wrap gap-2"
+          onSubmit={(event) => {
+            event.preventDefault()
+            setSubmitted(query.trim())
+          }}
+        >
+          <div className="min-w-[16rem] flex-1">
+            <label htmlFor="domain-query" className="sr-only">
+              Aranacak alan adı
+            </label>
+            <Input
+              id="domain-query"
+              value={query}
+              placeholder="ornek.com veya ornek"
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+          <Button type="submit" loading={isFetching}>
+            <Search className="size-4" />
+            Ara
+          </Button>
+        </form>
+
+        {isFetching && (
+          <div className="flex items-center gap-2">
+            <Spinner />
+            <span className="muted-text text-sm">Kayıt firmalarına soruluyor…</span>
+          </div>
+        )}
+
+        {data && data.length > 0 && (
+          <ul className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)]">
+            {data.map((result) => (
+              <li
+                key={result.domain}
+                className="flex flex-wrap items-center gap-3 px-4 py-3"
+              >
+                <Globe className="muted-text size-4 shrink-0" />
+                <span className="min-w-0 flex-1 truncate font-medium">{result.domain}</span>
+                {result.available ? (
+                  <>
+                    <span className="tabular text-sm">
+                      {money(result.register_price, result.currency)}/yıl
+                    </span>
+                    <Badge tone="success">Müsait</Badge>
+                    <Button size="sm" variant="secondary" onClick={() => addDomain(result)}>
+                      <Plus className="size-4" /> Sepete ekle
+                    </Button>
+                  </>
+                ) : (
+                  <Badge tone="neutral">{result.reason || 'Alınmış'}</Badge>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardBody>
+    </Card>
+  )
+}
