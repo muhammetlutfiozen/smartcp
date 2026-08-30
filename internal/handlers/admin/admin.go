@@ -156,25 +156,39 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 	term := httpx.LikeTerm(query)
 	db := h.svc.DB.WithContext(r.Context())
 
-	var clients []models.Client
-	db.Where("email LIKE ? OR first_name LIKE ? OR last_name LIKE ? OR company_name LIKE ? OR client_number LIKE ?",
-		term, term, term, term, term).Limit(8).Find(&clients)
+	// Global search reaches across every record type, so each section is gated
+	// by the same permission the corresponding list screen requires. A support
+	// operator must not be able to read invoice numbers through the search box.
+	actor := handlers.Actor(r)
+	out := map[string]any{}
 
-	var services []models.Service
-	db.Preload("Product").Where("domain LIKE ? OR username LIKE ?", term, term).
-		Limit(8).Find(&services)
+	if actor.Can("clients.view") {
+		var clients []models.Client
+		db.Where("email LIKE ? OR first_name LIKE ? OR last_name LIKE ? OR company_name LIKE ? OR client_number LIKE ?",
+			term, term, term, term, term).Limit(8).Find(&clients)
+		out["clients"] = clients
+	}
+	if actor.Can("services.view") {
+		var services []models.Service
+		db.Preload("Product").Where("domain LIKE ? OR username LIKE ?", term, term).
+			Limit(8).Find(&services)
+		out["services"] = services
+	}
+	if actor.Can("domains.view") {
+		var domains []models.Domain
+		db.Where("domain LIKE ?", term).Limit(8).Find(&domains)
+		out["domains"] = domains
+	}
+	if actor.Can("invoices.view") {
+		var invoices []models.Invoice
+		db.Where("number LIKE ?", term).Limit(8).Find(&invoices)
+		out["invoices"] = invoices
+	}
+	if actor.Can("tickets.view") {
+		var tickets []models.Ticket
+		db.Where("number LIKE ? OR subject LIKE ?", term, term).Limit(8).Find(&tickets)
+		out["tickets"] = tickets
+	}
 
-	var domains []models.Domain
-	db.Where("domain LIKE ?", term).Limit(8).Find(&domains)
-
-	var invoices []models.Invoice
-	db.Where("number LIKE ?", term).Limit(8).Find(&invoices)
-
-	var tickets []models.Ticket
-	db.Where("number LIKE ? OR subject LIKE ?", term, term).Limit(8).Find(&tickets)
-
-	httpx.OK(w, map[string]any{
-		"clients": clients, "services": services, "domains": domains,
-		"invoices": invoices, "tickets": tickets,
-	})
+	httpx.OK(w, out)
 }

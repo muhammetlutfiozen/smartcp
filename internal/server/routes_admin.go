@@ -216,6 +216,10 @@ func mountAdmin(api chi.Router, adm *admin.Handler, authn *middleware.Authentica
 		// Reports
 		a.With(middleware.RequirePermission("reports.view")).Get("/reports", adm.Reports)
 
+		// Attachments: any operator may read a file a ticket carries.
+		a.Post("/files", adm.UploadFile)
+		a.Get("/files/{id}", adm.DownloadFile)
+
 		// Tools
 		a.With(middleware.RequirePermission("tools.export")).Get("/exports", adm.ExportDatasets)
 		a.With(middleware.RequirePermission("tools.export")).Get("/exports/{dataset}", adm.Export)

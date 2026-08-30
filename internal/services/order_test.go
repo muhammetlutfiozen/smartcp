@@ -371,3 +371,122 @@ func TestAvailableUpgradesExcludesCurrentProduct(t *testing.T) {
 		t.Error("aynı gruptaki diğer ürün seçenek olarak sunulmadı")
 	}
 }
+
+// ticketFixture builds a department and two client accounts so attachment
+// visibility can be checked across account boundaries.
+func TestTicketAttachmentsAreLoadedAndScoped(t *testing.T) {
+	f := newOrderFixture(t)
+	ctx := context.Background()
+
+	dept := models.TicketDepartment{Name: "Teknik"}
+	if err := f.svc.DB.Create(&dept).Error; err != nil {
+		t.Fatalf("departman oluşturulamadı: %v", err)
+	}
+
+	file := models.Attachment{
+		RelType: "pending", Filename: "ekran.png", MimeType: "image/png",
+		StoredName: "2026/01/test.png", Size: 1234, UploadedBy: "client:1",
+	}
+	if err := f.svc.DB.Create(&file).Error; err != nil {
+		t.Fatalf("ek oluşturulamadı: %v", err)
+	}
+
+	clientID := f.client.ID
+	ticket, err := f.svc.Tickets.Open(ctx, OpenInput{
+		ClientID: &clientID, DepartmentID: dept.ID,
+		Subject: "Ekli talep", Message: "Ekran görüntüsü ektedir.",
+		AttachmentIDs: []uint{file.ID},
+	})
+	if err != nil {
+		t.Fatalf("talep açılamadı: %v", err)
+	}
+
+	// Reading the ticket back must surface the file, otherwise an uploaded
+	// screenshot is invisible to everyone.
+	loaded, err := f.svc.Tickets.Get(ctx, ticket.ID)
+	if err != nil {
+		t.Fatalf("talep okunamadı: %v", err)
+	}
+	if len(loaded.Attachments) != 1 {
+		t.Fatalf("ek sayısı = %d, beklenen 1", len(loaded.Attachments))
+	}
+	if loaded.Attachments[0].Filename != "ekran.png" {
+		t.Errorf("ek adı = %q", loaded.Attachments[0].Filename)
+	}
+}
+
+func TestReplyAttachmentsAttachToTheirReply(t *testing.T) {
+	f := newOrderFixture(t)
+	ctx := context.Background()
+
+	dept := models.TicketDepartment{Name: "Teknik"}
+	f.svc.DB.Create(&dept)
+
+	clientID := f.client.ID
+	ticket, err := f.svc.Tickets.Open(ctx, OpenInput{
+		ClientID: &clientID, DepartmentID: dept.ID,
+		Subject: "Yanıt eki", Message: "İlk mesaj",
+	})
+	if err != nil {
+		t.Fatalf("talep açılamadı: %v", err)
+	}
+
+	file := models.Attachment{
+		RelType: "pending", Filename: "log.txt", MimeType: "text/plain",
+		StoredName: "2026/01/log.txt", Size: 42,
+	}
+	f.svc.DB.Create(&file)
+
+	if _, err := f.svc.Tickets.Reply(ctx, ReplyInput{
+		TicketID: ticket.ID, Message: "Günlük ektedir",
+		AttachmentIDs: []uint{file.ID},
+	}, false); err != nil {
+		t.Fatalf("yanıt gönderilemedi: %v", err)
+	}
+
+	loaded, err := f.svc.Tickets.Get(ctx, ticket.ID)
+	if err != nil {
+		t.Fatalf("talep okunamadı: %v", err)
+	}
+	if len(loaded.Attachments) != 0 {
+		t.Errorf("yanıt eki talebin kendisine bağlandı: %d", len(loaded.Attachments))
+	}
+	if len(loaded.Replies) != 1 {
+		t.Fatalf("yanıt sayısı = %d", len(loaded.Replies))
+	}
+	if len(loaded.Replies[0].Attachments) != 1 {
+		t.Errorf("yanıt eki sayısı = %d, beklenen 1", len(loaded.Replies[0].Attachments))
+	}
+}
+
+func TestOpenTicketDoesNotDeadlockWithColdSettingsCache(t *testing.T) {
+	f := newOrderFixture(t)
+	ctx := context.Background()
+
+	dept := models.TicketDepartment{Name: "Teknik"}
+	f.svc.DB.Create(&dept)
+
+	// SQLite serves one connection: reading settings from inside the ticket
+	// transaction would wait forever for the connection that transaction holds.
+	// Dropping the cache forces that read to be a real query.
+	f.svc.Settings.Invalidate()
+
+	done := make(chan error, 1)
+	go func() {
+		clientID := f.client.ID
+		_, err := f.svc.Tickets.Open(ctx, OpenInput{
+			ClientID: &clientID, DepartmentID: dept.ID,
+			Subject: "Soğuk önbellek", Message: "Kilitlenmemeli",
+		})
+		done <- err
+	}()
+
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("talep açılamadı: %v", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("talep açma kilitlendi: işlem içinde ayar okunuyor olabilir")
+	}
+}

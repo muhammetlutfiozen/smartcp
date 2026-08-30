@@ -391,16 +391,30 @@ func (h *Handler) Todos(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, todos)
 }
 
-// SaveTodo creates or updates a staff task.
+// SaveTodo creates or updates a staff task. A task belongs to the operator who
+// created it: the owner is always taken from the session, never from the body,
+// and an existing task can only be edited by its owner.
 func (h *Handler) SaveTodo(w http.ResponseWriter, r *http.Request) {
 	var todo models.Todo
 	if err := httpx.Decode(r, &todo); err != nil {
 		httpx.Error(w, r, err)
 		return
 	}
-	if todo.AdminID == 0 {
-		todo.AdminID = handlers.Actor(r).ID
+	actor := handlers.Actor(r)
+
+	if todo.ID > 0 {
+		var existing models.Todo
+		if err := h.svc.DB.WithContext(r.Context()).First(&existing, todo.ID).Error; err != nil {
+			httpx.Error(w, r, httpx.NotFound("Görev bulunamadı"))
+			return
+		}
+		if existing.AdminID != 0 && existing.AdminID != actor.ID {
+			httpx.Error(w, r, httpx.Forbidden("Bu görev başka bir personele ait"))
+			return
+		}
 	}
+
+	todo.AdminID = actor.ID
 	if todo.Date.IsZero() {
 		todo.Date = h.svc.Now()
 	}
@@ -411,9 +425,27 @@ func (h *Handler) SaveTodo(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, todo)
 }
 
-// DeleteTodo removes a staff task.
+// DeleteTodo removes one of the signed-in operator's own tasks.
 func (h *Handler) DeleteTodo(w http.ResponseWriter, r *http.Request) {
-	deleteRecord[models.Todo](h, w, r, crudOptions{Entity: "todo"})
+	id, err := handlers.ParamUint(r, "id")
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	actor := handlers.Actor(r)
+
+	result := h.svc.DB.WithContext(r.Context()).
+		Where("id = ? AND (admin_id = ? OR admin_id = 0)", id, actor.ID).
+		Delete(&models.Todo{})
+	if result.Error != nil {
+		httpx.Error(w, r, httpx.FromDB(result.Error))
+		return
+	}
+	if result.RowsAffected == 0 {
+		httpx.Error(w, r, httpx.NotFound("Görev bulunamadı"))
+		return
+	}
+	httpx.NoContent(w)
 }
 
 // CalendarEvents lists the staff calendar.
@@ -423,9 +455,25 @@ func (h *Handler) CalendarEvents(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// SaveCalendarEvent creates or updates a calendar entry.
+// SaveCalendarEvent creates or updates a calendar entry. The calendar is shared
+// across the team, so any operator may edit an entry; the creator is recorded
+// for the audit trail.
 func (h *Handler) SaveCalendarEvent(w http.ResponseWriter, r *http.Request) {
-	saveRecord[models.CalendarEvent](h, w, r, crudOptions{Entity: "calendar_event"})
+	var event models.CalendarEvent
+	if err := httpx.Decode(r, &event); err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	if event.AdminID == 0 {
+		event.AdminID = handlers.Actor(r).ID
+	}
+	if err := h.svc.DB.WithContext(r.Context()).Save(&event).Error; err != nil {
+		httpx.Error(w, r, httpx.FromDB(err))
+		return
+	}
+	h.svc.Activity.Recordf(r.Context(), "calendar_event.save", "calendar_event", event.ID,
+		"Takvim kaydı güncellendi: %s", event.Title)
+	httpx.OK(w, event)
 }
 
 // DeleteCalendarEvent removes a calendar entry.

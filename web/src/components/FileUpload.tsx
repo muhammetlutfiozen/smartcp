@@ -11,7 +11,7 @@ export interface UploadedAttachment {
 
 /** upload posts one file as multipart/form-data. The shared api helper always
  *  sends JSON, so this endpoint needs its own fetch. */
-async function upload(file: File): Promise<UploadedAttachment> {
+async function upload(file: File, scope: 'client' | 'admin'): Promise<UploadedAttachment> {
   const body = new FormData()
   body.append('file', file)
 
@@ -19,7 +19,7 @@ async function upload(file: File): Promise<UploadedAttachment> {
   const access = tokens.access
   if (access) headers.Authorization = `Bearer ${access}`
 
-  const response = await fetch('/api/v1/client/files', { method: 'POST', headers, body })
+  const response = await fetch(`/api/v1/${scope}/files`, { method: 'POST', headers, body })
   const text = await response.text()
   const parsed = text ? JSON.parse(text) : null
   if (!response.ok) {
@@ -40,10 +40,12 @@ export function FileUpload({
   attachments,
   onChange,
   id = 'file-upload',
+  scope = 'client',
 }: {
   attachments: UploadedAttachment[]
   onChange: (attachments: UploadedAttachment[]) => void
   id?: string
+  scope?: 'client' | 'admin'
 }) {
   const toast = useToast()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -55,7 +57,7 @@ export function FileUpload({
     const added: UploadedAttachment[] = []
     for (const file of Array.from(files)) {
       try {
-        added.push(await upload(file))
+        added.push(await upload(file, scope))
       } catch (error) {
         toast.error(
           `${file.name} yüklenemedi`,

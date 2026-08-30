@@ -84,6 +84,10 @@ type Ticket struct {
 	Client     *Client           `gorm:"foreignKey:ClientID" json:"client,omitempty"`
 	Assignee   *Admin            `gorm:"foreignKey:AssignedTo" json:"assignee,omitempty"`
 	Replies    []TicketReply     `gorm:"foreignKey:TicketID" json:"replies,omitempty"`
+
+	// Attachments is filled on read; files live in their own table keyed by
+	// (rel_type, rel_id).
+	Attachments []Attachment `gorm:"-" json:"attachments,omitempty"`
 }
 
 // TableName pins the table name.

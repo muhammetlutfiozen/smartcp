@@ -11,6 +11,7 @@ import {
   Badge, Button, Card, CardBody, CardHeader, LoadingBlock, Textarea, useToast,
 } from '@/components/ui'
 import { FileUpload, type UploadedAttachment } from '@/components/FileUpload'
+import { AttachmentList, type Attachment } from '@/components/AttachmentList'
 
 interface Ticket {
   id: number
@@ -22,12 +23,14 @@ interface Ticket {
   created_at: string
   rating: number
   department?: { name: string }
+  attachments?: Attachment[] | null
   replies: {
     id: number
     name: string
     message: string
     date: string
     admin_id: number | null
+    attachments?: Attachment[] | null
   }[]
 }
 
@@ -119,6 +122,7 @@ export default function ClientTicketDetail() {
           body={ticket.message}
           at={ticket.created_at}
           fromStaff={false}
+          attachments={ticket.attachments}
         />
         {ticket.replies.map((item) => (
           <Message
@@ -127,6 +131,7 @@ export default function ClientTicketDetail() {
             body={item.message}
             at={item.date}
             fromStaff={!!item.admin_id}
+            attachments={item.attachments}
           />
         ))}
       </div>
@@ -199,11 +204,13 @@ function Message({
   body,
   at,
   fromStaff,
+  attachments,
 }: {
   author: string
   body: string
   at: string
   fromStaff: boolean
+  attachments?: Attachment[] | null
 }) {
   return (
     <article
@@ -230,6 +237,7 @@ function Message({
         {fromStaff && <Badge tone="info">Destek Ekibi</Badge>}
       </header>
       <div className="px-5 py-4 text-sm leading-relaxed whitespace-pre-line">{body}</div>
+      <AttachmentList attachments={attachments} scope="client" />
     </article>
   )
 }

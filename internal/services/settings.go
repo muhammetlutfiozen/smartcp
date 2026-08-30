@@ -130,6 +130,11 @@ func (s *SettingsService) load(ctx context.Context) map[string]string {
 	return fresh
 }
 
+// Warm loads the cache eagerly. Callers use it at start-up so no later read
+// can be the first one, which matters because a first read inside a database
+// transaction would need a second connection.
+func (s *SettingsService) Warm(ctx context.Context) { s.load(ctx) }
+
 // Invalidate drops the cache so the next read hits the database.
 func (s *SettingsService) Invalidate() {
 	s.mu.Lock()

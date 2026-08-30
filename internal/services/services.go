@@ -99,6 +99,11 @@ func New(db *database.DB, cfg *config.Config, log *slog.Logger) (*Container, err
 	c.Addons = &AddonService{c: c}
 	c.MailPipe = &MailPipeService{c: c}
 
+	// Warm the settings cache up front. SQLite runs on a single connection, so
+	// a cold settings read that lands inside a transaction would deadlock:
+	// priming here means that first read always happens outside one.
+	c.Settings.Warm(context.Background())
+
 	// Every remote module call is persisted so support staff can debug
 	// provisioning and payment failures without server access.
 	modules.SetLogHook(func(entry modules.LogEntry) {

@@ -3,6 +3,7 @@ package admin
 import (
 	"bytes"
 	"net/http"
+	"strings"
 
 	"github.com/smartcp/smartcp/internal/handlers"
 	"github.com/smartcp/smartcp/internal/httpx"
@@ -65,6 +66,48 @@ func (h *Handler) QuotePDF(w http.ResponseWriter, r *http.Request) {
 	}
 	handlers.ServeAttachment(w, filename, "application/pdf",
 		int64(len(document)), bytes.NewReader(document), true)
+}
+
+// UploadFile stores a file staff attach to a ticket reply. It is kept
+// unlinked ("pending") until the reply that references it is created.
+func (h *Handler) UploadFile(w http.ResponseWriter, r *http.Request) {
+	upload, err := handlers.ReadUpload(r, "file", h.cfg.Storage.MaxUpload)
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	defer upload.Close()
+
+	attachment, err := h.svc.Storage.Upload(r.Context(), services.UploadInput{
+		Filename: upload.Filename, MIME: upload.MIME, Size: upload.Size,
+		Reader: upload.Reader, RelType: "pending",
+	})
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	httpx.Created(w, attachment)
+}
+
+// DownloadFile streams an attachment to staff. The storage layer authorises the
+// read, and it lets any signed-in operator see every file.
+func (h *Handler) DownloadFile(w http.ResponseWriter, r *http.Request) {
+	id, err := handlers.ParamUint(r, "id")
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+
+	attachment, file, err := h.svc.Storage.Open(r.Context(), id)
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	defer file.Close()
+
+	inline := strings.HasPrefix(attachment.MimeType, "image/")
+	handlers.ServeAttachment(w, attachment.Filename, attachment.MimeType,
+		attachment.Size, file, inline)
 }
 
 // CampaignAudience reports how many clients a filter would reach, so the

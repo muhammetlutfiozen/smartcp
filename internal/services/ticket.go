@@ -77,12 +77,16 @@ func (s *TicketService) Open(ctx context.Context, in OpenInput) (*models.Ticket,
 		ticket.CustomFields = fields
 	}
 
+	// Read the prefix before opening the transaction: with SQLite the pool has
+	// a single connection, so a settings read from inside a transaction would
+	// wait for a connection the transaction itself holds.
+	prefix := s.c.Settings.GetOr(ctx, SetTicketPrefix, "TKT")
+
 	err := s.c.Tx(ctx, func(tx *gorm.DB) error {
 		var count int64
 		if err := tx.Model(&models.Ticket{}).Unscoped().Count(&count).Error; err != nil {
 			return err
 		}
-		prefix := s.c.Settings.GetOr(ctx, SetTicketPrefix, "TKT")
 		ticket.Number = fmt.Sprintf("%s-%06d", prefix, count+100001)
 		if err := tx.Create(&ticket).Error; err != nil {
 			return err
@@ -248,7 +252,40 @@ func (s *TicketService) Get(ctx context.Context, id uint) (*models.Ticket, error
 	if err != nil {
 		return nil, httpx.FromDB(err)
 	}
+	s.loadAttachments(ctx, &ticket)
 	return &ticket, nil
+}
+
+// loadAttachments fills the transient attachment lists on a ticket and its
+// replies. They live in one table keyed by (rel_type, rel_id), so a single
+// query per kind is enough regardless of how long the thread is.
+func (s *TicketService) loadAttachments(ctx context.Context, ticket *models.Ticket) {
+	replyIDs := make([]uint, 0, len(ticket.Replies))
+	for _, reply := range ticket.Replies {
+		replyIDs = append(replyIDs, reply.ID)
+	}
+
+	var files []models.Attachment
+	query := s.c.DB.WithContext(ctx).
+		Where("(rel_type = ? AND rel_id = ?)", "ticket", ticket.ID)
+	if len(replyIDs) > 0 {
+		query = query.Or("rel_type = ? AND rel_id IN ?", "ticket_reply", replyIDs)
+	}
+	if err := query.Order("id asc").Find(&files).Error; err != nil {
+		return
+	}
+
+	byReply := map[uint][]models.Attachment{}
+	for _, file := range files {
+		if file.RelType == "ticket" {
+			ticket.Attachments = append(ticket.Attachments, file)
+			continue
+		}
+		byReply[file.RelID] = append(byReply[file.RelID], file)
+	}
+	for i := range ticket.Replies {
+		ticket.Replies[i].Attachments = byReply[ticket.Replies[i].ID]
+	}
 }
 
 // GetForClient loads a ticket, hiding internal notes from the customer.

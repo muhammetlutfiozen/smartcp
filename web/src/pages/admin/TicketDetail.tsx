@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Merge, Send, StickyNote, User } from 'lucide-react'
+import { AttachmentList, type Attachment } from '@/components/AttachmentList'
+import { FileUpload, type UploadedAttachment } from '@/components/FileUpload'
 import { api, fetchData, ApiError } from '@/lib/api'
 import { dateTime, initials } from '@/lib/format'
 import { status } from '@/lib/status'
@@ -27,6 +29,7 @@ interface TicketResponse {
     department_id: number
     client?: { first_name: string; last_name: string; company_name: string; email: string }
     department?: { name: string }
+    attachments?: Attachment[] | null
     replies: {
       id: number
       name: string
@@ -34,6 +37,7 @@ interface TicketResponse {
       date: string
       admin_id: number | null
       internal: boolean
+      attachments?: Attachment[] | null
     }[]
   }
   notes: { id: number; message: string; date: string }[]
@@ -50,6 +54,7 @@ export default function AdminTicketDetail() {
   const [note, setNote] = useState('')
   const [mergeOpen, setMergeOpen] = useState(false)
   const [mergeTarget, setMergeTarget] = useState('')
+  const [replyFiles, setReplyFiles] = useState<UploadedAttachment[]>([])
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin', 'ticket', id],
@@ -89,11 +94,13 @@ export default function AdminTicketDetail() {
         message,
         internal,
         close_ticket: closeAfter,
+        attachment_ids: replyFiles.map((file) => file.id),
       }),
     onSuccess: () => {
       setMessage('')
       setInternal(false)
       setCloseAfter(false)
+      setReplyFiles([])
       void invalidate()
     },
     onError: (error) =>
@@ -211,6 +218,7 @@ export default function AdminTicketDetail() {
             body={ticket.message}
             at={ticket.created_at}
             kind="client"
+            attachments={ticket.attachments}
           />
           {ticket.replies.map((item) => (
             <Message
@@ -219,6 +227,7 @@ export default function AdminTicketDetail() {
               body={item.message}
               at={item.date}
               kind={item.internal ? 'internal' : item.admin_id ? 'staff' : 'client'}
+              attachments={item.attachments}
             />
           ))}
 
@@ -270,6 +279,12 @@ export default function AdminTicketDetail() {
                       label="Yanıtladıktan sonra kapat"
                       checked={closeAfter}
                       onChange={(event) => setCloseAfter(event.target.checked)}
+                    />
+                    <FileUpload
+                      id="admin-reply-files"
+                      scope="admin"
+                      attachments={replyFiles}
+                      onChange={setReplyFiles}
                     />
                   </div>
                   <Button
@@ -396,12 +411,13 @@ export default function AdminTicketDetail() {
 }
 
 function Message({
-  author, body, at, kind,
+  author, body, at, kind, attachments,
 }: {
   author: string
   body: string
   at: string
   kind: 'client' | 'staff' | 'internal'
+  attachments?: Attachment[] | null
 }) {
   return (
     <article
@@ -423,6 +439,7 @@ function Message({
         {kind === 'staff' && <Badge tone="info">Personel</Badge>}
       </header>
       <div className="px-5 py-4 text-sm leading-relaxed whitespace-pre-line">{body}</div>
+      <AttachmentList attachments={attachments} scope="admin" />
     </article>
   )
 }
