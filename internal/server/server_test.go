@@ -285,3 +285,53 @@ func itoa(v int) string {
 	}
 	return digits
 }
+
+func TestAPICredentialAuthenticatesAdminAPI(t *testing.T) {
+	rig := newRig(t)
+	owner, ownerToken := rig.admin("anahtar-sahibi", "staff.manage", "clients.view")
+
+	// Mint a credential the way the settings screen does.
+	code, body := rig.do(http.MethodPost, "/api/v1/admin/api-credentials", ownerToken,
+		`{"name":"Mobil uygulama","permissions":["clients.view"]}`)
+	if code != http.StatusCreated && code != http.StatusOK {
+		t.Fatalf("anahtar oluşturma = %d: %v", code, body)
+	}
+	data, _ := body["data"].(map[string]any)
+	credential, _ := data["credential"].(map[string]any)
+	identifier, _ := credential["identifier"].(string)
+	secret, _ := data["secret"].(string)
+	if identifier == "" || secret == "" {
+		t.Fatalf("anahtar eksik döndü: %v", data)
+	}
+	_ = owner
+
+	// The credential must open the admin API on its own, with no session.
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/admin/clients", nil)
+	req.Header.Set("X-API-Identifier", identifier)
+	req.Header.Set("X-API-Secret", secret)
+	rec := httptest.NewRecorder()
+	rig.handler.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Errorf("API anahtarıyla erişim = %d, 200 bekleniyordu: %s", rec.Code, rec.Body.String())
+	}
+
+	// And it must respect the permissions it was granted.
+	req = httptest.NewRequest(http.MethodGet, "/api/v1/admin/settings", nil)
+	req.Header.Set("X-API-Identifier", identifier)
+	req.Header.Set("X-API-Secret", secret)
+	rec = httptest.NewRecorder()
+	rig.handler.ServeHTTP(rec, req)
+	if rec.Code != http.StatusForbidden {
+		t.Errorf("izinsiz uç = %d, 403 bekleniyordu", rec.Code)
+	}
+
+	// A wrong secret opens nothing.
+	req = httptest.NewRequest(http.MethodGet, "/api/v1/admin/clients", nil)
+	req.Header.Set("X-API-Identifier", identifier)
+	req.Header.Set("X-API-Secret", "yanlis")
+	rec = httptest.NewRecorder()
+	rig.handler.ServeHTTP(rec, req)
+	if rec.Code != http.StatusUnauthorized {
+		t.Errorf("hatalı gizli anahtar = %d, 401 bekleniyordu", rec.Code)
+	}
+}

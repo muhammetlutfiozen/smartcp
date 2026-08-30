@@ -10,7 +10,9 @@ import (
 // mountAdmin registers the staff API, gating every route behind a permission.
 func mountAdmin(api chi.Router, adm *admin.Handler, authn *middleware.Authenticator) {
 	api.Route("/admin", func(a chi.Router) {
-		a.Use(authn.RequireAdmin())
+		// Machine credentials are accepted alongside staff sessions, which is
+		// what the mobile apps and external integrations authenticate with.
+		a.Use(authn.RequireAdminOrAPI())
 
 		a.With(middleware.RequirePermission("dashboard.view")).Get("/dashboard", adm.Dashboard)
 		a.Get("/search", adm.Search)
