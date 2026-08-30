@@ -97,7 +97,7 @@ export function Shell({
             <div key={section.title ?? index}>
               {section.title && <p className="data-label mb-1.5 px-2">{section.title}</p>}
               <ul className="space-y-0.5">
-                {section.items.map((item) => (
+                {(section.items ?? []).map((item) => (
                   <li key={item.to}>
                     <NavLink
                       to={item.to}

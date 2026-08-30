@@ -192,7 +192,7 @@ export default function ClientServiceDetail() {
               </CardBody>
             ) : (
               <ul className="divide-y divide-[var(--border)]">
-                {data.invoices.map((invoice) => {
+                {(data.invoices ?? []).map((invoice) => {
                   const invoiceInfo = status('invoice', invoice.status)
                   return (
                     <li key={invoice.id}>

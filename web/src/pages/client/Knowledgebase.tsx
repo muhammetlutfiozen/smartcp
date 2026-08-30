@@ -151,7 +151,7 @@ export default function ClientKnowledgebase() {
           <div className="space-y-4">
             {open.tags && open.tags.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
-                {open.tags.map((tag) => (
+                {(open.tags ?? []).map((tag) => (
                   <Badge key={tag} tone="neutral">
                     {tag}
                   </Badge>

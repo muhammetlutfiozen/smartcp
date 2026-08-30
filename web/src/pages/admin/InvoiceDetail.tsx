@@ -196,7 +196,7 @@ export default function AdminInvoiceDetail() {
                 </tr>
               </thead>
               <tbody>
-                {invoice.items.map((item) => (
+                {(invoice.items ?? []).map((item) => (
                   <tr key={item.id} className="border-b border-[var(--border)] last:border-0">
                     <td className="px-5 py-3">{item.description}</td>
                     <td className="muted-text px-5 py-3 font-mono text-xs">{item.type}</td>
@@ -303,7 +303,7 @@ export default function AdminInvoiceDetail() {
               </CardBody>
             ) : (
               <ul className="divide-y divide-[var(--border)]">
-                {invoice.transactions.map((transaction) => (
+                {(invoice.transactions ?? []).map((transaction) => (
                   <li key={transaction.id} className="px-5 py-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-medium">

@@ -114,7 +114,7 @@ export default function ClientStore() {
             </div>
           )}
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {group.products.map((product) => (
+            {(group.products ?? []).map((product) => (
               <PlanCard key={product.id} product={product} cycle={cycle} />
             ))}
           </div>
@@ -168,7 +168,7 @@ function PlanCard({ product, cycle }: { product: CatalogueProduct; cycle: string
 
         {product.features && product.features.length > 0 && (
           <ul className="mt-5 space-y-2">
-            {product.features.map((feature) => (
+            {(product.features ?? []).map((feature) => (
               <li key={feature} className="flex items-start gap-2 text-sm">
                 <Check className="mt-0.5 size-4 shrink-0 text-[var(--success)]" />
                 {feature}

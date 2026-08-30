@@ -184,7 +184,7 @@ export default function ClientAffiliate() {
             </CardBody>
           ) : (
             <ul className="divide-y divide-[var(--border)]">
-              {data.withdrawals.map((item) => (
+              {(data.withdrawals ?? []).map((item) => (
                 <li key={item.id} className="flex items-center justify-between gap-3 px-5 py-3">
                   <span className="muted-text text-sm">{date(item.date)}</span>
                   <span className="tabular text-sm font-medium">{money(item.amount)}</span>

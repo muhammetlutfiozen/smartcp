@@ -83,7 +83,7 @@ export default function AdminQuotes() {
       valid_until: quote.valid_until ? quote.valid_until.slice(0, 10) : '',
       lines:
         quote.items && quote.items.length > 0
-          ? quote.items.map((item) => ({ ...item }))
+          ? (quote.items ?? []).map((item) => ({ ...item }))
           : [{ description: '', quantity: 1, unit_price: '0', taxable: true }],
     })
   }
@@ -190,7 +190,7 @@ export default function AdminQuotes() {
       current
         ? {
             ...current,
-            lines: current.lines.map((line, i) => (i === index ? { ...line, ...patch } : line)),
+            lines: (current.lines ?? []).map((line, i) => (i === index ? { ...line, ...patch } : line)),
           }
         : current,
     )
@@ -289,7 +289,7 @@ export default function AdminQuotes() {
 
             <fieldset className="space-y-2">
               <legend className="data-label mb-1">Kalemler</legend>
-              {editing.lines.map((line, index) => (
+              {(editing.lines ?? []).map((line, index) => (
                 <div key={index} className="flex flex-wrap items-end gap-2">
                   <div className="min-w-40 flex-1">
                     <label htmlFor={`ql-desc-${index}`} className="sr-only">

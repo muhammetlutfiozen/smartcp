@@ -141,7 +141,7 @@ export default function ClientInvoiceDetail() {
                 </tr>
               </thead>
               <tbody>
-                {invoice.items.map((item) => (
+                {(invoice.items ?? []).map((item) => (
                   <tr key={item.id} className="border-b border-[var(--border)] last:border-0">
                     <td className="px-5 py-3">{item.description}</td>
                     <td className="tabular px-5 py-3 text-right">{item.quantity}</td>
@@ -181,7 +181,7 @@ export default function ClientInvoiceDetail() {
             <div className="border-t border-[var(--border)] px-5 py-4">
               <h3 className="data-label mb-2">Ödemeler</h3>
               <ul className="space-y-1.5">
-                {invoice.transactions.map((transaction) => (
+                {(invoice.transactions ?? []).map((transaction) => (
                   <li key={transaction.id} className="flex justify-between gap-3 text-sm">
                     <span className="muted-text">
                       {date(transaction.date)} · {transaction.gateway}

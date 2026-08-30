@@ -139,7 +139,7 @@ export default function AdminServiceDetail() {
               <CardHeader title="Yapılandırılabilir seçenekler" />
               <CardBody>
                 <dl className="grid gap-3 sm:grid-cols-2">
-                  {service.config_options.map((option) => (
+                  {(service.config_options ?? []).map((option) => (
                     <div key={option.id} className="flex justify-between gap-3">
                       <dt className="muted-text text-sm">{option.option?.friendly_name ?? '—'}</dt>
                       <dd className="text-sm font-medium">

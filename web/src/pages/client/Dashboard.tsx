@@ -128,7 +128,7 @@ export default function ClientDashboard() {
             />
           ) : (
             <ul className="divide-y divide-[var(--border)]">
-              {data.services.map((service) => {
+              {(data.services ?? []).map((service) => {
                 const info = status('service', service.status)
                 return (
                   <li key={service.id}>
@@ -164,7 +164,7 @@ export default function ClientDashboard() {
               </CardBody>
             ) : (
               <ul className="divide-y divide-[var(--border)]">
-                {data.unpaid_invoices.map((invoice) => {
+                {(data.unpaid_invoices ?? []).map((invoice) => {
                   const remaining = daysUntil(invoice.due_date) ?? 0
                   return (
                     <li key={invoice.id}>
@@ -205,7 +205,7 @@ export default function ClientDashboard() {
               </CardBody>
             ) : (
               <ul className="divide-y divide-[var(--border)]">
-                {data.announcements.map((announcement) => (
+                {(data.announcements ?? []).map((announcement) => (
                   <li key={announcement.id} className="flex gap-3 px-5 py-3">
                     <Megaphone className="muted-text mt-0.5 size-4 shrink-0" />
                     <div className="min-w-0">
@@ -231,7 +231,7 @@ export default function ClientDashboard() {
             }
           />
           <ul className="divide-y divide-[var(--border)]">
-            {data.domains.map((domain) => {
+            {(data.domains ?? []).map((domain) => {
               const info = status('domain', domain.status)
               const remaining = daysUntil(domain.expiry_date)
               return (

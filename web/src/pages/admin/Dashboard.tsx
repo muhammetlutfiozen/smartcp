@@ -69,7 +69,7 @@ export default function AdminDashboard() {
   }
 
   const { income, counts, currency } = data
-  const chartData = data.revenue_series.map((point) => ({
+  const chartData = (data.revenue_series ?? []).map((point) => ({
     date: point.date,
     amount: Number(point.amount),
     label: date(point.date),
@@ -230,7 +230,7 @@ export default function AdminDashboard() {
             }
           />
           <ul className="divide-y divide-[var(--border)]">
-            {data.recent_orders.map((order) => {
+            {(data.recent_orders ?? []).map((order) => {
               const info = status('order', order.status)
               const name =
                 order.client?.company_name ||
@@ -267,7 +267,7 @@ export default function AdminDashboard() {
             }
           />
           <ul className="divide-y divide-[var(--border)]">
-            {data.recent_tickets.map((ticket) => {
+            {(data.recent_tickets ?? []).map((ticket) => {
               const info = status('ticket', ticket.status)
               return (
                 <li key={ticket.id}>
@@ -297,7 +297,7 @@ export default function AdminDashboard() {
         <Card>
           <CardHeader title="Vadesi geçmiş faturalar" />
           <ul className="divide-y divide-[var(--border)]">
-            {data.overdue_invoices.map((invoice) => (
+            {(data.overdue_invoices ?? []).map((invoice) => (
               <li key={invoice.id}>
                 <Link
                   to={`/admin/faturalar/${invoice.id}`}
@@ -332,7 +332,7 @@ export default function AdminDashboard() {
             }
           />
           <ul className="divide-y divide-[var(--border)]">
-            {data.server_health.map((server) => (
+            {(data.server_health ?? []).map((server) => (
               <li key={server.id} className="flex items-center gap-3 px-5 py-3">
                 <HardDrive className="muted-text size-4 shrink-0" />
                 <div className="min-w-0 flex-1">
@@ -359,7 +359,7 @@ export default function AdminDashboard() {
         <Card className="mt-6">
           <CardHeader title="Yakında süresi dolacak alan adları" />
           <ul className="divide-y divide-[var(--border)]">
-            {data.expiring_domains.map((domain) => (
+            {(data.expiring_domains ?? []).map((domain) => (
               <li key={domain.id} className="flex items-center gap-3 px-5 py-3">
                 <Globe className="muted-text size-4 shrink-0" />
                 <span className="flex-1 truncate text-sm font-medium">{domain.domain}</span>

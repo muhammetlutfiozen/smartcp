@@ -141,7 +141,7 @@ export default function ClientCart() {
           <Card>
             <CardHeader title="Kalemler" />
             <ul className="divide-y divide-[var(--border)]">
-              {cart.items.map((item, index) => {
+              {(cart.items ?? []).map((item, index) => {
                 const line = totals?.lines?.[index]
                 return (
                   <li key={index} className="flex flex-wrap items-center gap-3 px-5 py-4">

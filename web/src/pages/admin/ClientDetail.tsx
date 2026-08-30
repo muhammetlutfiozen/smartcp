@@ -178,7 +178,7 @@ export default function AdminClientDetail() {
               </CardBody>
             ) : (
               <ul className="divide-y divide-[var(--border)]">
-                {data.notes.map((note) => (
+                {(data.notes ?? []).map((note) => (
                   <li key={note.id} className="flex items-start gap-2 px-5 py-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-sm whitespace-pre-line">{note.note}</p>
@@ -228,7 +228,7 @@ export default function AdminClientDetail() {
 
           {tab === 'hizmetler' && (
             <ItemList
-              items={data.services.map((service) => ({
+              items={(data.services ?? []).map((service) => ({
                 id: service.id,
                 to: `/admin/hizmetler/${service.id}`,
                 primary: service.domain || '—',
@@ -242,7 +242,7 @@ export default function AdminClientDetail() {
 
           {tab === 'alanadlari' && (
             <ItemList
-              items={data.domains.map((domain) => ({
+              items={(data.domains ?? []).map((domain) => ({
                 id: domain.id,
                 to: `/admin/alan-adlari`,
                 primary: domain.domain,
@@ -256,7 +256,7 @@ export default function AdminClientDetail() {
 
           {tab === 'faturalar' && (
             <ItemList
-              items={data.invoices.map((invoice) => ({
+              items={(data.invoices ?? []).map((invoice) => ({
                 id: invoice.id,
                 to: `/admin/faturalar/${invoice.id}`,
                 primary: invoice.number,
@@ -270,7 +270,7 @@ export default function AdminClientDetail() {
 
           {tab === 'talepler' && (
             <ItemList
-              items={data.tickets.map((ticket) => ({
+              items={(data.tickets ?? []).map((ticket) => ({
                 id: ticket.id,
                 to: `/admin/destek/${ticket.id}`,
                 primary: ticket.subject,

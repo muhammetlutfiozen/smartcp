@@ -352,7 +352,7 @@ function SecurityPanel() {
                 Her kod yalnızca bir kez kullanılabilir. Güvenli bir yere kaydedin.
               </p>
               <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-[var(--muted)] p-3 font-mono text-xs">
-                {setup.recovery_codes.map((recovery) => (
+                {(setup.recovery_codes ?? []).map((recovery) => (
                   <span key={recovery}>{recovery}</span>
                 ))}
               </div>

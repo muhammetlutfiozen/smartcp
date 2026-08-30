@@ -297,7 +297,7 @@ export function ConfigOptionsPanel() {
           <p className="muted-text text-sm">Henüz seçenek grubu yok.</p>
         ) : (
           <div className="space-y-4">
-            {groups.rows.map((group) => (
+            {(groups.rows ?? []).map((group) => (
               <div key={group.id} className="rounded-lg border border-[var(--border)]">
                 <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] px-4 py-3">
                   <Layers className="muted-text size-4" />
@@ -1453,7 +1453,7 @@ function TLDPriceEditor({
   const toast = useToast()
   const [rows, setRows] = useState<TLDPrice[]>(
     tld.prices && tld.prices.length > 0
-      ? tld.prices.map((price) => ({ ...price }))
+      ? (tld.prices ?? []).map((price) => ({ ...price }))
       : currencies.map((currency) => ({
           currency_id: currency.id,
           years: 1,

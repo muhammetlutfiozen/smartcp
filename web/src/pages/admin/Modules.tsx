@@ -358,7 +358,7 @@ function ModuleModal({
       }
     >
       <div className="space-y-4">
-        {module.fields.map((field) => {
+        {(module.fields ?? []).map((field) => {
           const value = values[field.name]
           const id = `module-${field.name}`
 

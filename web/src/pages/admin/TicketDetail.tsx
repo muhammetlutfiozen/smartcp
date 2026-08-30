@@ -220,7 +220,7 @@ export default function AdminTicketDetail() {
             kind="client"
             attachments={ticket.attachments}
           />
-          {ticket.replies.map((item) => (
+          {(ticket.replies ?? []).map((item) => (
             <Message
               key={item.id}
               author={item.name || (item.admin_id ? 'Personel' : clientName)}
@@ -375,7 +375,7 @@ export default function AdminTicketDetail() {
               {data.notes.length === 0 && (
                 <p className="muted-text text-sm">Not yok.</p>
               )}
-              {data.notes.map((item) => (
+              {(data.notes ?? []).map((item) => (
                 <div key={item.id} className="rounded-lg bg-[var(--muted)] p-3">
                   <p className="text-sm whitespace-pre-line">{item.message}</p>
                   <p className="muted-text mt-1 text-xs">{dateTime(item.date)}</p>

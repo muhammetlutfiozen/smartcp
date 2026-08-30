@@ -124,7 +124,7 @@ export default function ClientTicketDetail() {
           fromStaff={false}
           attachments={ticket.attachments}
         />
-        {ticket.replies.map((item) => (
+        {(ticket.replies ?? []).map((item) => (
           <Message
             key={item.id}
             author={item.admin_id ? item.name || 'Destek Ekibi' : 'Siz'}
