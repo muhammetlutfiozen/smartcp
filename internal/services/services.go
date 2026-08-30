@@ -128,6 +128,33 @@ func (c *Container) recordModuleLog(entry modules.LogEntry) {
 	}
 }
 
+// NextSequence allocates the next free value of a prefixed, numbered column.
+// Counting rows alone is not enough: two concurrent transactions would pick the
+// same number and the second insert would fail on the unique index, so the
+// candidate is probed until a free one is found.
+func NextSequence[T any](tx *gorm.DB, column, prefix string, start int) (string, error) {
+	var model T
+	var count int64
+	if err := tx.Model(&model).Unscoped().Count(&count).Error; err != nil {
+		return "", err
+	}
+
+	seq := start + int(count)
+	for attempt := 0; attempt < 50; attempt++ {
+		candidate := fmt.Sprintf("%s%06d", prefix, seq)
+		var exists int64
+		if err := tx.Model(&model).Unscoped().
+			Where(column+" = ?", candidate).Count(&exists).Error; err != nil {
+			return "", err
+		}
+		if exists == 0 {
+			return candidate, nil
+		}
+		seq++
+	}
+	return "", fmt.Errorf("services: %s için boş numara bulunamadı", column)
+}
+
 // Tx runs fn inside a database transaction, rolling back on error.
 func (c *Container) Tx(ctx context.Context, fn func(tx *gorm.DB) error) error {
 	return c.DB.WithContext(ctx).Transaction(fn)

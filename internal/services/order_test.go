@@ -490,3 +490,64 @@ func TestOpenTicketDoesNotDeadlockWithColdSettingsCache(t *testing.T) {
 		t.Fatal("talep açma kilitlendi: işlem içinde ayar okunuyor olabilir")
 	}
 }
+
+func TestInvoiceCreationSurvivesColdSettingsCache(t *testing.T) {
+	f := newOrderFixture(t)
+	ctx := context.Background()
+
+	// Today this path happens to warm the cache before its transaction opens,
+	// via the tax calculation. That ordering is an accident, so this guards the
+	// invariant directly: no settings read may sit inside the transaction,
+	// because on SQLite it would wait on the connection that transaction holds.
+	f.svc.Settings.Invalidate()
+
+	done := make(chan error, 1)
+	go func() {
+		_, err := f.svc.Invoices.Create(ctx, CreateInput{
+			ClientID: f.client.ID,
+			Items: []LineInput{
+				{Type: "item", Description: "Tek seferlik", Quantity: 1,
+					UnitAmount: decimal.NewFromInt(100)},
+			},
+		})
+		done <- err
+	}()
+
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("fatura oluşturulamadı: %v", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("fatura oluşturma kilitlendi")
+	}
+}
+
+func TestOrderNumbersDoNotCollideWithExistingRecords(t *testing.T) {
+	f := newOrderFixture(t)
+	ctx := context.Background()
+
+	// A migrated order can already hold the number a row count would pick, so
+	// the allocator must skip past it instead of failing on the unique index.
+	if err := f.svc.DB.Create(&models.Order{
+		ClientID: f.client.ID, Number: "SIP-000001", Status: models.OrderCancelled,
+		Currency: "TRY", CurrencyID: f.currency.ID, Amount: decimal.Zero,
+	}).Error; err != nil {
+		t.Fatalf("mevcut sipariş eklenemedi: %v", err)
+	}
+
+	result, err := f.svc.Orders.Place(ctx, PlaceInput{
+		ClientID: f.client.ID,
+		Items: []CartItem{{
+			Type: models.ItemProduct, ProductID: f.product.ID,
+			BillingCycle: models.CycleAnnually, Quantity: 1,
+		}},
+		PaymentMethod: "banktransfer",
+	})
+	if err != nil {
+		t.Fatalf("sipariş verilemedi: %v", err)
+	}
+	if result.Order.Number == "SIP-000001" {
+		t.Errorf("numara çakıştı: %s", result.Order.Number)
+	}
+}

@@ -164,11 +164,11 @@ func (s *UpgradeService) Apply(ctx context.Context, in UpgradeInput) (*models.Or
 
 	var invoice *models.Invoice
 	err = s.c.Tx(ctx, func(tx *gorm.DB) error {
-		var count int64
-		if err := tx.Model(&models.Order{}).Unscoped().Count(&count).Error; err != nil {
+		number, err := NextSequence[models.Order](tx, "number", "SIP-", 1)
+		if err != nil {
 			return err
 		}
-		order.Number = fmt.Sprintf("SIP-%06d", count+1)
+		order.Number = number
 		if err := tx.Create(&order).Error; err != nil {
 			return err
 		}

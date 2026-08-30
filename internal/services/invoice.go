@@ -119,8 +119,12 @@ func (s *InvoiceService) Create(ctx context.Context, in CreateInput) (*models.In
 		invoice.Total = subtotal.Add(tax.Total)
 	}
 
+	// Settings are read before the transaction opens; see nextNumber.
+	numberPrefix := s.c.Settings.GetOr(ctx, SetInvoicePrefix, "SCP")
+	numberStart := s.c.Settings.Int(ctx, SetInvoiceStartNo, 1000)
+
 	err = s.c.Tx(ctx, func(tx *gorm.DB) error {
-		number, err := s.nextNumber(ctx, tx)
+		number, err := s.nextNumber(tx, numberPrefix, numberStart)
 		if err != nil {
 			return err
 		}
@@ -164,10 +168,11 @@ func (s *InvoiceService) Create(ctx context.Context, in CreateInput) (*models.In
 }
 
 // nextNumber allocates the next sequential invoice number.
-func (s *InvoiceService) nextNumber(ctx context.Context, tx *gorm.DB) (string, error) {
-	prefix := s.c.Settings.GetOr(ctx, SetInvoicePrefix, "SCP")
-	start := s.c.Settings.Int(ctx, SetInvoiceStartNo, 1000)
-
+// nextNumber allocates the next free invoice number. The prefix and starting
+// sequence are passed in rather than read here: this runs inside a transaction,
+// and a settings read from inside one would wait on the connection the
+// transaction holds.
+func (s *InvoiceService) nextNumber(tx *gorm.DB, prefix string, start int) (string, error) {
 	var count int64
 	if err := tx.Model(&models.Invoice{}).Unscoped().Count(&count).Error; err != nil {
 		return "", err

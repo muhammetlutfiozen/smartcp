@@ -324,7 +324,7 @@ smartcp config:check
 
 ## Otomasyon
 
-17 zamanlanmış görev vardır. `CRON_ENABLED=true` iken sunucu süreci içinde,
+18 zamanlanmış görev vardır. `CRON_ENABLED=true` iken sunucu süreci içinde,
 `false` iken harici zamanlayıcıyla çalışırlar.
 
 | Görev | Varsayılan | İş |
@@ -343,6 +343,7 @@ smartcp config:check
 | `modules.queue` | 10 dakikada bir | Başarısız sağlamaları yeniden dener |
 | `tickets.auto_close` | 06:40 | Hareketsiz talepleri kapatır |
 | `tickets.escalate` | 15 dakikada bir | Yükseltme kurallarını uygular |
+| `support.mail_pipe` | 3 dakikada bir | Destek posta kutularını talebe dönüştürür |
 | `affiliates.clear` | 05:50 | Olgunlaşan komisyonları onaylar |
 | `currency.rates` | 06:00 | Döviz kurlarını günceller |
 | `system.cleanup` | Pazar 01:00 | Eski günlükleri temizler |

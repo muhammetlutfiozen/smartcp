@@ -3,7 +3,6 @@ package services
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -83,11 +82,11 @@ func (s *TicketService) Open(ctx context.Context, in OpenInput) (*models.Ticket,
 	prefix := s.c.Settings.GetOr(ctx, SetTicketPrefix, "TKT")
 
 	err := s.c.Tx(ctx, func(tx *gorm.DB) error {
-		var count int64
-		if err := tx.Model(&models.Ticket{}).Unscoped().Count(&count).Error; err != nil {
+		number, err := NextSequence[models.Ticket](tx, "number", prefix+"-", 100001)
+		if err != nil {
 			return err
 		}
-		ticket.Number = fmt.Sprintf("%s-%06d", prefix, count+100001)
+		ticket.Number = number
 		if err := tx.Create(&ticket).Error; err != nil {
 			return err
 		}

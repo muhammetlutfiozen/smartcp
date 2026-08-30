@@ -124,7 +124,15 @@ export default function ClientAffiliate() {
         />
         <CardBody>
           <div className="flex flex-wrap gap-2">
-            <Input readOnly value={stats.referral_url} className="min-w-[16rem] flex-1 font-mono text-sm" />
+            <label htmlFor="referral-url" className="sr-only">
+              Referans bağlantınız
+            </label>
+            <Input
+              id="referral-url"
+              readOnly
+              value={stats.referral_url}
+              className="min-w-[16rem] flex-1 font-mono text-sm"
+            />
             <Button
               variant="outline"
               onClick={() => {
