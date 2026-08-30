@@ -1,20 +1,14 @@
-# Derleme çıktıları
-bin/
-web/dist/
-web/node_modules/
-*.exe
-
-# Yerel yapılandırma ve veri
-.env
-.env.local
-*.db
-*.db-wal
-*.db-shm
-storage/uploads/*
-!storage/uploads/.gitkeep
-
-# Test ve araç çıktıları
-coverage.out
-*.test
-*.tsbuildinfo
+# macOS
 .DS_Store
+
+# Xcode — kullanıcıya özel düzen ve derleme çıktıları
+**/xcuserdata/
+**/*.xcuserdatad/
+DerivedData/
+*.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+
+# Android Studio / IntelliJ — makineye özel yapılandırma
+.idea/
+**/.idea/
+.kotlin/
+**/.kotlin/

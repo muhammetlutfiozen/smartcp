@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- The session file holds the site address, tokens and the API secret.
+         None of that should follow the user onto another device. -->
+    <exclude domain="sharedpref" path="smartcp.session.xml" />
+</full-backup-content>
