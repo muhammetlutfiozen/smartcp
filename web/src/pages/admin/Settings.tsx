@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Save, Mail, Users, ShieldCheck, Plus, Eye } from 'lucide-react'
+import { Save, Mail, Users, ShieldCheck, Plus, Eye, Trash2 } from 'lucide-react'
 import { api, fetchData, ApiError } from '@/lib/api'
 import { PageHeader } from '@/layouts/Shell'
 import { useAuth } from '@/hooks/useAuth'
@@ -11,6 +11,7 @@ import {
 import {
   APICredentialsPanel, CustomFieldsPanel, NotificationRulesPanel,
 } from './SettingsPanels'
+import { COUNTRIES } from '@/lib/countries'
 
 type SettingGroups = Record<string, Record<string, string>>
 
@@ -388,6 +389,7 @@ function StaffPanel() {
   const queryClient = useQueryClient()
   const { can } = useAuth()
   const [editing, setEditing] = useState<Partial<Staff> & { password?: string } | null>(null)
+  const [editingRole, setEditingRole] = useState<Partial<Role> | null>(null)
 
   const { data: staff } = useQuery({
     queryKey: ['admin', 'staff'],
@@ -415,6 +417,50 @@ function StaffPanel() {
     onError: (error) =>
       toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
   })
+
+  const removeStaff = useMutation({
+    mutationFn: (staffID: number) => api.delete(`/admin/staff/${staffID}`),
+    onSuccess: () => {
+      toast.success('Personel silindi')
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'staff'] })
+    },
+    onError: (error) =>
+      toast.error('Silinemedi', error instanceof ApiError ? error.message : ''),
+  })
+
+  const saveRole = useMutation({
+    mutationFn: () => api.post('/admin/roles', editingRole),
+    onSuccess: () => {
+      toast.success('Rol kaydedildi')
+      setEditingRole(null)
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'roles'] })
+    },
+    onError: (error) =>
+      toast.error('Rol kaydedilemedi', error instanceof ApiError ? error.message : ''),
+  })
+
+  const removeRole = useMutation({
+    mutationFn: (roleID: number) => api.delete(`/admin/roles/${roleID}`),
+    onSuccess: () => {
+      toast.success('Rol silindi')
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'roles'] })
+    },
+    onError: (error) =>
+      toast.error('Rol silinemedi', error instanceof ApiError ? error.message : ''),
+  })
+
+  function togglePermission(key: string) {
+    setEditingRole((current) => {
+      if (!current) return current
+      const list = current.permissions ?? []
+      return {
+        ...current,
+        permissions: list.includes(key)
+          ? list.filter((item) => item !== key)
+          : [...list, key],
+      }
+    })
+  }
 
   return (
     <>
@@ -445,9 +491,19 @@ function StaffPanel() {
                   {member.role?.name ?? '—'}
                 </Badge>
                 {can('staff.manage') && (
-                  <Button variant="ghost" size="sm" onClick={() => setEditing(member)}>
-                    Düzenle
-                  </Button>
+                  <>
+                    <Button variant="ghost" size="sm" onClick={() => setEditing(member)}>
+                      Düzenle
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeStaff.mutate(member.id)}
+                      aria-label={`${member.username} hesabını sil`}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </>
                 )}
               </li>
             ))}
@@ -455,7 +511,20 @@ function StaffPanel() {
         </section>
 
         <section>
-          <h3 className="mb-3 text-sm font-semibold">Roller</h3>
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-sm font-semibold">Roller</h3>
+            {can('staff.manage') && (
+              <Button
+                size="sm"
+                onClick={() =>
+                  setEditingRole({ name: '', description: '', permissions: [], is_super: false })
+                }
+              >
+                <Plus className="size-4" />
+                Rol ekle
+              </Button>
+            )}
+          </div>
           <ul className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)]">
             {roles?.roles.map((role) => (
               <li key={role.id} className="flex items-center gap-3 px-4 py-3">
@@ -467,6 +536,25 @@ function StaffPanel() {
                 <Badge tone={role.is_super ? 'brand' : 'neutral'}>
                   {role.is_super ? 'Tüm yetkiler' : `${role.permissions?.length ?? 0} yetki`}
                 </Badge>
+                {can('staff.manage') && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setEditingRole({ ...role, permissions: role.permissions ?? [] })}
+                    >
+                      Düzenle
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeRole.mutate(role.id)}
+                      aria-label={`${role.name} rolünü sil`}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </>
+                )}
               </li>
             ))}
           </ul>
@@ -558,6 +646,90 @@ function StaffPanel() {
           </div>
         )}
       </Modal>
+      <Modal
+        open={!!editingRole}
+        onClose={() => setEditingRole(null)}
+        title={editingRole?.id ? 'Rolü düzenle' : 'Yeni rol'}
+        size="lg"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setEditingRole(null)}>
+              Vazgeç
+            </Button>
+            <Button onClick={() => saveRole.mutate()} loading={saveRole.isPending}>
+              Kaydet
+            </Button>
+          </>
+        }
+      >
+        {editingRole && (
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Rol adı" htmlFor="role-name" required>
+                <Input
+                  id="role-name"
+                  value={editingRole.name ?? ''}
+                  onChange={(event) =>
+                    setEditingRole({ ...editingRole, name: event.target.value })
+                  }
+                />
+              </Field>
+              <Field label="Açıklama" htmlFor="role-desc">
+                <Input
+                  id="role-desc"
+                  value={editingRole.description ?? ''}
+                  onChange={(event) =>
+                    setEditingRole({ ...editingRole, description: event.target.value })
+                  }
+                />
+              </Field>
+            </div>
+
+            <Checkbox
+              label="Süper yönetici"
+              description="Tüm izinlere sahip olur; aşağıdaki seçim yok sayılır."
+              checked={editingRole.is_super ?? false}
+              onChange={(event) =>
+                setEditingRole({ ...editingRole, is_super: event.target.checked })
+              }
+            />
+
+            {!editingRole.is_super && (
+              <fieldset>
+                <legend className="data-label mb-2">
+                  İzinler ({(editingRole.permissions ?? []).length} seçili)
+                </legend>
+                <div className="max-h-72 space-y-4 overflow-y-auto rounded-lg border border-[var(--border)] p-3">
+                  {Object.entries(
+                    (roles?.permissions ?? []).reduce<
+                      Record<string, { key: string; group: string; label: string }[]>
+                    >((acc, permission) => {
+                      acc[permission.group] = acc[permission.group] ?? []
+                      acc[permission.group].push(permission)
+                      return acc
+                    }, {}),
+                  ).map(([group, entries]) => (
+                    <div key={group}>
+                      <p className="mb-1 text-xs font-semibold">{group}</p>
+                      <div className="grid gap-1 sm:grid-cols-2">
+                        {entries.map((permission) => (
+                          <Checkbox
+                            key={permission.key}
+                            label={permission.label}
+                            checked={(editingRole.permissions ?? []).includes(permission.key)}
+                            onChange={() => togglePermission(permission.key)}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+          </div>
+        )}
+      </Modal>
+
     </>
   )
 }
@@ -584,6 +756,8 @@ interface TaxRule {
 function CurrencyTaxPanel() {
   const toast = useToast()
   const queryClient = useQueryClient()
+  const [editingCurrency, setEditingCurrency] = useState<Partial<Currency> | null>(null)
+  const [editingTax, setEditingTax] = useState<Partial<TaxRule> | null>(null)
 
   const { data: currencies } = useQuery({
     queryKey: ['admin', 'currencies'],
@@ -605,54 +779,301 @@ function CurrencyTaxPanel() {
       toast.error('Kurlar güncellenemedi', error instanceof ApiError ? error.message : ''),
   })
 
-  return (
-    <CardBody className="space-y-8">
-      <section>
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-semibold">Para birimleri</h3>
-          <Button
-            variant="outline"
-            size="sm"
-            loading={updateRates.isPending}
-            onClick={() => updateRates.mutate()}
-          >
-            Kurları güncelle
-          </Button>
-        </div>
-        <ul className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)]">
-          {currencies?.map((currency) => (
-            <li key={currency.id} className="flex items-center gap-3 px-4 py-3">
-              <span className="w-14 font-mono text-sm font-medium">{currency.code}</span>
-              <span className="muted-text flex-1 text-sm">
-                {currency.prefix}
-                {currency.suffix}
-              </span>
-              <span className="tabular text-sm">{Number(currency.rate).toFixed(4)}</span>
-              {currency.is_default && <Badge tone="brand">Varsayılan</Badge>}
-            </li>
-          ))}
-        </ul>
-      </section>
+  const saveCurrency = useMutation({
+    mutationFn: () => api.post('/admin/currencies', editingCurrency),
+    onSuccess: () => {
+      toast.success('Para birimi kaydedildi')
+      setEditingCurrency(null)
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'currencies'] })
+    },
+    onError: (error) =>
+      toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
+  })
 
-      <section>
-        <h3 className="mb-3 text-sm font-semibold">Vergi kuralları</h3>
-        <ul className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)]">
-          {taxes?.map((rule) => (
-            <li key={rule.id} className="flex items-center gap-3 px-4 py-3">
-              <span className="flex-1 text-sm font-medium">{rule.name}</span>
-              <span className="muted-text text-sm">
-                {rule.country || 'Tüm ülkeler'}
-                {rule.state && ` / ${rule.state}`}
-              </span>
-              <span className="tabular text-sm font-medium">%{Number(rule.rate).toFixed(0)}</span>
-              <Badge tone="neutral">Seviye {rule.level}</Badge>
-            </li>
-          ))}
-          {taxes?.length === 0 && (
-            <li className="muted-text px-4 py-6 text-center text-sm">Vergi kuralı yok.</li>
-          )}
-        </ul>
-      </section>
-    </CardBody>
+  const removeCurrency = useMutation({
+    mutationFn: (currencyID: number) => api.delete(`/admin/currencies/${currencyID}`),
+    onSuccess: () => {
+      toast.success('Para birimi silindi')
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'currencies'] })
+    },
+    onError: (error) =>
+      toast.error('Silinemedi', error instanceof ApiError ? error.message : ''),
+  })
+
+  const saveTax = useMutation({
+    mutationFn: () => api.post('/admin/tax-rules', editingTax),
+    onSuccess: () => {
+      toast.success('Vergi kuralı kaydedildi')
+      setEditingTax(null)
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'tax-rules'] })
+    },
+    onError: (error) =>
+      toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
+  })
+
+  const removeTax = useMutation({
+    mutationFn: (ruleID: number) => api.delete(`/admin/tax-rules/${ruleID}`),
+    onSuccess: () => {
+      toast.success('Vergi kuralı silindi')
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'tax-rules'] })
+    },
+    onError: (error) =>
+      toast.error('Silinemedi', error instanceof ApiError ? error.message : ''),
+  })
+
+  return (
+    <>
+      <CardBody className="space-y-8">
+        <section>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold">Para birimleri</h3>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                loading={updateRates.isPending}
+                onClick={() => updateRates.mutate()}
+              >
+                Kurları güncelle
+              </Button>
+              <Button
+                size="sm"
+                onClick={() =>
+                  setEditingCurrency({ code: '', prefix: '', suffix: '', rate: '1', format: 2 })
+                }
+              >
+                <Plus className="size-4" />
+                Ekle
+              </Button>
+            </div>
+          </div>
+          <ul className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)]">
+            {currencies?.map((currency) => (
+              <li key={currency.id} className="flex items-center gap-3 px-4 py-3">
+                <span className="w-14 font-mono text-sm font-medium">{currency.code}</span>
+                <span className="muted-text flex-1 text-sm">
+                  {currency.prefix}
+                  {currency.suffix}
+                </span>
+                <span className="tabular text-sm">{Number(currency.rate).toFixed(4)}</span>
+                {currency.is_default && <Badge tone="brand">Varsayılan</Badge>}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setEditingCurrency({ ...currency })}
+                >
+                  Düzenle
+                </Button>
+                {!currency.is_default && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeCurrency.mutate(currency.id)}
+                    aria-label={`${currency.code} para birimini sil`}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-sm font-semibold">Vergi kuralları</h3>
+            <Button
+              size="sm"
+              onClick={() =>
+                setEditingTax({ name: 'KDV', country: 'TR', state: '', rate: '20', level: 1 })
+              }
+            >
+              <Plus className="size-4" />
+              Kural ekle
+            </Button>
+          </div>
+          <ul className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)]">
+            {taxes?.map((rule) => (
+              <li key={rule.id} className="flex items-center gap-3 px-4 py-3">
+                <span className="flex-1 text-sm font-medium">{rule.name}</span>
+                <span className="muted-text text-sm">
+                  {rule.country || 'Tüm ülkeler'}
+                  {rule.state && ` / ${rule.state}`}
+                </span>
+                <span className="tabular text-sm font-medium">
+                  %{Number(rule.rate).toFixed(0)}
+                </span>
+                <Badge tone="neutral">Seviye {rule.level}</Badge>
+                <Button variant="ghost" size="sm" onClick={() => setEditingTax({ ...rule })}>
+                  Düzenle
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => removeTax.mutate(rule.id)}
+                  aria-label={`${rule.name} kuralını sil`}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              </li>
+            ))}
+            {taxes?.length === 0 && (
+              <li className="muted-text px-4 py-6 text-center text-sm">Vergi kuralı yok.</li>
+            )}
+          </ul>
+        </section>
+      </CardBody>
+
+      <Modal
+        open={!!editingCurrency}
+        onClose={() => setEditingCurrency(null)}
+        title={editingCurrency?.id ? 'Para birimini düzenle' : 'Yeni para birimi'}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setEditingCurrency(null)}>
+              Vazgeç
+            </Button>
+            <Button onClick={() => saveCurrency.mutate()} loading={saveCurrency.isPending}>
+              Kaydet
+            </Button>
+          </>
+        }
+      >
+        {editingCurrency && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Kod" htmlFor="cur-code" required hint="ISO 4217, örn. USD">
+              <Input
+                id="cur-code"
+                className="font-mono"
+                maxLength={3}
+                value={editingCurrency.code ?? ''}
+                onChange={(event) =>
+                  setEditingCurrency({
+                    ...editingCurrency,
+                    code: event.target.value.toUpperCase(),
+                  })
+                }
+              />
+            </Field>
+            <Field label="Kur" htmlFor="cur-rate" hint="Varsayılan para birimine göre">
+              <Input
+                id="cur-rate"
+                value={editingCurrency.rate ?? '1'}
+                onChange={(event) =>
+                  setEditingCurrency({ ...editingCurrency, rate: event.target.value })
+                }
+              />
+            </Field>
+            <Field label="Ön ek" htmlFor="cur-prefix" hint="Örn. $">
+              <Input
+                id="cur-prefix"
+                value={editingCurrency.prefix ?? ''}
+                onChange={(event) =>
+                  setEditingCurrency({ ...editingCurrency, prefix: event.target.value })
+                }
+              />
+            </Field>
+            <Field label="Son ek" htmlFor="cur-suffix" hint="Örn. TL">
+              <Input
+                id="cur-suffix"
+                value={editingCurrency.suffix ?? ''}
+                onChange={(event) =>
+                  setEditingCurrency({ ...editingCurrency, suffix: event.target.value })
+                }
+              />
+            </Field>
+            <Field label="Biçim" htmlFor="cur-format" className="sm:col-span-2">
+              <Select
+                id="cur-format"
+                value={String(editingCurrency.format ?? 2)}
+                onChange={(event) =>
+                  setEditingCurrency({ ...editingCurrency, format: Number(event.target.value) })
+                }
+              >
+                <option value="1">1,234.56</option>
+                <option value="2">1.234,56</option>
+                <option value="3">1 234,56</option>
+              </Select>
+            </Field>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        open={!!editingTax}
+        onClose={() => setEditingTax(null)}
+        title={editingTax?.id ? 'Vergi kuralını düzenle' : 'Yeni vergi kuralı'}
+        description="Ülke ve şehir eşleşen en özel kural uygulanır."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setEditingTax(null)}>
+              Vazgeç
+            </Button>
+            <Button onClick={() => saveTax.mutate()} loading={saveTax.isPending}>
+              Kaydet
+            </Button>
+          </>
+        }
+      >
+        {editingTax && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Kural adı" htmlFor="tax-name" required>
+              <Input
+                id="tax-name"
+                value={editingTax.name ?? ''}
+                onChange={(event) => setEditingTax({ ...editingTax, name: event.target.value })}
+              />
+            </Field>
+            <Field label="Oran (%)" htmlFor="tax-rate" required>
+              <Input
+                id="tax-rate"
+                value={editingTax.rate ?? ''}
+                onChange={(event) => setEditingTax({ ...editingTax, rate: event.target.value })}
+              />
+            </Field>
+            <Field label="Ülke" htmlFor="tax-country" hint="Boşsa tüm ülkeler">
+              <Select
+                id="tax-country"
+                value={editingTax.country ?? ''}
+                onChange={(event) =>
+                  setEditingTax({ ...editingTax, country: event.target.value })
+                }
+              >
+                <option value="">Tüm ülkeler</option>
+                {COUNTRIES.map((country) => (
+                  <option key={country.code} value={country.code}>
+                    {country.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Şehir / eyalet" htmlFor="tax-state" hint="Boşsa tümü">
+              <Input
+                id="tax-state"
+                value={editingTax.state ?? ''}
+                onChange={(event) => setEditingTax({ ...editingTax, state: event.target.value })}
+              />
+            </Field>
+            <Field
+              label="Seviye"
+              htmlFor="tax-level"
+              className="sm:col-span-2"
+              hint="Seviye 2 kurallar seviye 1'in üstüne bileşik uygulanabilir."
+            >
+              <Select
+                id="tax-level"
+                value={String(editingTax.level ?? 1)}
+                onChange={(event) =>
+                  setEditingTax({ ...editingTax, level: Number(event.target.value) })
+                }
+              >
+                <option value="1">Seviye 1</option>
+                <option value="2">Seviye 2</option>
+              </Select>
+            </Field>
+          </div>
+        )}
+      </Modal>
+    </>
   )
 }

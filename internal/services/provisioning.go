@@ -179,7 +179,7 @@ func (s *ProvisioningService) configOptionValues(ctx context.Context, serviceID 
 	var rows []models.ServiceConfigOption
 	if err := s.c.DB.WithContext(ctx).Preload("Option").Preload("Value").
 		Where("service_id = ?", serviceID).Find(&rows).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	out := map[string]string{}
 	for _, row := range rows {
@@ -220,7 +220,7 @@ func (s *ProvisioningService) Create(ctx context.Context, serviceID uint) error 
 		}
 		svc.PasswordEnc = enc
 		if err := s.c.DB.WithContext(ctx).Model(svc).Update("password_enc", enc).Error; err != nil {
-			return httpx.Internal(err)
+			return httpx.FromDB(err)
 		}
 	}
 
@@ -264,7 +264,7 @@ func (s *ProvisioningService) Create(ctx context.Context, serviceID uint) error 
 		updates["server_id"] = *svc.ServerID
 	}
 	if err := s.c.DB.WithContext(ctx).Model(svc).Updates(updates).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	s.bumpServerCount(ctx, svc.ServerID, 1)
 
@@ -340,7 +340,7 @@ func (s *ProvisioningService) Suspend(ctx context.Context, serviceID uint, reaso
 	if err := s.c.DB.WithContext(ctx).Model(svc).Updates(map[string]any{
 		"status": models.SvcSuspended, "suspend_reason": reason, "suspended_at": now,
 	}).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 
 	s.c.Activity.Recordf(ctx, "service.suspend", "service", svc.ID,
@@ -377,7 +377,7 @@ func (s *ProvisioningService) Unsuspend(ctx context.Context, serviceID uint) err
 	if err := s.c.DB.WithContext(ctx).Model(svc).Updates(map[string]any{
 		"status": models.SvcActive, "suspend_reason": "", "suspended_at": nil,
 	}).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 
 	s.c.Activity.Recordf(ctx, "service.unsuspend", "service", svc.ID, "Hizmet aktifleştirildi: %s", svc.Domain)
@@ -409,7 +409,7 @@ func (s *ProvisioningService) Terminate(ctx context.Context, serviceID uint) err
 	if err := s.c.DB.WithContext(ctx).Model(svc).Updates(map[string]any{
 		"status": models.SvcTerminated, "termination_date": now,
 	}).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	s.bumpServerCount(ctx, svc.ServerID, -1)
 
@@ -465,10 +465,10 @@ func (s *ProvisioningService) ChangePassword(ctx context.Context, serviceID uint
 	}
 	enc, err := s.c.Cipher.Encrypt(newPassword)
 	if err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	if err := s.c.DB.WithContext(ctx).Model(svc).Update("password_enc", enc).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	s.c.Activity.Recordf(ctx, "service.change_password", "service", svc.ID,
 		"Hizmet şifresi değiştirildi: %s", svc.Domain)
@@ -637,7 +637,7 @@ func (s *ProvisioningService) SyncUsage(ctx context.Context) (int, error) {
 	var servers []models.Server
 	if err := s.c.DB.WithContext(ctx).Where("active = ? AND disabled = ?", true, false).
 		Find(&servers).Error; err != nil {
-		return 0, httpx.Internal(err)
+		return 0, httpx.FromDB(err)
 	}
 
 	updated := 0
@@ -759,7 +759,7 @@ func (s *ProvisioningService) RunQueue(ctx context.Context) (int, error) {
 	if err := s.c.DB.WithContext(ctx).
 		Where("completed = ? AND next_attempt <= ? AND attempts < ?", false, time.Now(), 8).
 		Limit(50).Find(&queue).Error; err != nil {
-		return 0, httpx.Internal(err)
+		return 0, httpx.FromDB(err)
 	}
 
 	processed := 0
@@ -801,7 +801,7 @@ func (s *ProvisioningService) getService(ctx context.Context, id uint) (*models.
 		return nil, httpx.NotFound("Hizmet bulunamadı")
 	}
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return &svc, nil
 }

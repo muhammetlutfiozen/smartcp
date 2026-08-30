@@ -76,7 +76,7 @@ func (s *DomainService) Search(ctx context.Context, query, currencyCode string, 
 		q = q.Order("sort_order asc").Limit(12)
 	}
 	if err := q.Preload("Prices").Find(&tlds).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	if len(tlds) == 0 {
 		return nil, httpx.BadRequest("Aranan uzantı desteklenmiyor")
@@ -286,7 +286,7 @@ func (s *DomainService) Register(ctx context.Context, domainID uint) error {
 		updates["nameservers"] = models.StringList(req.Nameservers)
 	}
 	if err := s.c.DB.WithContext(ctx).Model(domain).Updates(updates).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 
 	s.c.Activity.Recordf(ctx, "domain.register", "domain", domain.ID,
@@ -321,7 +321,7 @@ func (s *DomainService) Transfer(ctx context.Context, domainID uint) error {
 	if err := s.c.DB.WithContext(ctx).Model(domain).Updates(map[string]any{
 		"status": models.DomainPendingXfer, "notes": result.Message,
 	}).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	s.c.Activity.Recordf(ctx, "domain.transfer", "domain", domain.ID,
 		"Transfer başlatıldı: %s", domain.Name)
@@ -357,7 +357,7 @@ func (s *DomainService) Renew(ctx context.Context, domainID uint, years int) err
 	if err := s.c.DB.WithContext(ctx).Model(domain).Updates(map[string]any{
 		"status": models.DomainActive, "expiry_date": expiry, "next_due_date": expiry,
 	}).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	s.c.Activity.Recordf(ctx, "domain.renew", "domain", domain.ID,
 		"Alan adı yenilendi: %s (%s)", domain.Name, expiry.Format("02.01.2006"))
@@ -415,7 +415,7 @@ func (s *DomainService) SaveNameservers(ctx context.Context, domainID uint, name
 	}
 	if err := s.c.DB.WithContext(ctx).Model(domain).
 		Update("nameservers", models.StringList(clean)).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	s.c.Activity.Recordf(ctx, "domain.nameservers", "domain", domain.ID,
 		"İsim sunucuları güncellendi: %s", strings.Join(clean, ", "))
@@ -457,7 +457,7 @@ func (s *DomainService) SetLock(ctx context.Context, domainID uint, locked bool)
 		return httpx.BadRequest("Kilit durumu değiştirilemedi: " + err.Error())
 	}
 	if err := s.c.DB.WithContext(ctx).Model(domain).Update("registrar_lock", locked).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	s.c.Activity.Recordf(ctx, "domain.lock", "domain", domain.ID, "Kayıt kilidi: %v", locked)
 	return nil
@@ -558,7 +558,7 @@ func (s *DomainService) SetIDProtect(ctx context.Context, domainID uint, enabled
 		return httpx.BadRequest("Gizlilik koruması değiştirilemedi: " + err.Error())
 	}
 	if err := s.c.DB.WithContext(ctx).Model(domain).Update("id_protection", enabled).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	return nil
 }
@@ -635,7 +635,7 @@ func (s *DomainService) TransferSync(ctx context.Context) (int, error) {
 	var domains []models.Domain
 	if err := s.c.DB.WithContext(ctx).
 		Where("status = ?", models.DomainPendingXfer).Limit(100).Find(&domains).Error; err != nil {
-		return 0, httpx.Internal(err)
+		return 0, httpx.FromDB(err)
 	}
 
 	completed := 0
@@ -747,7 +747,7 @@ func (s *DomainService) Get(ctx context.Context, id uint) (*models.Domain, error
 		return nil, httpx.NotFound("Alan adı bulunamadı")
 	}
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return &d, nil
 }
@@ -775,14 +775,14 @@ func (s *DomainService) List(ctx context.Context, page httpx.Page, clientID uint
 
 	var total int64
 	if err := q.Count(&total).Error; err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 	var out []models.Domain
 	err := q.Preload("Client").
 		Order(page.OrderBy("id", "domain", "expiry_date", "next_due_date", "status")).
 		Limit(page.Limit()).Offset(page.Offset()).Find(&out).Error
 	if err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 	return out, total, nil
 }

@@ -84,7 +84,7 @@ func (h *Handler) UpdateInvoice(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Model(&models.Invoice{}).
 		Where("id = ?", id).Updates(updates).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	invoice, err := h.svc.Invoices.Get(r.Context(), id)
@@ -121,7 +121,7 @@ func (h *Handler) SaveInvoiceItem(w http.ResponseWriter, r *http.Request) {
 	item.Amount = item.UnitAmount.Mul(decimalFromInt(item.Quantity)).Round(2)
 
 	if err := h.svc.DB.WithContext(r.Context()).Save(&item).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	updated, err := h.svc.Invoices.Recalculate(r.Context(), invoiceID)
@@ -147,7 +147,7 @@ func (h *Handler) DeleteInvoiceItem(w http.ResponseWriter, r *http.Request) {
 	if err := h.svc.DB.WithContext(r.Context()).
 		Where("id = ? AND invoice_id = ?", itemID, invoiceID).
 		Delete(&models.InvoiceItem{}).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	updated, err := h.svc.Invoices.Recalculate(r.Context(), invoiceID)
@@ -373,7 +373,7 @@ func (h *Handler) SaveQuote(w http.ResponseWriter, r *http.Request) {
 	quote.Total = subtotal.Add(tax.Total)
 
 	if err := h.svc.DB.WithContext(r.Context()).Save(&quote).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	if req.Lines != nil {
@@ -405,7 +405,7 @@ func (h *Handler) SaveCurrency(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Save(&currency).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	// Only one currency may be the base currency.
@@ -438,7 +438,7 @@ func (h *Handler) TaxRules(w http.ResponseWriter, r *http.Request) {
 	var rules []models.TaxRule
 	if err := h.svc.DB.WithContext(r.Context()).
 		Order("level asc, priority asc").Find(&rules).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, rules)
@@ -485,7 +485,7 @@ func (h *Handler) ProcessWithdrawal(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.svc.Affiliates.ProcessWithdrawal(r.Context(), id, req.Status, req.Notes); err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.Message(w, "Ödeme talebi işlendi")

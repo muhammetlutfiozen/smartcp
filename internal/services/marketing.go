@@ -81,7 +81,7 @@ func (s *MarketingService) audience(ctx context.Context, filter AudienceFilter) 
 
 	var clients []models.Client
 	if err := query.Order("clients.id asc").Find(&clients).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return clients, nil
 }

@@ -53,7 +53,7 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 		"language": req.Language, "timezone": req.Timezone,
 		"ticket_notifications": req.TicketNotifications,
 	}).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.Message(w, "Profiliniz güncellendi")
@@ -91,7 +91,7 @@ func (h *Handler) ChangeOwnPassword(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Model(&admin).
 		Update("password_hash", hash).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 
@@ -121,7 +121,7 @@ func (h *Handler) Setup2FA(w http.ResponseWriter, r *http.Request) {
 	issuer := h.svc.Settings.GetOr(r.Context(), services.SetCompanyName, h.cfg.App.Name) + " Yönetim"
 	setup, err := auth.GenerateTwoFactor(issuer, admin.Email)
 	if err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 
@@ -129,14 +129,14 @@ func (h *Handler) Setup2FA(w http.ResponseWriter, r *http.Request) {
 	// so a failed enrolment cannot lock the operator out.
 	encrypted, err := h.svc.Cipher.Encrypt(setup.Secret)
 	if err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Model(&admin).Updates(map[string]any{
 		"two_factor_secret": encrypted,
 		"recovery_codes":    models.StringList(setup.RecoveryCodes),
 	}).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, setup)
@@ -165,7 +165,7 @@ func (h *Handler) Confirm2FA(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Model(&admin).
 		Update("two_factor", true).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 
@@ -204,7 +204,7 @@ func (h *Handler) Disable2FA(w http.ResponseWriter, r *http.Request) {
 	if err := h.svc.DB.WithContext(r.Context()).Model(&admin).Updates(map[string]any{
 		"two_factor": false, "two_factor_secret": "", "recovery_codes": models.StringList{},
 	}).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	h.svc.Activity.Recordf(r.Context(), "admin.2fa_disabled", "admin", admin.ID,
@@ -222,7 +222,7 @@ func (h *Handler) Sessions(w http.ResponseWriter, r *http.Request) {
 		Where("scope = ? AND subject_id = ? AND revoked_at IS NULL AND expires_at > ?",
 			"admin", actor.ID, time.Now()).
 		Order("created_at desc").Find(&sessions).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, sessions)
@@ -232,7 +232,7 @@ func (h *Handler) Sessions(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) RevokeSessions(w http.ResponseWriter, r *http.Request) {
 	actor := handlers.Actor(r)
 	if err := h.svc.Auth.RevokeAll(r.Context(), auth.ScopeAdmin, actor.ID); err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.Message(w, "Tüm oturumlar kapatıldı")

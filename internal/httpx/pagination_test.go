@@ -1,8 +1,12 @@
 package httpx
 
 import (
+	"errors"
+	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"gorm.io/gorm"
 )
 
 func TestParsePageDefaults(t *testing.T) {
@@ -82,5 +86,35 @@ func TestLikeTermEscapesWildcards(t *testing.T) {
 	}
 	if got := LikeTerm("a_b"); got != "%a\\_b%" {
 		t.Errorf("alt çizgi kaçırılmadı: %q", got)
+	}
+}
+
+func TestFromDBMapsDuplicateKeyToConflict(t *testing.T) {
+	err := FromDB(gorm.ErrDuplicatedKey)
+	if err == nil || err.Status != http.StatusConflict {
+		t.Fatalf("yinelenen anahtar = %v, 409 bekleniyordu", err)
+	}
+
+	// Drivers gorm does not translate must still be recognised by their text.
+	raw := FromDB(errors.New("constraint failed: UNIQUE constraint failed: admin_roles.name"))
+	if raw == nil || raw.Status != http.StatusConflict {
+		t.Errorf("sürücü metni = %v, 409 bekleniyordu", raw)
+	}
+}
+
+func TestFromDBMapsNotFound(t *testing.T) {
+	err := FromDB(gorm.ErrRecordNotFound)
+	if err == nil || err.Status != http.StatusNotFound {
+		t.Fatalf("kayıt yok = %v, 404 bekleniyordu", err)
+	}
+}
+
+func TestFromDBFallsBackToInternal(t *testing.T) {
+	err := FromDB(errors.New("disk dolu"))
+	if err == nil || err.Status != http.StatusInternalServerError {
+		t.Fatalf("bilinmeyen hata = %v, 500 bekleniyordu", err)
+	}
+	if FromDB(nil) != nil {
+		t.Error("nil hata için nil dönmeliydi")
 	}
 }

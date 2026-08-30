@@ -47,7 +47,7 @@ func (s *BundleService) List(ctx context.Context, currencyCode string, includeHi
 
 	var bundles []models.Bundle
 	if err := query.Order("id asc").Find(&bundles).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	out := make([]BundleOffer, 0, len(bundles))

@@ -79,6 +79,8 @@ export default function ClientStore() {
 
       <DomainSearchPanel />
 
+      <TLDPricing />
+
       <div className="mt-8 mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Hosting paketleri</h2>
         <div className="w-48">
@@ -277,6 +279,89 @@ function DomainSearchPanel() {
           </ul>
         )}
       </CardBody>
+    </Card>
+  )
+}
+
+interface TLDPrice {
+  register: string
+  transfer: string
+  renew: string
+}
+
+interface TLD {
+  id: number
+  extension: string
+  group: string
+  allow_register: boolean
+  allow_transfer: boolean
+  prices: TLDPrice[] | null
+}
+
+/** TLDPricing lists what each extension costs, so a customer can compare before
+ *  running a search. Extensions with no price row are not on sale and hidden. */
+function TLDPricing() {
+  const [open, setOpen] = useState(false)
+
+  const { data } = useQuery({
+    queryKey: ['store', 'tlds'],
+    queryFn: () => fetchData<{ tlds: TLD[]; currency: { code: string } }>('/domains/tlds'),
+  })
+
+  const priced = (data?.tlds ?? []).filter(
+    (tld) => (tld.prices ?? []).length > 0 && Number.parseFloat(tld.prices![0].register) >= 0,
+  )
+  if (priced.length === 0) return null
+
+  const currency = data?.currency.code
+  const shown = open ? priced : priced.slice(0, 6)
+
+  return (
+    <Card className="mt-4">
+      <CardHeader
+        title="Alan adı fiyatları"
+        description="Yıllık fiyatlar; yenileme ve transfer ücretleri ayrı gösterilir."
+      />
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-max text-sm">
+          <thead>
+            <tr className="border-b border-[var(--border)] text-left">
+              <th className="data-label px-5 py-2.5">Uzantı</th>
+              <th className="data-label px-5 py-2.5 text-right">Kayıt</th>
+              <th className="data-label px-5 py-2.5 text-right">Transfer</th>
+              <th className="data-label px-5 py-2.5 text-right">Yenileme</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((tld) => {
+              const price = tld.prices![0]
+              return (
+                <tr key={tld.id} className="border-b border-[var(--border)] last:border-0">
+                  <td className="px-5 py-2.5 font-mono font-medium">{tld.extension}</td>
+                  <td className="tabular px-5 py-2.5 text-right">
+                    {money(price.register, currency)}
+                  </td>
+                  <td className="tabular px-5 py-2.5 text-right">
+                    {Number.parseFloat(price.transfer) >= 0
+                      ? money(price.transfer, currency)
+                      : '—'}
+                  </td>
+                  <td className="tabular px-5 py-2.5 text-right">
+                    {Number.parseFloat(price.renew) >= 0 ? money(price.renew, currency) : '—'}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+      {priced.length > 6 && (
+        <div className="border-t border-[var(--border)] p-3 text-center">
+          <Button variant="ghost" size="sm" onClick={() => setOpen((value) => !value)}>
+            {open ? 'Daha az göster' : `Tüm ${priced.length} uzantıyı göster`}
+          </Button>
+        </div>
+      )}
     </Card>
   )
 }

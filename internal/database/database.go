@@ -31,6 +31,9 @@ func Open(cfg config.Database, log *slog.Logger) (*DB, error) {
 		DisableForeignKeyConstraintWhenMigrating: true,
 		NowFunc:                                  func() time.Time { return time.Now().UTC() },
 		PrepareStmt:                              true,
+		// Driver errors are normalised to gorm's own sentinels so a duplicate
+		// key can be reported to the operator instead of a generic 500.
+		TranslateError: true,
 	}
 
 	var dialector gorm.Dialector

@@ -136,7 +136,7 @@ func (s *ModuleService) Save(ctx context.Context, in SaveInput) error {
 	}
 	encrypted, err := s.c.Cipher.EncryptMap(merged, sensitive)
 	if err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	name := in.Name
 	if name == "" {
@@ -161,7 +161,7 @@ func (s *ModuleService) Save(ctx context.Context, in SaveInput) error {
 			err = s.c.DB.WithContext(ctx).Save(&row).Error
 		}
 		if err != nil {
-			return httpx.Internal(err)
+			return httpx.FromDB(err)
 		}
 
 	case modules.KindRegistrar:
@@ -175,7 +175,7 @@ func (s *ModuleService) Save(ctx context.Context, in SaveInput) error {
 			err = s.c.DB.WithContext(ctx).Save(&row).Error
 		}
 		if err != nil {
-			return httpx.Internal(err)
+			return httpx.FromDB(err)
 		}
 
 	default:
@@ -190,7 +190,7 @@ func (s *ModuleService) Save(ctx context.Context, in SaveInput) error {
 			err = s.c.DB.WithContext(ctx).Save(&row).Error
 		}
 		if err != nil {
-			return httpx.Internal(err)
+			return httpx.FromDB(err)
 		}
 	}
 

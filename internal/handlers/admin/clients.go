@@ -124,7 +124,7 @@ func (h *Handler) DeleteClient(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h.svc.DB.WithContext(r.Context()).Delete(&models.Client{}, id).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	h.svc.Activity.Recordf(r.Context(), "client.delete", "client", id, "Müşteri silindi")
@@ -175,7 +175,7 @@ func (h *Handler) AddNote(w http.ResponseWriter, r *http.Request) {
 		Note: req.Note, Sticky: req.Sticky,
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Create(&note).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.Created(w, note)
@@ -189,7 +189,7 @@ func (h *Handler) DeleteNote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Delete(&models.ClientNote{}, id).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.NoContent(w)
@@ -227,7 +227,7 @@ func (h *Handler) LoginAs(w http.ResponseWriter, r *http.Request) {
 		c.TwoFactorOK = true
 	})
 	if err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 
@@ -273,7 +273,7 @@ func (h *Handler) ResetClientPassword(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) ClientGroups(w http.ResponseWriter, r *http.Request) {
 	var groups []models.ClientGroup
 	if err := h.svc.DB.WithContext(r.Context()).Order("name asc").Find(&groups).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, groups)
@@ -291,7 +291,7 @@ func (h *Handler) SaveClientGroup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Save(&group).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, group)
@@ -308,12 +308,12 @@ func (h *Handler) DeleteClientGroup(w http.ResponseWriter, r *http.Request) {
 
 	if err := h.svc.DB.WithContext(r.Context()).Model(&models.Client{}).
 		Where("group_id = ?", id).Update("group_id", nil).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	if err := h.svc.DB.WithContext(r.Context()).
 		Delete(&models.ClientGroup{}, id).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 

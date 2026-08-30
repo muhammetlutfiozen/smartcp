@@ -47,6 +47,8 @@ export default function AdminClientDetail() {
   const [tab, setTab] = useState('ozet')
   const [creditOpen, setCreditOpen] = useState(false)
   const [noteOpen, setNoteOpen] = useState(false)
+  const [passwordOpen, setPasswordOpen] = useState(false)
+  const [newPassword, setNewPassword] = useState('')
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin', 'client', id],
@@ -59,6 +61,28 @@ export default function AdminClientDetail() {
     onSuccess: ({ data: result }) => window.open(result.client_url, '_blank', 'noopener'),
     onError: (error) =>
       toast.error('Giriş yapılamadı', error instanceof ApiError ? error.message : ''),
+  })
+
+  const resetPassword = useMutation({
+    mutationFn: () =>
+      api.post(`/admin/clients/${id}/password`, { password: newPassword }),
+    onSuccess: () => {
+      toast.success('Şifre değiştirildi', 'Müşterinin açık oturumları kapatıldı.')
+      setPasswordOpen(false)
+      setNewPassword('')
+    },
+    onError: (error) =>
+      toast.error('Şifre değiştirilemedi', error instanceof ApiError ? error.message : ''),
+  })
+
+  const deleteNote = useMutation({
+    mutationFn: (noteID: number) => api.delete(`/admin/clients/${id}/notes/${noteID}`),
+    onSuccess: () => {
+      toast.success('Not silindi')
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'client', id] })
+    },
+    onError: (error) =>
+      toast.error('Not silinemedi', error instanceof ApiError ? error.message : ''),
   })
 
   if (isLoading || !data) {
@@ -92,6 +116,12 @@ export default function AdminClientDetail() {
               <Button variant="outline" onClick={() => loginAs.mutate()} loading={loginAs.isPending}>
                 <LogIn className="size-4" />
                 Müşteri olarak giriş
+              </Button>
+            )}
+            {can('clients.edit') && (
+              <Button variant="outline" onClick={() => setPasswordOpen(true)}>
+                <KeyRound className="size-4" />
+                Şifre değiştir
               </Button>
             )}
             {can('clients.manage_credit') && (
@@ -149,9 +179,21 @@ export default function AdminClientDetail() {
             ) : (
               <ul className="divide-y divide-[var(--border)]">
                 {data.notes.map((note) => (
-                  <li key={note.id} className="px-5 py-3">
-                    <p className="text-sm whitespace-pre-line">{note.note}</p>
-                    <p className="muted-text mt-1 text-xs">{date(note.created_at)}</p>
+                  <li key={note.id} className="flex items-start gap-2 px-5 py-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm whitespace-pre-line">{note.note}</p>
+                      <p className="muted-text mt-1 text-xs">{date(note.created_at)}</p>
+                    </div>
+                    {can('clients.edit') && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => deleteNote.mutate(note.id)}
+                        aria-label="Notu sil"
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -254,6 +296,37 @@ export default function AdminClientDetail() {
         clientId={Number(id)}
         onDone={() => void queryClient.invalidateQueries({ queryKey: ['admin', 'client', id] })}
       />
+      <Modal
+        open={passwordOpen}
+        onClose={() => setPasswordOpen(false)}
+        title="Müşteri şifresini değiştir"
+        description="Yeni şifreyi müşteriye güvenli bir kanaldan iletin; sistem e-posta göndermez."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setPasswordOpen(false)}>
+              Vazgeç
+            </Button>
+            <Button
+              loading={resetPassword.isPending}
+              disabled={newPassword.length < 8}
+              onClick={() => resetPassword.mutate()}
+            >
+              Değiştir
+            </Button>
+          </>
+        }
+      >
+        <Field label="Yeni şifre" htmlFor="client-password" required hint="En az 8 karakter.">
+          <Input
+            id="client-password"
+            type="text"
+            autoComplete="off"
+            value={newPassword}
+            onChange={(event) => setNewPassword(event.target.value)}
+          />
+        </Field>
+      </Modal>
+
     </>
   )
 }

@@ -10,6 +10,8 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+
+	"gorm.io/gorm"
 )
 
 // Envelope is the standard success response body.
@@ -73,6 +75,32 @@ func Internal(err error) *APIError {
 }
 func Unprocessable(msg string, fields map[string]string) *APIError {
 	return &APIError{http.StatusUnprocessableEntity, "validation_failed", msg, fields, nil}
+}
+
+// FromDB turns a database error into the right API error. A unique or foreign
+// key violation is the operator's mistake, not a server fault, so it must not
+// surface as an opaque 500.
+func FromDB(err error) *APIError {
+	switch {
+	case err == nil:
+		return nil
+	case errors.Is(err, gorm.ErrRecordNotFound):
+		return NotFound("Kayıt bulunamadı")
+	case errors.Is(err, gorm.ErrDuplicatedKey) || isDuplicate(err):
+		return Conflict("Bu kayıt zaten var: benzersiz olması gereken bir alan çakışıyor")
+	case errors.Is(err, gorm.ErrForeignKeyViolated):
+		return Conflict("Bu kayıt başka kayıtlara bağlı olduğu için işlem yapılamadı")
+	default:
+		return Internal(err)
+	}
+}
+
+// isDuplicate catches the drivers whose errors gorm does not translate.
+func isDuplicate(err error) bool {
+	text := strings.ToLower(err.Error())
+	return strings.Contains(text, "unique constraint") ||
+		strings.Contains(text, "duplicate entry") ||
+		strings.Contains(text, "duplicate key")
 }
 
 // JSON writes v as a JSON body with the given status code.

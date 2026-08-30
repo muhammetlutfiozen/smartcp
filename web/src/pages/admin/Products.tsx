@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Package } from 'lucide-react'
+import { Plus, Package, Trash2 } from 'lucide-react'
 import { api, fetchData, ApiError } from '@/lib/api'
 import { PageHeader } from '@/layouts/Shell'
 import { DataTable, type Column } from '@/components/DataTable'
@@ -70,10 +70,23 @@ export default function AdminProducts() {
 
 function ProductList() {
   const { can } = useAuth()
+  const toast = useToast()
   const queryClient = useQueryClient()
   const state = useListState('sort_order')
   const [editing, setEditing] = useState<Partial<Product> | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState<Product | null>(null)
   const { rows, meta, loading } = useList<Product>('admin-products', '/admin/products', state)
+
+  const remove = useMutation({
+    mutationFn: (productID: number) => api.delete(`/admin/products/${productID}`),
+    onSuccess: () => {
+      toast.success('Ürün silindi')
+      void queryClient.invalidateQueries({ queryKey: ['admin-products'] })
+      setConfirmDelete(null)
+    },
+    onError: (error) =>
+      toast.error('Ürün silinemedi', error instanceof ApiError ? error.message : ''),
+  })
 
   const columns: Column<Product>[] = [
     {
@@ -117,6 +130,25 @@ function ProductList() {
           {!row.hidden && !row.retired && <Badge tone="success">Satışta</Badge>}
         </div>
       ),
+    },
+    {
+      key: 'actions',
+      header: '',
+      align: 'right',
+      render: (row) =>
+        can('products.manage') ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(event) => {
+              event.stopPropagation()
+              setConfirmDelete(row)
+            }}
+            aria-label={`${row.name} ürününü sil`}
+          >
+            <Trash2 className="size-4" />
+          </Button>
+        ) : null,
     },
   ]
 
@@ -167,6 +199,38 @@ function ProductList() {
           void queryClient.invalidateQueries({ queryKey: ['admin-products'] })
         }}
       />
+
+      <Modal
+        open={!!confirmDelete}
+        onClose={() => setConfirmDelete(null)}
+        title="Ürünü sil"
+        description={
+          confirmDelete
+            ? `${confirmDelete.name} katalogdan kaldırılacak. Bu ürüne bağlı mevcut hizmetler etkilenmez.`
+            : undefined
+        }
+        footer={
+          confirmDelete && (
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setConfirmDelete(null)}>
+                Vazgeç
+              </Button>
+              <Button
+                variant="danger"
+                loading={remove.isPending}
+                onClick={() => remove.mutate(confirmDelete.id)}
+              >
+                Sil
+              </Button>
+            </div>
+          )
+        }
+      >
+        <p className="text-sm">
+          Ürünü tamamen silmek yerine <strong>emekliye ayırmayı</strong> tercih edebilirsiniz:
+          yeni satış yapılmaz, mevcut kayıtlar korunur.
+        </p>
+      </Modal>
     </>
   )
 }
@@ -375,6 +439,16 @@ function GroupList() {
     },
   })
 
+  const remove = useMutation({
+    mutationFn: (groupID: number) => api.delete(`/admin/product-groups/${groupID}`),
+    onSuccess: () => {
+      toast.success('Grup silindi')
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'product-groups'] })
+    },
+    onError: (error) =>
+      toast.error('Grup silinemedi', error instanceof ApiError ? error.message : ''),
+  })
+
   return (
     <>
       <div className="flex justify-end border-b border-[var(--border)] p-4">
@@ -391,6 +465,14 @@ function GroupList() {
             {group.hidden && <Badge tone="neutral">Gizli</Badge>}
             <Button variant="ghost" size="sm" onClick={() => setEditing(group)}>
               Düzenle
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => remove.mutate(group.id)}
+              aria-label={`${group.name} grubunu sil`}
+            >
+              <Trash2 className="size-4" />
             </Button>
           </li>
         ))}

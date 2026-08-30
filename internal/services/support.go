@@ -56,13 +56,13 @@ func (s *SupportService) KBSearch(ctx context.Context, query string, categoryID 
 
 	var total int64
 	if err := q.Count(&total).Error; err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 	var out []models.KBArticle
 	err := q.Order(page.OrderBy("sort_order", "views", "title", "id")).
 		Limit(page.Limit()).Offset(page.Offset()).Find(&out).Error
 	if err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 	return out, total, nil
 }
@@ -94,12 +94,12 @@ func (s *SupportService) Announcements(ctx context.Context, page httpx.Page) ([]
 
 	var total int64
 	if err := q.Count(&total).Error; err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 	var out []models.Announcement
 	err := q.Order("date desc").Limit(page.Limit()).Offset(page.Offset()).Find(&out).Error
 	if err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 	return out, total, nil
 }
@@ -120,12 +120,12 @@ func (s *SupportService) Downloads(ctx context.Context, categoryID uint, isClien
 
 	var total int64
 	if err := q.Count(&total).Error; err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 	var out []models.Download
 	err := q.Order("title asc").Limit(page.Limit()).Offset(page.Offset()).Find(&out).Error
 	if err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 	return out, total, nil
 }
@@ -138,7 +138,7 @@ func (s *SupportService) NetworkStatus(ctx context.Context) ([]models.NetworkIss
 		Where("public = ? AND (status <> ? OR start_date >= ?)", true, "resolved", cutoff).
 		Order("start_date desc").Limit(50).Find(&out).Error
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return out, nil
 }
@@ -198,7 +198,7 @@ func (s *SupportService) OpenDownload(ctx context.Context, downloadID, clientID 
 	// A stored file is read from inside the upload root only.
 	root, err := filepath.Abs(s.c.Cfg.Storage.LocalPath)
 	if err != nil {
-		return "", "", nil, httpx.Internal(err)
+		return "", "", nil, httpx.FromDB(err)
 	}
 	target := filepath.Join(root, filepath.FromSlash(filepath.Clean("/"+download.Location)))
 	if !strings.HasPrefix(target, root) {

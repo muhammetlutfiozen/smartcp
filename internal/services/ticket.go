@@ -94,7 +94,7 @@ func (s *TicketService) Open(ctx context.Context, in OpenInput) (*models.Ticket,
 		return nil
 	})
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	clientID := uint(0)
@@ -200,7 +200,7 @@ func (s *TicketService) Reply(ctx context.Context, in ReplyInput, fromStaff bool
 		return nil
 	})
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	// An internal note is never mailed to the customer.
@@ -246,7 +246,7 @@ func (s *TicketService) Get(ctx context.Context, id uint) (*models.Ticket, error
 		return nil, httpx.NotFound("Destek talebi bulunamadı")
 	}
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return &ticket, nil
 }
@@ -303,14 +303,14 @@ func (s *TicketService) List(ctx context.Context, page httpx.Page, clientID uint
 
 	var total int64
 	if err := q.Count(&total).Error; err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 	var out []models.Ticket
 	err := q.Preload("Department").Preload("Client").Preload("Assignee").
 		Order(page.OrderBy("last_reply", "id", "priority", "status")).
 		Limit(page.Limit()).Offset(page.Offset()).Find(&out).Error
 	if err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 	return out, total, nil
 }
@@ -319,7 +319,7 @@ func (s *TicketService) List(ctx context.Context, page httpx.Page, clientID uint
 func (s *TicketService) Assign(ctx context.Context, ticketID uint, adminID *uint) error {
 	if err := s.c.DB.WithContext(ctx).Model(&models.Ticket{}).
 		Where("id = ?", ticketID).Update("assigned_to", adminID).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	s.c.Activity.Recordf(ctx, "ticket.assign", "ticket", ticketID, "Destek talebi atandı")
 	return nil
@@ -333,7 +333,7 @@ func (s *TicketService) UpdateStatus(ctx context.Context, ticketID uint, status 
 	}
 	if err := s.c.DB.WithContext(ctx).Model(&models.Ticket{}).
 		Where("id = ?", ticketID).Updates(updates).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	return nil
 }
@@ -412,7 +412,7 @@ func (s *TicketService) AutoClose(ctx context.Context) (int64, error) {
 func (s *TicketService) Escalate(ctx context.Context) (int, error) {
 	var rules []models.TicketEscalationRule
 	if err := s.c.DB.WithContext(ctx).Where("active = ?", true).Find(&rules).Error; err != nil {
-		return 0, httpx.Internal(err)
+		return 0, httpx.FromDB(err)
 	}
 
 	escalated := 0

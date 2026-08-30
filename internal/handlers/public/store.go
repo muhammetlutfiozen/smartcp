@@ -92,7 +92,7 @@ func (h *Handler) TLDs(w http.ResponseWriter, r *http.Request) {
 		Preload("Prices", "currency_id = ? AND years = ?", currency.ID, 1).
 		Where("allow_register = ?", true).
 		Order("sort_order asc, extension asc").Find(&tlds).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, map[string]any{"tlds": tlds, "currency": currency})
@@ -140,7 +140,7 @@ func (h *Handler) KBCategories(w http.ResponseWriter, r *http.Request) {
 	if err := h.svc.DB.WithContext(r.Context()).
 		Where("hidden = ?", false).Order("sort_order asc, name asc").
 		Find(&categories).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, categories)
@@ -171,7 +171,7 @@ func (h *Handler) RateArticle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.svc.Support.RateArticle(r.Context(), id, req.Useful); err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.Message(w, "Geri bildiriminiz için teşekkürler")
@@ -222,7 +222,7 @@ func (h *Handler) TicketDepartments(w http.ResponseWriter, r *http.Request) {
 	}
 	var departments []models.TicketDepartment
 	if err := q.Order("sort_order asc, name asc").Find(&departments).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, departments)

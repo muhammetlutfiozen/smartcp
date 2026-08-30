@@ -175,7 +175,7 @@ func (s *PricingService) TaxRules(ctx context.Context, client *models.Client) (l
 
 	var rules []models.TaxRule
 	if err := s.c.DB.WithContext(ctx).Order("priority asc, id asc").Find(&rules).Error; err != nil {
-		return nil, nil, httpx.Internal(err)
+		return nil, nil, httpx.FromDB(err)
 	}
 
 	country, state := "", ""
@@ -297,7 +297,7 @@ func (s *PricingService) UpdateRates(ctx context.Context) (int, error) {
 		newRate := quote.Div(baseRate).Round(8)
 		if err := s.c.DB.WithContext(ctx).Model(&models.Currency{}).
 			Where("id = ?", cur.ID).Update("rate", newRate).Error; err != nil {
-			return updated, httpx.Internal(err)
+			return updated, httpx.FromDB(err)
 		}
 		updated++
 	}

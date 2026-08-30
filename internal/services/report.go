@@ -151,7 +151,7 @@ func (s *ReportService) RevenueSeries(ctx context.Context, from, to time.Time) (
 		Where("date >= ? AND date < ?", from, to).
 		Group("day").Order("day asc").Scan(&rows).Error
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	// Fill gaps so the chart has one point per day.
@@ -225,7 +225,7 @@ func (s *ReportService) IncomeByProduct(ctx context.Context) ([]ProductRevenue, 
 		Group("services.product_id, products.name, services.billing_cycle").
 		Scan(&rows).Error
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	byProduct := map[uint]*ProductRevenue{}
@@ -269,7 +269,7 @@ func (s *ReportService) IncomeByGateway(ctx context.Context, from, to time.Time)
 		Where("date >= ? AND date < ?", from, to).
 		Group("gateway").Order("total desc").Scan(&out).Error
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return out, nil
 }
@@ -301,7 +301,7 @@ func (s *ReportService) ClientGrowth(ctx context.Context, months int) ([]GrowthP
 		Where("created_at >= ?", from).
 		Group("month").Order("month asc").Scan(&out).Error
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return out, nil
 }

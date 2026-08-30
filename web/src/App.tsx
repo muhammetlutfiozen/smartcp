@@ -64,6 +64,8 @@ const AdminProfile = lazy(() => import('@/pages/admin/Profile'))
 const AdminTools = lazy(() => import('@/pages/admin/Tools'))
 const AdminQuotes = lazy(() => import('@/pages/admin/Quotes'))
 const AdminAgenda = lazy(() => import('@/pages/admin/Agenda'))
+const AdminOrderDetail = lazy(() => import('@/pages/admin/OrderDetail'))
+const AdminDomainDetail = lazy(() => import('@/pages/admin/DomainDetail'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
 
 function FullPageSpinner() {
@@ -147,7 +149,9 @@ export function App() {
           <Route path="hizmetler" element={<AdminServices />} />
           <Route path="hizmetler/:id" element={<AdminServiceDetail />} />
           <Route path="alan-adlari" element={<AdminDomains />} />
+          <Route path="alan-adlari/:id" element={<AdminDomainDetail />} />
           <Route path="siparisler" element={<AdminOrders />} />
+          <Route path="siparisler/:id" element={<AdminOrderDetail />} />
           <Route path="faturalar" element={<AdminInvoices />} />
           <Route path="faturalar/:id" element={<AdminInvoiceDetail />} />
           <Route path="destek" element={<AdminTickets />} />

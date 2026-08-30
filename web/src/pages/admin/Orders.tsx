@@ -1,15 +1,10 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Check, X } from 'lucide-react'
-import { api, ApiError } from '@/lib/api'
+import { useNavigate } from 'react-router-dom'
 import { PageHeader } from '@/layouts/Shell'
 import { DataTable, type Column } from '@/components/DataTable'
 import { useList, useListState } from '@/hooks/useList'
-import { Badge, Button, Card, Checkbox, Modal, Select, useToast } from '@/components/ui'
+import { Badge, Card, Select } from '@/components/ui'
 import { date, money } from '@/lib/format'
 import { status } from '@/lib/status'
-import { useAuth } from '@/hooks/useAuth'
 
 interface Order {
   id: number
@@ -26,29 +21,10 @@ interface Order {
 }
 
 export default function AdminOrders() {
-  const toast = useToast()
-  const queryClient = useQueryClient()
-  const { can } = useAuth()
+  const navigate = useNavigate()
   const state = useListState('-date')
-  const [selected, setSelected] = useState<Order | null>(null)
-  const [provision, setProvision] = useState(true)
   const { rows, meta, loading } = useList<Order>('admin-orders', '/admin/orders', state)
 
-  const act = useMutation({
-    mutationFn: (payload: { id: number; action: string }) =>
-      api.post(`/admin/orders/${payload.id}/action`, {
-        action: payload.action,
-        provision,
-        reason: 'Yönetici işlemi',
-      }),
-    onSuccess: () => {
-      toast.success('Sipariş güncellendi')
-      setSelected(null)
-      void queryClient.invalidateQueries({ queryKey: ['admin-orders'] })
-    },
-    onError: (error) =>
-      toast.error('İşlem başarısız', error instanceof ApiError ? error.message : ''),
-  })
 
   const columns: Column<Order>[] = [
     {
@@ -145,70 +121,11 @@ export default function AdminOrders() {
           sort={state.sort}
           onSortChange={state.setSort}
           rowKey={(row) => row.id}
-          onRowClick={setSelected}
+          onRowClick={(row) => navigate(`/admin/siparisler/${row.id}`)}
           empty={{ title: 'Sipariş bulunamadı' }}
         />
       </Card>
 
-      <Modal
-        open={!!selected}
-        onClose={() => setSelected(null)}
-        title={`Sipariş ${selected?.number ?? ''}`}
-        description={selected ? `${date(selected.date)} · ${money(selected.amount, selected.currency)}` : undefined}
-        footer={
-          selected &&
-          can('orders.manage') && (
-            <>
-              <Button
-                variant="ghost"
-                onClick={() => act.mutate({ id: selected.id, action: 'cancel' })}
-                loading={act.isPending}
-              >
-                <X className="size-4" />
-                İptal et
-              </Button>
-              <Button
-                onClick={() => act.mutate({ id: selected.id, action: 'accept' })}
-                loading={act.isPending}
-                disabled={selected.status === 'active'}
-              >
-                <Check className="size-4" />
-                Onayla ve kur
-              </Button>
-            </>
-          )
-        }
-      >
-        {selected && (
-          <div className="space-y-4">
-            <ul className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)]">
-              {selected.items?.map((item) => (
-                <li key={item.id} className="px-4 py-2.5 text-sm">
-                  {item.description}
-                </li>
-              ))}
-            </ul>
-
-            {selected.invoice_id > 0 && (
-              <Link
-                to={`/admin/faturalar/${selected.invoice_id}`}
-                className="inline-block text-sm text-[var(--primary)] hover:underline"
-              >
-                Faturayı görüntüle →
-              </Link>
-            )}
-
-            {can('orders.manage') && selected.status !== 'active' && (
-              <Checkbox
-                label="Onaylarken hizmetleri otomatik kur"
-                description="Kapalıysa hizmetler beklemede kalır ve elle kurulur."
-                checked={provision}
-                onChange={(event) => setProvision(event.target.checked)}
-              />
-            )}
-          </div>
-        )}
-      </Modal>
     </>
   )
 }

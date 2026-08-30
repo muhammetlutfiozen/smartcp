@@ -6,6 +6,7 @@ import { api, fetchData, ApiError } from '@/lib/api'
 import { date } from '@/lib/format'
 import { status } from '@/lib/status'
 import { PageHeader } from '@/layouts/Shell'
+import { WhoisContacts } from '@/components/WhoisContacts'
 import {
   Badge, Button, Card, CardBody, Checkbox, Field, Input, LoadingBlock,
   Select, Tabs, useToast,
@@ -65,6 +66,7 @@ export default function ClientDomainDetail() {
     { id: 'genel', label: 'Genel' },
     ...(can('nameservers') ? [{ id: 'ns', label: 'İsim sunucuları' }] : []),
     ...(can('dns') ? [{ id: 'dns', label: 'DNS kayıtları' }] : []),
+    ...(can('contacts') ? [{ id: 'iletisim', label: 'WHOIS iletişim' }] : []),
   ]
 
   return (
@@ -107,6 +109,11 @@ export default function ClientDomainDetail() {
 
         {tab === 'ns' && <NameserverPanel domainId={domain.id} initial={domain.nameservers ?? []} />}
         {tab === 'dns' && <DNSPanel domainId={domain.id} />}
+        {tab === 'iletisim' && (
+          <CardBody>
+            <WhoisContacts domainID={String(domain.id)} />
+          </CardBody>
+        )}
       </Card>
     </>
   )

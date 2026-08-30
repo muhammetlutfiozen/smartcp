@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Server, Globe, CreditCard, Bell, ShieldAlert, Puzzle, CheckCircle2, Settings2, Play,
+  Power, PowerOff,
 } from 'lucide-react'
 import { api, fetchData, ApiError } from '@/lib/api'
 import { PageHeader } from '@/layouts/Shell'
@@ -49,6 +50,8 @@ const KINDS = [
 ]
 
 export default function AdminModules() {
+  const toast = useToast()
+  const queryClient = useQueryClient()
   const [kind, setKind] = useState('server')
   const [editing, setEditing] = useState<ModuleView | null>(null)
   const { can } = useAuth()
@@ -56,6 +59,17 @@ export default function AdminModules() {
   const { data, isLoading } = useQuery({
     queryKey: ['admin', 'modules', kind],
     queryFn: () => fetchData<ModuleView[]>('/admin/modules', { kind }),
+  })
+
+  const toggle = useMutation({
+    mutationFn: (payload: { kind: string; module: string; active: boolean }) =>
+      api.post('/admin/modules/toggle', payload),
+    onSuccess: () => {
+      toast.success('Modül durumu güncellendi')
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'modules'] })
+    },
+    onError: (error) =>
+      toast.error('Güncellenemedi', error instanceof ApiError ? error.message : ''),
   })
 
   const active = KINDS.find((item) => item.id === kind)
@@ -92,6 +106,10 @@ export default function AdminModules() {
                   module={module}
                   editable={can('modules.manage')}
                   onEdit={() => setEditing(module)}
+                  onToggle={(active) =>
+                    toggle.mutate({ kind: module.kind, module: module.name, active })
+                  }
+                  toggling={toggle.isPending}
                 />
               ))}
             </div>
@@ -165,11 +183,13 @@ function WHMCSMapping() {
 }
 
 function ModuleCard({
-  module, editable, onEdit,
+  module, editable, onEdit, onToggle, toggling,
 }: {
   module: ModuleView
   editable: boolean
   onEdit: () => void
+  onToggle: (active: boolean) => void
+  toggling: boolean
 }) {
   return (
     <div
@@ -220,10 +240,31 @@ function ModuleCard({
       )}
 
       {editable && module.kind !== 'server' && (
-        <Button variant="outline" size="sm" className="mt-4 justify-center" onClick={onEdit}>
-          <Settings2 className="size-4" />
-          {module.configured ? 'Yapılandırmayı düzenle' : 'Yapılandır'}
-        </Button>
+        <div className="mt-4 space-y-2">
+          <Button variant="outline" size="sm" className="w-full justify-center" onClick={onEdit}>
+            <Settings2 className="size-4" />
+            {module.configured ? 'Yapılandırmayı düzenle' : 'Yapılandır'}
+          </Button>
+          {module.configured && (
+            <Button
+              variant={module.active ? 'outline' : 'primary'}
+              size="sm"
+              className="w-full justify-center"
+              loading={toggling}
+              onClick={() => onToggle(!module.active)}
+            >
+              {module.active ? (
+                <>
+                  <PowerOff className="size-4" /> Devre dışı bırak
+                </>
+              ) : (
+                <>
+                  <Power className="size-4" /> Etkinleştir
+                </>
+              )}
+            </Button>
+          )}
+        </div>
       )}
       {module.kind === 'server' && (
         <p className="muted-text mt-4 text-xs">

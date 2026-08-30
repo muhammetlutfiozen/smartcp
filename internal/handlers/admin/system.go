@@ -34,7 +34,7 @@ func (h *Handler) SaveSettings(w http.ResponseWriter, r *http.Request) {
 		clean[key] = value
 	}
 	if err := h.svc.Settings.SetMany(r.Context(), clean); err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	h.svc.Activity.Recordf(r.Context(), "settings.save", "settings", 0,
@@ -112,7 +112,7 @@ func (h *Handler) ToggleModule(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.svc.ModuleAdmin.Toggle(r.Context(), req.Kind, req.Module, req.Active); err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.Message(w, "Modül durumu güncellendi")
@@ -170,7 +170,7 @@ func (h *Handler) SaveStaff(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h.svc.DB.WithContext(r.Context()).Save(&admin).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	h.svc.Activity.Recordf(r.Context(), "admin.save", "admin", admin.ID,
@@ -197,7 +197,7 @@ func (h *Handler) DeleteStaff(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Delete(&models.Admin{}, id).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.NoContent(w)
@@ -207,7 +207,7 @@ func (h *Handler) DeleteStaff(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) Roles(w http.ResponseWriter, r *http.Request) {
 	var roles []models.AdminRole
 	if err := h.svc.DB.WithContext(r.Context()).Order("name asc").Find(&roles).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, map[string]any{
@@ -230,7 +230,7 @@ func (h *Handler) SaveRole(w http.ResponseWriter, r *http.Request) {
 	role.Permissions = auth.FilterValid(role.Permissions)
 
 	if err := h.svc.DB.WithContext(r.Context()).Save(&role).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	h.svc.Activity.Recordf(r.Context(), "role.save", "role", role.ID,
@@ -253,7 +253,7 @@ func (h *Handler) DeleteRole(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Delete(&models.AdminRole{}, id).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.NoContent(w)
@@ -278,7 +278,7 @@ func (h *Handler) SaveEmailTemplate(w http.ResponseWriter, r *http.Request) {
 		tpl.Slug = slugify(tpl.Name)
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Save(&tpl).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, tpl)
@@ -342,7 +342,7 @@ func (h *Handler) TestSMTP(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) NotificationRules(w http.ResponseWriter, r *http.Request) {
 	var rules []models.NotificationRule
 	if err := h.svc.DB.WithContext(r.Context()).Order("name asc").Find(&rules).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, map[string]any{"rules": rules, "events": services.EventCatalog()})
@@ -358,13 +358,13 @@ func (h *Handler) SaveNotificationRule(w http.ResponseWriter, r *http.Request) {
 	if rule.Settings != nil {
 		encrypted, err := h.svc.Cipher.EncryptMap(rule.Settings, sensitiveKey)
 		if err != nil {
-			httpx.Error(w, r, httpx.Internal(err))
+			httpx.Error(w, r, httpx.FromDB(err))
 			return
 		}
 		rule.Settings = models.JSONMap(encrypted)
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Save(&rule).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, rule)
@@ -425,7 +425,7 @@ func (h *Handler) CreateAPICredential(w http.ResponseWriter, r *http.Request) {
 		ExpiresAt:   req.ExpiresAt,
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Create(&credential).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	h.svc.Activity.Recordf(r.Context(), "api_credential.create", "api_credential", credential.ID,
@@ -447,7 +447,7 @@ func (h *Handler) RevokeAPICredential(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Model(&models.APICredential{}).
 		Where("id = ?", id).Update("revoked", true).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.Message(w, "API kimlik bilgisi iptal edildi")

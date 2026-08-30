@@ -52,7 +52,7 @@ func (s *ClientService) Register(ctx context.Context, in RegisterInput) (*models
 	var existing int64
 	if err := s.c.DB.WithContext(ctx).Model(&models.User{}).
 		Where("email = ?", email).Count(&existing).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	if existing > 0 {
 		return nil, httpx.Conflict("Bu e-posta adresi ile kayıtlı bir hesap zaten var")
@@ -130,7 +130,7 @@ func (s *ClientService) Register(ctx context.Context, in RegisterInput) (*models
 		return tx.Create(&client).Error
 	})
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	s.c.Activity.Record(ctx, Entry{
@@ -161,7 +161,7 @@ func (s *ClientService) Get(ctx context.Context, id uint) (*models.Client, error
 		return nil, httpx.NotFound("Müşteri bulunamadı")
 	}
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return &client, nil
 }
@@ -188,7 +188,7 @@ func (s *ClientService) List(ctx context.Context, page httpx.Page) ([]models.Cli
 
 	var total int64
 	if err := q.Count(&total).Error; err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 
 	var out []models.Client
@@ -197,7 +197,7 @@ func (s *ClientService) List(ctx context.Context, page httpx.Page) ([]models.Cli
 		Limit(page.Limit()).Offset(page.Offset()).
 		Find(&out).Error
 	if err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 	return out, total, nil
 }
@@ -232,7 +232,7 @@ func (s *ClientService) Update(ctx context.Context, id uint, updates map[string]
 	}
 
 	if err := s.c.DB.WithContext(ctx).Model(client).Updates(clean).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	updated, err := s.Get(ctx, id)
@@ -285,7 +285,7 @@ func (s *ClientService) AddCredit(ctx context.Context, clientID uint, amount mod
 		if errors.As(err, &apiErr) {
 			return decimal.Zero, apiErr
 		}
-		return decimal.Zero, httpx.Internal(err)
+		return decimal.Zero, httpx.FromDB(err)
 	}
 
 	s.c.Activity.Recordf(ctx, "client.credit", "client", clientID,
@@ -315,7 +315,7 @@ func (s *ClientService) ChangePassword(ctx context.Context, userID uint, current
 		"reset_token":         "",
 		"reset_expires":       nil,
 	}).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 
 	if err := s.c.Auth.RevokeAll(ctx, auth.ScopeClient, userID); err != nil {
@@ -340,7 +340,7 @@ func (s *ClientService) RequestPasswordReset(ctx context.Context, email string) 
 	if err := s.c.DB.WithContext(ctx).Model(&user).Updates(map[string]any{
 		"reset_token": token, "reset_expires": expires,
 	}).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 
 	client, _ := s.byUser(ctx, user.ID)
@@ -378,7 +378,7 @@ func (s *ClientService) VerifyEmail(ctx context.Context, token string) error {
 	if err := s.c.DB.WithContext(ctx).Model(&user).Updates(map[string]any{
 		"email_verified": true, "verify_token": "",
 	}).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	s.c.Activity.Recordf(ctx, "client.email_verified", "user", user.ID, "E-posta doğrulandı")
 	return nil

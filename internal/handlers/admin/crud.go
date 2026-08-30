@@ -56,7 +56,7 @@ func listRecords[T any](h *Handler, w http.ResponseWriter, r *http.Request, opts
 
 	var total int64
 	if err := q.Count(&total).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 
@@ -66,7 +66,7 @@ func listRecords[T any](h *Handler, w http.ResponseWriter, r *http.Request, opts
 	var out []T
 	if err := q.Order(page.OrderBy(opts.Sortable...)).
 		Limit(page.Limit()).Offset(page.Offset()).Find(&out).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.List(w, out, httpx.NewMeta(page, total))
@@ -100,7 +100,7 @@ func saveRecord[T any](h *Handler, w http.ResponseWriter, r *http.Request, opts 
 		return
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Save(&record).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 
@@ -122,7 +122,7 @@ func deleteRecord[T any](h *Handler, w http.ResponseWriter, r *http.Request, opt
 	}
 	var record T
 	if err := h.svc.DB.WithContext(r.Context()).Delete(&record, id).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	h.svc.Activity.Recordf(r.Context(), opts.Entity+".delete", opts.Entity, id,

@@ -124,7 +124,7 @@ func (s *StorageService) Upload(ctx context.Context, in UploadInput) (*models.At
 	}
 	if err := s.c.DB.WithContext(ctx).Create(&attachment).Error; err != nil {
 		os.Remove(target)
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return &attachment, nil
 }
@@ -144,7 +144,7 @@ func (s *StorageService) Open(ctx context.Context, id uint) (*models.Attachment,
 		filepath.FromSlash(filepath.Clean("/"+attachment.StoredName)))
 	root, err := filepath.Abs(s.c.Cfg.Storage.LocalPath)
 	if err != nil {
-		return nil, nil, httpx.Internal(err)
+		return nil, nil, httpx.FromDB(err)
 	}
 	absolute, err := filepath.Abs(target)
 	if err != nil || !strings.HasPrefix(absolute, root) {

@@ -42,7 +42,7 @@ func (s *AddonService) Available(ctx context.Context, serviceID uint) ([]AddonOf
 	if err := s.c.DB.WithContext(ctx).
 		Where("retired = ? AND show_on_order = ?", false, true).
 		Order("name asc").Find(&addons).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	// Anything already bought for this service is marked, not hidden, so the
@@ -134,7 +134,7 @@ func (s *AddonService) Purchase(ctx context.Context, serviceID, addonID uint, pa
 		RegDate: &now, NextDueDate: &nextDue, NextInvoiceDate: &nextDue,
 	}
 	if err := s.c.DB.WithContext(ctx).Create(&record).Error; err != nil {
-		return nil, nil, httpx.Internal(err)
+		return nil, nil, httpx.FromDB(err)
 	}
 
 	invoice, err := s.c.Invoices.Create(ctx, CreateInput{
@@ -176,7 +176,7 @@ func (s *AddonService) Activate(ctx context.Context, serviceAddonID uint) error 
 
 	if err := s.c.DB.WithContext(ctx).Model(&record).
 		Update("status", models.SvcActive).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 
 	s.c.Activity.Recordf(ctx, "addon.activate", "service_addon", record.ID,
@@ -211,7 +211,7 @@ func (s *AddonService) ForService(ctx context.Context, serviceID uint) ([]models
 	var out []models.ServiceAddon
 	if err := s.c.DB.WithContext(ctx).
 		Where("service_id = ?", serviceID).Order("id asc").Find(&out).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return out, nil
 }
@@ -237,7 +237,7 @@ func (s *AddonService) AssignManual(ctx context.Context, serviceID, addonID uint
 		Notes: "Yönetici tarafından eklendi",
 	}
 	if err := s.c.DB.WithContext(ctx).Create(&record).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	s.c.Activity.Recordf(ctx, "addon.assign", "service_addon", record.ID,
 		"Ek hizmet elle atandı: %s", addon.Name)

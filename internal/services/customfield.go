@@ -33,7 +33,7 @@ func (s *CustomFieldService) Definitions(ctx context.Context, fieldType string, 
 
 	var fields []models.CustomField
 	if err := query.Order("sort_order asc, id asc").Find(&fields).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return fields, nil
 }
@@ -139,13 +139,13 @@ func (s *CustomFieldService) Save(ctx context.Context, recordID uint, values map
 		if found {
 			if err := s.c.DB.WithContext(ctx).Model(&existing).
 				Update("value", value).Error; err != nil {
-				return httpx.Internal(err)
+				return httpx.FromDB(err)
 			}
 			continue
 		}
 		row := models.CustomFieldValue{FieldID: uint(fieldID), RelID: recordID, Value: value}
 		if err := s.c.DB.WithContext(ctx).Create(&row).Error; err != nil {
-			return httpx.Internal(err)
+			return httpx.FromDB(err)
 		}
 	}
 	return nil

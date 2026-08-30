@@ -490,7 +490,7 @@ func (s *OrderService) Place(ctx context.Context, in PlaceInput) (*PlaceResult, 
 		return nil
 	})
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	// Screen for fraud before anything is provisioned.
@@ -518,7 +518,7 @@ func (s *OrderService) Place(ctx context.Context, in PlaceInput) (*PlaceResult, 
 		return nil, err
 	}
 	if err := s.c.DB.WithContext(ctx).Model(&order).Update("invoice_id", invoice.ID).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	order.InvoiceID = invoice.ID
 
@@ -602,7 +602,7 @@ func (s *OrderService) buildInvoice(ctx context.Context, order *models.Order, to
 	var orderItems []models.OrderItem
 	if err := s.c.DB.WithContext(ctx).Where("order_id = ?", order.ID).
 		Order("id asc").Find(&orderItems).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	items := make([]LineInput, 0, len(totals.Lines)+1)
@@ -676,7 +676,7 @@ func (s *OrderService) createPendingRecords(ctx context.Context, order *models.O
 	var items []models.OrderItem
 	if err := s.c.DB.WithContext(ctx).Where("order_id = ?", order.ID).
 		Order("id asc").Find(&items).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 
 	// lastServiceID lets an addon ordered alongside a product attach to the
@@ -711,13 +711,13 @@ func (s *OrderService) createPendingRecords(ctx context.Context, order *models.O
 				CustomFields:    item.CustomFields,
 			}
 			if err := s.c.DB.WithContext(ctx).Create(&svc).Error; err != nil {
-				return httpx.Internal(err)
+				return httpx.FromDB(err)
 			}
 			if err := s.persistConfigOptions(ctx, svc.ID, item.ConfigOptions); err != nil {
 				return err
 			}
 			if err := s.c.DB.WithContext(ctx).Model(item).Update("service_id", svc.ID).Error; err != nil {
-				return httpx.Internal(err)
+				return httpx.FromDB(err)
 			}
 			lastServiceID = svc.ID
 
@@ -747,7 +747,7 @@ func (s *OrderService) createPendingRecords(ctx context.Context, order *models.O
 				NextDueDate:  &nextDue,
 			}
 			if err := s.c.DB.WithContext(ctx).Create(&record).Error; err != nil {
-				return httpx.Internal(err)
+				return httpx.FromDB(err)
 			}
 
 		case models.ItemDomainReg, models.ItemDomainXfer:
@@ -793,10 +793,10 @@ func (s *OrderService) createPendingRecords(ctx context.Context, order *models.O
 				}
 			}
 			if err := s.c.DB.WithContext(ctx).Create(&domain).Error; err != nil {
-				return httpx.Internal(err)
+				return httpx.FromDB(err)
 			}
 			if err := s.c.DB.WithContext(ctx).Model(item).Update("domain_id", domain.ID).Error; err != nil {
-				return httpx.Internal(err)
+				return httpx.FromDB(err)
 			}
 		}
 	}
@@ -834,7 +834,7 @@ func (s *OrderService) persistConfigOptions(ctx context.Context, serviceID uint,
 			}
 		}
 		if err := s.c.DB.WithContext(ctx).Create(&row).Error; err != nil {
-			return httpx.Internal(err)
+			return httpx.FromDB(err)
 		}
 	}
 	return nil
@@ -855,7 +855,7 @@ func (s *OrderService) Accept(ctx context.Context, orderID uint, autoProvision b
 
 	if err := s.c.DB.WithContext(ctx).Model(order).
 		Update("status", models.OrderActive).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 
 	var failures []string
@@ -929,7 +929,7 @@ func (s *OrderService) Cancel(ctx context.Context, orderID uint, reason string) 
 			order.ID, models.DomainPending).Update("status", models.DomainCancelled).Error
 	})
 	if err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	if order.InvoiceID > 0 {
 		if err := s.c.Invoices.Cancel(ctx, order.InvoiceID); err != nil {
@@ -948,7 +948,7 @@ func (s *OrderService) Get(ctx context.Context, id uint) (*models.Order, error) 
 		return nil, httpx.NotFound("Sipariş bulunamadı")
 	}
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return &order, nil
 }
@@ -968,14 +968,14 @@ func (s *OrderService) List(ctx context.Context, page httpx.Page, clientID uint)
 
 	var total int64
 	if err := q.Count(&total).Error; err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 	var out []models.Order
 	err := q.Preload("Client").Preload("Items").
 		Order(page.OrderBy("id", "date", "amount", "status")).
 		Limit(page.Limit()).Offset(page.Offset()).Find(&out).Error
 	if err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 	return out, total, nil
 }

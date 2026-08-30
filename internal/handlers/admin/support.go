@@ -102,7 +102,7 @@ func (h *Handler) UpdateTicket(w http.ResponseWriter, r *http.Request) {
 
 	if err := h.svc.DB.WithContext(r.Context()).Model(&models.Ticket{}).
 		Where("id = ?", id).Updates(updates).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	h.svc.Activity.Recordf(r.Context(), "ticket.update", "ticket", id, "Destek talebi güncellendi")
@@ -128,7 +128,7 @@ func (h *Handler) AddTicketNote(w http.ResponseWriter, r *http.Request) {
 		Message: req.Message, Date: h.svc.Now(),
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Create(&note).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.Created(w, note)
@@ -149,7 +149,7 @@ func (h *Handler) MergeTickets(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.svc.Tickets.Merge(r.Context(), id, req.TargetID); err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.Message(w, "Destek talepleri birleştirildi")
@@ -165,7 +165,7 @@ func (h *Handler) TicketDepartments(w http.ResponseWriter, r *http.Request) {
 	var departments []models.TicketDepartment
 	if err := h.svc.DB.WithContext(r.Context()).
 		Order("sort_order asc, name asc").Find(&departments).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, departments)
@@ -193,14 +193,14 @@ func (h *Handler) SaveTicketDepartment(w http.ResponseWriter, r *http.Request) {
 	if req.IMAPPassword != "" {
 		enc, err := h.svc.Cipher.Encrypt(req.IMAPPassword)
 		if err != nil {
-			httpx.Error(w, r, httpx.Internal(err))
+			httpx.Error(w, r, httpx.FromDB(err))
 			return
 		}
 		dept.IMAPPassEnc = enc
 	}
 
 	if err := h.svc.DB.WithContext(r.Context()).Save(&dept).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, dept)
@@ -265,7 +265,7 @@ func (h *Handler) SaveKBArticle(w http.ResponseWriter, r *http.Request) {
 		article.Slug = slugify(article.Title)
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Save(&article).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, article)
@@ -281,7 +281,7 @@ func (h *Handler) KBCategories(w http.ResponseWriter, r *http.Request) {
 	var categories []models.KBCategory
 	if err := h.svc.DB.WithContext(r.Context()).
 		Order("sort_order asc, name asc").Find(&categories).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, categories)
@@ -298,7 +298,7 @@ func (h *Handler) SaveKBCategory(w http.ResponseWriter, r *http.Request) {
 		category.Slug = slugify(category.Name)
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Save(&category).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, category)
@@ -331,7 +331,7 @@ func (h *Handler) SaveAnnouncement(w http.ResponseWriter, r *http.Request) {
 		announcement.Date = h.svc.Now()
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Save(&announcement).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, announcement)
@@ -385,7 +385,7 @@ func (h *Handler) Todos(w http.ResponseWriter, r *http.Request) {
 	if err := h.svc.DB.WithContext(r.Context()).
 		Where("admin_id = ? OR admin_id = 0", actor.ID).
 		Order("status asc, due_date asc").Find(&todos).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, todos)
@@ -405,7 +405,7 @@ func (h *Handler) SaveTodo(w http.ResponseWriter, r *http.Request) {
 		todo.Date = h.svc.Now()
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Save(&todo).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, todo)

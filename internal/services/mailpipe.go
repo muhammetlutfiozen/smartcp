@@ -43,7 +43,7 @@ func (s *MailPipeService) PollAll(ctx context.Context) ([]PipeResult, error) {
 	if err := s.c.DB.WithContext(ctx).
 		Where("pipe_replies = ? AND imap_host <> ''", true).
 		Find(&departments).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	results := make([]PipeResult, 0, len(departments))

@@ -74,14 +74,14 @@ func (h *Handler) SaveProduct(w http.ResponseWriter, r *http.Request) {
 	if product.ModuleConfig != nil {
 		encrypted, err := h.svc.Cipher.EncryptMap(product.ModuleConfig, sensitiveKey)
 		if err != nil {
-			httpx.Error(w, r, httpx.Internal(err))
+			httpx.Error(w, r, httpx.FromDB(err))
 			return
 		}
 		product.ModuleConfig = models.JSONMap(encrypted)
 	}
 
 	if err := h.svc.DB.WithContext(r.Context()).Save(&product).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	h.svc.Activity.Recordf(r.Context(), "product.save", "product", product.ID,
@@ -105,7 +105,7 @@ func (h *Handler) DeleteProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Delete(&models.Product{}, id).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.NoContent(w)
@@ -131,7 +131,7 @@ func (h *Handler) SaveProductPrices(w http.ResponseWriter, r *http.Request) {
 		relType = "product"
 	}
 	if err := h.svc.Products.SavePrices(r.Context(), relType, id, req.Prices); err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.Message(w, "Fiyatlar kaydedildi")
@@ -154,7 +154,7 @@ func (h *Handler) Prices(w http.ResponseWriter, r *http.Request) {
 	if err := h.svc.DB.WithContext(r.Context()).
 		Where("rel_type = ? AND product_id = ?", relType, relID).
 		Order("currency_id asc").Find(&prices).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, prices)
@@ -179,7 +179,7 @@ func (h *Handler) SaveProductGroup(w http.ResponseWriter, r *http.Request) {
 		group.Slug = slugify(group.Name)
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Save(&group).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, group)
@@ -197,7 +197,7 @@ func (h *Handler) ConfigOptionGroups(w http.ResponseWriter, r *http.Request) {
 		Preload("Options", func(db *gormDB) *gormDB { return db.Order("sort_order asc") }).
 		Preload("Options.Values", func(db *gormDB) *gormDB { return db.Order("sort_order asc") }).
 		Order("name asc").Find(&groups).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, groups)
@@ -311,7 +311,7 @@ func (h *Handler) SaveTLDPrices(w http.ResponseWriter, r *http.Request) {
 			req.Prices[i].ID = existing.ID
 		}
 		if err := h.svc.DB.WithContext(r.Context()).Save(&req.Prices[i]).Error; err != nil {
-			httpx.Error(w, r, httpx.Internal(err))
+			httpx.Error(w, r, httpx.FromDB(err))
 			return
 		}
 	}

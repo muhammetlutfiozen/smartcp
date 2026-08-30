@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Download, Wallet, CreditCard, Mail, XCircle, Undo2 } from 'lucide-react'
+import { Download, Plus, Trash2, Wallet, CreditCard, Mail, XCircle, Undo2 } from 'lucide-react'
 import { api, download, fetchData, ApiError } from '@/lib/api'
 import { date, money } from '@/lib/format'
 import { status } from '@/lib/status'
 import { PageHeader } from '@/layouts/Shell'
 import { useAuth } from '@/hooks/useAuth'
 import {
-  Badge, Button, Card, CardBody, CardHeader, Field, Input, LoadingBlock,
+  Badge, Button, Card, CardBody, CardHeader, Checkbox, Field, Input, LoadingBlock,
   Modal, useToast,
 } from '@/components/ui'
 
@@ -42,6 +42,13 @@ export default function AdminInvoiceDetail() {
   const { can } = useAuth()
   const [payOpen, setPayOpen] = useState(false)
   const [refundOf, setRefundOf] = useState<number | null>(null)
+  const [itemOpen, setItemOpen] = useState(false)
+  const [itemForm, setItemForm] = useState({
+    description: '',
+    quantity: 1,
+    unit_amount: '0',
+    taxed: true,
+  })
 
   const { data: invoice, isLoading } = useQuery({
     queryKey: ['admin', 'invoice', id],
@@ -50,6 +57,35 @@ export default function AdminInvoiceDetail() {
   })
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['admin', 'invoice', id] })
+
+  const saveItem = useMutation({
+    mutationFn: () =>
+      api.post(`/admin/invoices/${id}/items`, {
+        description: itemForm.description,
+        quantity: Number(itemForm.quantity) || 1,
+        unit_amount: itemForm.unit_amount,
+        taxed: itemForm.taxed,
+        type: 'item',
+      }),
+    onSuccess: () => {
+      toast.success('Kalem eklendi', 'Fatura toplamı yeniden hesaplandı.')
+      setItemOpen(false)
+      setItemForm({ description: '', quantity: 1, unit_amount: '0', taxed: true })
+      void invalidate()
+    },
+    onError: (error) =>
+      toast.error('Kalem eklenemedi', error instanceof ApiError ? error.message : ''),
+  })
+
+  const deleteItem = useMutation({
+    mutationFn: (itemID: number) => api.delete(`/admin/invoices/${id}/items/${itemID}`),
+    onSuccess: () => {
+      toast.success('Kalem silindi')
+      void invalidate()
+    },
+    onError: (error) =>
+      toast.error('Kalem silinemedi', error instanceof ApiError ? error.message : ''),
+  })
 
   async function savePDF() {
     try {
@@ -104,6 +140,9 @@ export default function AdminInvoiceDetail() {
 
   const info = status('invoice', invoice.status)
   const balance = Number(invoice.total) - Number(invoice.amount_paid)
+  // A settled invoice is a financial record: lines stay frozen once it is paid.
+  const editable =
+    can('invoices.edit') && invoice.status !== 'paid' && invoice.status !== 'refunded'
   const clientName =
     invoice.client?.company_name ||
     `${invoice.client?.first_name ?? ''} ${invoice.client?.last_name ?? ''}`.trim()
@@ -138,6 +177,13 @@ export default function AdminInvoiceDetail() {
           <CardHeader
             title="Fatura kalemleri"
             description={`Düzenlenme ${date(invoice.invoice_date)} · Vade ${date(invoice.due_date)}`}
+            action={
+              editable && (
+                <Button variant="secondary" size="sm" onClick={() => setItemOpen(true)}>
+                  <Plus className="size-4" /> Kalem ekle
+                </Button>
+              )
+            }
           />
           <div className="overflow-x-auto">
             <table className="w-full min-w-max text-sm">
@@ -146,6 +192,7 @@ export default function AdminInvoiceDetail() {
                   <th className="data-label px-5 py-2.5 text-left">Açıklama</th>
                   <th className="data-label px-5 py-2.5 text-left">Tür</th>
                   <th className="data-label px-5 py-2.5 text-right">Tutar</th>
+                  {editable && <th className="w-12" />}
                 </tr>
               </thead>
               <tbody>
@@ -156,6 +203,18 @@ export default function AdminInvoiceDetail() {
                     <td className="tabular px-5 py-3 text-right">
                       {money(item.amount, invoice.currency)}
                     </td>
+                    {editable && (
+                      <td className="px-2 py-3 text-right">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => deleteItem.mutate(item.id)}
+                          aria-label={`${item.description} kalemini sil`}
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -292,6 +351,66 @@ export default function AdminInvoiceDetail() {
         currency={invoice.currency}
         onDone={invalidate}
       />
+      <Modal
+        open={itemOpen}
+        onClose={() => setItemOpen(false)}
+        title="Fatura kalemi ekle"
+        description="Kalem eklendiğinde vergi ve toplam yeniden hesaplanır."
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setItemOpen(false)}>
+              Vazgeç
+            </Button>
+            <Button
+              loading={saveItem.isPending}
+              disabled={!itemForm.description.trim()}
+              onClick={() => saveItem.mutate()}
+            >
+              Ekle
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <Field label="Açıklama" htmlFor="ii-desc" required>
+            <Input
+              id="ii-desc"
+              value={itemForm.description}
+              onChange={(event) =>
+                setItemForm({ ...itemForm, description: event.target.value })
+              }
+            />
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Adet" htmlFor="ii-qty">
+              <Input
+                id="ii-qty"
+                type="number"
+                min={1}
+                value={itemForm.quantity}
+                onChange={(event) =>
+                  setItemForm({ ...itemForm, quantity: Number(event.target.value) })
+                }
+              />
+            </Field>
+            <Field label="Birim tutar" htmlFor="ii-amount">
+              <Input
+                id="ii-amount"
+                value={itemForm.unit_amount}
+                onChange={(event) =>
+                  setItemForm({ ...itemForm, unit_amount: event.target.value })
+                }
+              />
+            </Field>
+          </div>
+          <Checkbox
+            label="Vergiye tabi"
+            checked={itemForm.taxed}
+            onChange={(event) => setItemForm({ ...itemForm, taxed: event.target.checked })}
+          />
+        </div>
+      </Modal>
+
     </>
   )
 }

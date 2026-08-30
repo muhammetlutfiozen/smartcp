@@ -56,13 +56,13 @@ func (h *Handler) ActivityLog(w http.ResponseWriter, r *http.Request) {
 
 	var total int64
 	if err := q.Count(&total).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	var out []models.ActivityLog
 	if err := q.Order("date desc").Limit(page.Limit()).Offset(page.Offset()).
 		Find(&out).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.List(w, out, httpx.NewMeta(page, total))
@@ -83,13 +83,13 @@ func (h *Handler) ModuleLog(w http.ResponseWriter, r *http.Request) {
 
 	var total int64
 	if err := q.Count(&total).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	var out []models.ModuleLog
 	if err := q.Order("date desc").Limit(page.Limit()).Offset(page.Offset()).
 		Find(&out).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.List(w, out, httpx.NewMeta(page, total))
@@ -113,13 +113,13 @@ func (h *Handler) EmailLog(w http.ResponseWriter, r *http.Request) {
 
 	var total int64
 	if err := q.Count(&total).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	var out []models.EmailLog
 	if err := q.Order("date desc").Limit(page.Limit()).Offset(page.Offset()).
 		Find(&out).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.List(w, out, httpx.NewMeta(page, total))
@@ -130,7 +130,7 @@ func (h *Handler) Notifications(w http.ResponseWriter, r *http.Request) {
 	actor := handlers.Actor(r)
 	out, err := h.svc.Notify.Unread(r.Context(), actor.ID, 50)
 	if err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, out)
@@ -140,7 +140,7 @@ func (h *Handler) Notifications(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) MarkNotificationsRead(w http.ResponseWriter, r *http.Request) {
 	actor := handlers.Actor(r)
 	if err := h.svc.Notify.MarkRead(r.Context(), actor.ID, handlers.IDList(r, "ids")); err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.NoContent(w)

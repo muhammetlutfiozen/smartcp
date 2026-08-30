@@ -198,7 +198,7 @@ func (s *UpgradeService) Apply(ctx context.Context, in UpgradeInput) (*models.Or
 		return tx.Create(&item).Error
 	})
 	if err != nil {
-		return nil, nil, httpx.Internal(err)
+		return nil, nil, httpx.FromDB(err)
 	}
 
 	// A zero-cost change needs no invoice at all.
@@ -240,7 +240,7 @@ func (s *UpgradeService) Apply(ctx context.Context, in UpgradeInput) (*models.Or
 	}
 	if err := s.c.DB.WithContext(ctx).Model(&order).
 		Update("invoice_id", invoice.ID).Error; err != nil {
-		return nil, nil, httpx.Internal(err)
+		return nil, nil, httpx.FromDB(err)
 	}
 	order.InvoiceID = invoice.ID
 
@@ -283,7 +283,7 @@ func (s *UpgradeService) applyChange(ctx context.Context, serviceID uint, in Upg
 	}
 	if err := s.c.DB.WithContext(ctx).Model(&models.Service{}).
 		Where("id = ?", serviceID).Updates(updates).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 
 	// Replace the stored configurable options with the newly chosen set.
@@ -341,7 +341,7 @@ func (s *UpgradeService) AvailableUpgrades(ctx context.Context, serviceID uint) 
 		query = query.Where("group_id = ? AND id <> ?", service.Product.GroupID, service.ProductID)
 	}
 	if err := query.Order("sort_order asc").Find(&products).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	out := make([]UpgradeQuote, 0, len(products))

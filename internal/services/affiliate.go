@@ -29,7 +29,7 @@ func (s *AffiliateService) Activate(ctx context.Context, clientID uint) (*models
 		return &existing, nil
 	}
 	if !errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	rate, _ := decimal.NewFromString(s.c.Settings.GetOr(ctx, SetAffiliateCommission, "10"))
@@ -44,7 +44,7 @@ func (s *AffiliateService) Activate(ctx context.Context, clientID uint) (*models
 		Withdrawn:      decimal.Zero,
 	}
 	if err := s.c.DB.WithContext(ctx).Create(&affiliate).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	s.c.Activity.Recordf(ctx, "affiliate.activate", "affiliate", affiliate.ID,
@@ -141,7 +141,7 @@ func (s *AffiliateService) ClearCommissions(ctx context.Context) (int, error) {
 	if err := s.c.DB.WithContext(ctx).
 		Where("status = ? AND clear_date <= ?", "pending", time.Now()).
 		Limit(500).Find(&pending).Error; err != nil {
-		return 0, httpx.Internal(err)
+		return 0, httpx.FromDB(err)
 	}
 
 	cleared := 0
@@ -192,7 +192,7 @@ func (s *AffiliateService) RequestWithdrawal(ctx context.Context, affiliateID ui
 		return tx.Model(&affiliate).Update("balance", affiliate.Balance.Sub(amount)).Error
 	})
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	s.c.Activity.Recordf(ctx, "affiliate.withdrawal", "affiliate", affiliate.ID,

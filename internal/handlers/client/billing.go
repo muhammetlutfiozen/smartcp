@@ -121,7 +121,7 @@ func (h *Handler) Transactions(w http.ResponseWriter, r *http.Request) {
 	var out []models.Transaction
 	if err := q.Order("date desc").Limit(page.Limit()).Offset(page.Offset()).
 		Find(&out).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.List(w, out, httpx.NewMeta(page, total))
@@ -138,7 +138,7 @@ func (h *Handler) Credits(w http.ResponseWriter, r *http.Request) {
 	if err := h.svc.DB.WithContext(r.Context()).
 		Where("client_id = ?", clientID).Order("date desc").Limit(100).
 		Find(&out).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, out)
@@ -155,7 +155,7 @@ func (h *Handler) Quotes(w http.ResponseWriter, r *http.Request) {
 	if err := h.svc.DB.WithContext(r.Context()).Preload("Items").
 		Where("client_id = ? AND stage <> ?", clientID, models.QuoteDraft).
 		Order("date_created desc").Find(&out).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, out)
@@ -204,7 +204,7 @@ func (h *Handler) AcceptQuote(w http.ResponseWriter, r *http.Request) {
 	if err := h.svc.DB.WithContext(r.Context()).Model(&quote).Updates(map[string]any{
 		"stage": models.QuoteAccepted, "date_accepted": now, "invoice_id": invoice.ID,
 	}).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, map[string]any{"quote": quote, "invoice": invoice})
@@ -221,7 +221,7 @@ func (h *Handler) PayMethods(w http.ResponseWriter, r *http.Request) {
 	if err := h.svc.DB.WithContext(r.Context()).
 		Where("client_id = ?", clientID).Order("is_default desc, id desc").
 		Find(&out).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, out)

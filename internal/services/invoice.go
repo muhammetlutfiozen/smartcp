@@ -139,7 +139,7 @@ func (s *InvoiceService) Create(ctx context.Context, in CreateInput) (*models.In
 		return nil
 	})
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	invoice.Items = items
 
@@ -202,7 +202,7 @@ func (s *InvoiceService) Get(ctx context.Context, id uint) (*models.Invoice, err
 		return nil, httpx.NotFound("Fatura bulunamadı")
 	}
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return &inv, nil
 }
@@ -236,7 +236,7 @@ func (s *InvoiceService) List(ctx context.Context, page httpx.Page, clientID uin
 
 	var total int64
 	if err := q.Count(&total).Error; err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 
 	var out []models.Invoice
@@ -244,7 +244,7 @@ func (s *InvoiceService) List(ctx context.Context, page httpx.Page, clientID uin
 		Order(page.OrderBy("id", "invoice_date", "due_date", "total", "status", "number")).
 		Limit(page.Limit()).Offset(page.Offset()).Find(&out).Error
 	if err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 	return out, total, nil
 }
@@ -311,7 +311,7 @@ func (s *InvoiceService) AddPayment(ctx context.Context, invoiceID uint, amount 
 		if errors.As(err, &apiErr) {
 			return nil, apiErr
 		}
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	s.c.Activity.Recordf(ctx, "invoice.payment", "invoice", invoiceID,
@@ -577,7 +577,7 @@ func (s *InvoiceService) ApplyCredit(ctx context.Context, invoiceID uint) (model
 		if errors.As(err, &apiErr) {
 			return decimal.Zero, apiErr
 		}
-		return decimal.Zero, httpx.Internal(err)
+		return decimal.Zero, httpx.FromDB(err)
 	}
 
 	if applied.IsPositive() {
@@ -604,7 +604,7 @@ func (s *InvoiceService) Cancel(ctx context.Context, invoiceID uint) error {
 	if err := s.c.DB.WithContext(ctx).Model(invoice).Updates(map[string]any{
 		"status": models.InvoiceCancelled, "date_cancelled": now,
 	}).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	s.c.Activity.Recordf(ctx, "invoice.cancel", "invoice", invoiceID, "Fatura iptal edildi: %s", invoice.Number)
 	return nil
@@ -632,7 +632,7 @@ func (s *InvoiceService) Delete(ctx context.Context, invoiceID uint) error {
 		return tx.Delete(&models.Invoice{}, invoiceID).Error
 	})
 	if err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	s.c.Activity.Recordf(ctx, "invoice.delete", "invoice", invoiceID, "Fatura silindi: %s", invoice.Number)
 	return nil
@@ -675,7 +675,7 @@ func (s *InvoiceService) Recalculate(ctx context.Context, invoiceID uint) (*mode
 		updates["date_paid"] = now
 	}
 	if err := s.c.DB.WithContext(ctx).Model(invoice).Updates(updates).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return s.Get(ctx, invoiceID)
 }
@@ -748,7 +748,7 @@ func (s *InvoiceService) AddLateFee(ctx context.Context, invoiceID uint) error {
 		SortOrder:   999,
 	}
 	if err := s.c.DB.WithContext(ctx).Create(&item).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	if _, err := s.Recalculate(ctx, invoice.ID); err != nil {
 		return err

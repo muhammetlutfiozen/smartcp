@@ -58,7 +58,7 @@ func (s *PaymentService) Gateways(ctx context.Context, activeOnly bool) ([]model
 	}
 	var out []models.Gateway
 	if err := q.Order("sort_order asc, name asc").Find(&out).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return out, nil
 }
@@ -229,7 +229,7 @@ func (s *PaymentService) CaptureStored(ctx context.Context, invoiceID uint) (*mo
 		return nil, httpx.BadRequest("Müşterinin kayıtlı ödeme yöntemi yok")
 	}
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	if method.Expired(time.Now()) {
 		return nil, httpx.BadRequest("Kayıtlı kartın süresi dolmuş")
@@ -347,7 +347,7 @@ func (s *PaymentService) Refund(ctx context.Context, transactionID uint, amount 
 		return nil
 	})
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	s.c.Activity.Recordf(ctx, "payment.refund", "transaction", txn.ID,
@@ -393,7 +393,7 @@ func (s *PaymentService) StoreCard(ctx context.Context, clientID uint, gatewayNa
 
 	encrypted, err := s.c.Cipher.Encrypt(result.Token)
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	method := models.PayMethod{
@@ -419,7 +419,7 @@ func (s *PaymentService) StoreCard(ctx context.Context, clientID uint, gatewayNa
 		return tx.Create(&method).Error
 	})
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	s.c.Activity.Recordf(ctx, "paymethod.create", "client", client.ID,
@@ -446,7 +446,7 @@ func (s *PaymentService) DeleteCard(ctx context.Context, clientID, methodID uint
 	}
 
 	if err := s.c.DB.WithContext(ctx).Delete(&method).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	s.c.Activity.Recordf(ctx, "paymethod.delete", "client", clientID, "Kayıtlı kart silindi")
 	return nil

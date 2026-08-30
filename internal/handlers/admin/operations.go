@@ -29,14 +29,14 @@ func (h *Handler) Services(w http.ResponseWriter, r *http.Request) {
 
 	var total int64
 	if err := q.Count(&total).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	var out []models.Service
 	if err := q.Preload("Client").Preload("Product").Preload("Server").
 		Order(page.OrderBy("id", "domain", "next_due_date", "status", "reg_date")).
 		Limit(page.Limit()).Offset(page.Offset()).Find(&out).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.List(w, out, httpx.NewMeta(page, total))
@@ -85,7 +85,7 @@ func (h *Handler) SaveService(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Save(&svc).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	h.svc.Activity.Recordf(r.Context(), "service.save", "service", svc.ID,
@@ -320,7 +320,7 @@ func (h *Handler) SaveServer(w http.ResponseWriter, r *http.Request) {
 	if req.Password != "" {
 		enc, err := h.svc.Cipher.Encrypt(req.Password)
 		if err != nil {
-			httpx.Error(w, r, httpx.Internal(err))
+			httpx.Error(w, r, httpx.FromDB(err))
 			return
 		}
 		server.PasswordEnc = enc
@@ -328,7 +328,7 @@ func (h *Handler) SaveServer(w http.ResponseWriter, r *http.Request) {
 	if req.AccessHash != "" {
 		enc, err := h.svc.Cipher.Encrypt(req.AccessHash)
 		if err != nil {
-			httpx.Error(w, r, httpx.Internal(err))
+			httpx.Error(w, r, httpx.FromDB(err))
 			return
 		}
 		server.AccessHash = enc
@@ -336,14 +336,14 @@ func (h *Handler) SaveServer(w http.ResponseWriter, r *http.Request) {
 	if server.Settings != nil {
 		encrypted, err := h.svc.Cipher.EncryptMap(server.Settings, sensitiveKey)
 		if err != nil {
-			httpx.Error(w, r, httpx.Internal(err))
+			httpx.Error(w, r, httpx.FromDB(err))
 			return
 		}
 		server.Settings = models.JSONMap(encrypted)
 	}
 
 	if err := h.svc.DB.WithContext(r.Context()).Save(&server).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	h.svc.Activity.Recordf(r.Context(), "server.save", "server", server.ID,
@@ -367,7 +367,7 @@ func (h *Handler) DeleteServer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Delete(&models.Server{}, id).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.NoContent(w)
@@ -408,7 +408,7 @@ func (h *Handler) ServerGroups(w http.ResponseWriter, r *http.Request) {
 	var groups []models.ServerGroup
 	if err := h.svc.DB.WithContext(r.Context()).Preload("Servers").
 		Order("name asc").Find(&groups).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, groups)
@@ -426,7 +426,7 @@ func (h *Handler) SaveServerGroup(w http.ResponseWriter, r *http.Request) {
 	}
 	group := req.ServerGroup
 	if err := h.svc.DB.WithContext(r.Context()).Save(&group).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 
@@ -437,7 +437,7 @@ func (h *Handler) SaveServerGroup(w http.ResponseWriter, r *http.Request) {
 		}
 		if err := h.svc.DB.WithContext(r.Context()).Model(&group).
 			Association("Servers").Replace(servers); err != nil {
-			httpx.Error(w, r, httpx.Internal(err))
+			httpx.Error(w, r, httpx.FromDB(err))
 			return
 		}
 	}
@@ -489,7 +489,7 @@ func (h *Handler) ProcessCancellation(w http.ResponseWriter, r *http.Request) {
 	if err := h.svc.DB.WithContext(r.Context()).Model(&request).Updates(map[string]any{
 		"status": status, "handled_at": now,
 	}).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.Message(w, "İptal talebi işlendi")

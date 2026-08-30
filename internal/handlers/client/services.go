@@ -19,7 +19,7 @@ func (h *Handler) owns(r *http.Request, table string, id uint) (uint, error) {
 	var count int64
 	if err := h.svc.DB.WithContext(r.Context()).Table(table).
 		Where("id = ? AND client_id = ?", id, clientID).Count(&count).Error; err != nil {
-		return 0, httpx.Internal(err)
+		return 0, httpx.FromDB(err)
 	}
 	if count == 0 {
 		return 0, httpx.NotFound("Kayıt bulunamadı")
@@ -51,7 +51,7 @@ func (h *Handler) Services(w http.ResponseWriter, r *http.Request) {
 	if err := q.Preload("Product").Preload("Product.Group").
 		Order(page.OrderBy("id", "domain", "next_due_date", "status")).
 		Limit(page.Limit()).Offset(page.Offset()).Find(&out).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.List(w, out, httpx.NewMeta(page, total))
@@ -223,7 +223,7 @@ func (h *Handler) RequestCancellation(w http.ResponseWriter, r *http.Request) {
 		Reason: req.Reason, Type: req.Type, Status: "pending",
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Create(&cancellation).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 
@@ -432,7 +432,7 @@ func (h *Handler) DomainAutoRenew(w http.ResponseWriter, r *http.Request) {
 		Where("id = ? AND client_id = ?", id, clientID).
 		Updates(map[string]any{"auto_renew": req.AutoRenew, "do_not_renew": !req.AutoRenew}).
 		Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.Message(w, "Otomatik yenileme tercihi güncellendi")

@@ -21,7 +21,7 @@ func (s *ExportService) Export(ctx context.Context, dataset string, page httpx.P
 	// Excel opens UTF-8 CSV correctly only when a byte order mark is present,
 	// which matters for Turkish names.
 	if _, err := w.Write([]byte{0xEF, 0xBB, 0xBF}); err != nil {
-		return "", httpx.Internal(err)
+		return "", httpx.FromDB(err)
 	}
 
 	writer := csv.NewWriter(w)
@@ -84,7 +84,7 @@ func (s *ExportService) exportClients(ctx context.Context, page httpx.Page, w *c
 
 	var rows []models.Client
 	if err := query.Order("id asc").Limit(exportLimit).Find(&rows).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	for _, row := range rows {
 		if err := w.Write([]string{
@@ -115,7 +115,7 @@ func (s *ExportService) exportServices(ctx context.Context, page httpx.Page, w *
 
 	var rows []models.Service
 	if err := query.Order("id asc").Limit(exportLimit).Find(&rows).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	for _, row := range rows {
 		client, product, server := "", "", ""
@@ -155,7 +155,7 @@ func (s *ExportService) exportDomains(ctx context.Context, page httpx.Page, w *c
 
 	var rows []models.Domain
 	if err := query.Order("id asc").Limit(exportLimit).Find(&rows).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	for _, row := range rows {
 		client := ""
@@ -198,7 +198,7 @@ func (s *ExportService) exportInvoices(ctx context.Context, page httpx.Page, w *
 
 	var rows []models.Invoice
 	if err := query.Order("id asc").Limit(exportLimit).Find(&rows).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	for _, row := range rows {
 		client, taxID := "", ""
@@ -237,7 +237,7 @@ func (s *ExportService) exportTransactions(ctx context.Context, page httpx.Page,
 
 	var rows []models.Transaction
 	if err := query.Order("date asc").Limit(exportLimit).Find(&rows).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	for _, row := range rows {
 		if err := w.Write([]string{
@@ -268,7 +268,7 @@ func (s *ExportService) exportTickets(ctx context.Context, page httpx.Page, w *c
 
 	var rows []models.Ticket
 	if err := query.Order("id asc").Limit(exportLimit).Find(&rows).Error; err != nil {
-		return httpx.Internal(err)
+		return httpx.FromDB(err)
 	}
 	for _, row := range rows {
 		client, department := "", ""

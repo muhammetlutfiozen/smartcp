@@ -28,7 +28,7 @@ func (s *ProductService) Get(ctx context.Context, id uint) (*models.Product, err
 		return nil, httpx.NotFound("Ürün bulunamadı")
 	}
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return &p, nil
 }
@@ -56,7 +56,7 @@ func (s *ProductService) List(ctx context.Context, page httpx.Page) ([]models.Pr
 
 	var total int64
 	if err := q.Count(&total).Error; err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 
 	var out []models.Product
@@ -64,7 +64,7 @@ func (s *ProductService) List(ctx context.Context, page httpx.Page) ([]models.Pr
 		Order(page.OrderBy("sort_order", "name", "id", "created_at")).
 		Limit(page.Limit()).Offset(page.Offset()).Find(&out).Error
 	if err != nil {
-		return nil, 0, httpx.Internal(err)
+		return nil, 0, httpx.FromDB(err)
 	}
 	return out, total, nil
 }
@@ -97,7 +97,7 @@ func (s *ProductService) Catalogue(ctx context.Context, currencyCode string) ([]
 	var groups []models.ProductGroup
 	if err := s.c.DB.WithContext(ctx).Where("hidden = ?", false).
 		Order("sort_order asc, name asc").Find(&groups).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	var products []models.Product
@@ -105,7 +105,7 @@ func (s *ProductService) Catalogue(ctx context.Context, currencyCode string) ([]
 		Where("hidden = ? AND retired = ?", false, false).
 		Preload("Prices", "rel_type = ?", "product").
 		Order("sort_order asc, name asc").Find(&products).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	byGroup := map[uint][]CatalogueProduct{}
@@ -250,7 +250,7 @@ func (s *ProductService) priceOptions(ctx context.Context, cycle models.BillingC
 	var options []models.ConfigOption
 	if err := s.c.DB.WithContext(ctx).Preload("Values").Where("id IN ?", ids).
 		Find(&options).Error; err != nil {
-		return total, setupTotal, nil, httpx.Internal(err)
+		return total, setupTotal, nil, httpx.FromDB(err)
 	}
 
 	for _, opt := range options {
@@ -392,7 +392,7 @@ func (s *ProductService) ResolveConfigOptions(ctx context.Context, product *mode
 		}).
 		Where("id IN ?", ids).Find(&groups).Error
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return groups, nil
 }

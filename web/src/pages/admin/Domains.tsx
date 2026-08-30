@@ -1,14 +1,10 @@
-import { useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { RefreshCw } from 'lucide-react'
-import { api, ApiError } from '@/lib/api'
+import { useNavigate } from 'react-router-dom'
 import { PageHeader } from '@/layouts/Shell'
 import { DataTable, type Column } from '@/components/DataTable'
 import { useList, useListState } from '@/hooks/useList'
-import { Badge, Button, Card, Input, Modal, Select, useToast } from '@/components/ui'
+import { Badge, Card, Input, Select } from '@/components/ui'
 import { date, daysUntil, money } from '@/lib/format'
 import { status } from '@/lib/status'
-import { useAuth } from '@/hooks/useAuth'
 
 interface Domain {
   id: number
@@ -25,27 +21,10 @@ interface Domain {
 }
 
 export default function AdminDomains() {
-  const toast = useToast()
-  const queryClient = useQueryClient()
-  const { can } = useAuth()
+  const navigate = useNavigate()
   const state = useListState('expiry_date')
-  const [selected, setSelected] = useState<Domain | null>(null)
   const { rows, meta, loading } = useList<Domain>('admin-domains', '/admin/domains', state)
 
-  const action = useMutation({
-    mutationFn: (payload: { id: number; action: string; years?: number }) =>
-      api.post(`/admin/domains/${payload.id}/action`, {
-        action: payload.action,
-        years: payload.years ?? 1,
-      }),
-    onSuccess: () => {
-      toast.success('İşlem tamamlandı')
-      setSelected(null)
-      void queryClient.invalidateQueries({ queryKey: ['admin-domains'] })
-    },
-    onError: (error) =>
-      toast.error('İşlem başarısız', error instanceof ApiError ? error.message : ''),
-  })
 
   const columns: Column<Domain>[] = [
     {
@@ -168,84 +147,12 @@ export default function AdminDomains() {
           sort={state.sort}
           onSortChange={state.setSort}
           rowKey={(row) => row.id}
-          onRowClick={setSelected}
+          onRowClick={(row) => navigate(`/admin/alan-adlari/${row.id}`)}
           empty={{ title: 'Alan adı bulunamadı' }}
           dense
         />
       </Card>
 
-      <Modal
-        open={!!selected}
-        onClose={() => setSelected(null)}
-        title={selected?.domain ?? ''}
-        description="Kayıt firması işlemleri"
-        footer={
-          <Button variant="ghost" onClick={() => setSelected(null)}>
-            Kapat
-          </Button>
-        }
-      >
-        {selected && (
-          <div className="space-y-4">
-            <dl className="grid gap-3 sm:grid-cols-2">
-              <Row label="Kayıt firması" value={selected.registrar || '—'} />
-              <Row label="Durum" value={status('domain', selected.status).label} />
-              <Row label="Kayıt tarihi" value={date(selected.reg_date)} />
-              <Row label="Bitiş tarihi" value={date(selected.expiry_date)} />
-              <Row label="Sonraki ödeme" value={date(selected.next_due_date)} />
-              <Row label="Otomatik yenileme" value={selected.auto_renew ? 'Açık' : 'Kapalı'} />
-            </dl>
-
-            {can('domains.register') && (
-              <div className="flex flex-wrap gap-2 border-t border-[var(--border)] pt-4">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  loading={action.isPending}
-                  onClick={() => action.mutate({ id: selected.id, action: 'sync' })}
-                >
-                  <RefreshCw className="size-4" />
-                  Senkronize et
-                </Button>
-                {selected.status === 'pending' && (
-                  <Button
-                    size="sm"
-                    loading={action.isPending}
-                    onClick={() => action.mutate({ id: selected.id, action: 'register' })}
-                  >
-                    Kaydı tamamla
-                  </Button>
-                )}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  loading={action.isPending}
-                  onClick={() => action.mutate({ id: selected.id, action: 'renew', years: 1 })}
-                >
-                  1 yıl yenile
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  loading={action.isPending}
-                  onClick={() => action.mutate({ id: selected.id, action: 'epp' })}
-                >
-                  EPP kodu al
-                </Button>
-              </div>
-            )}
-          </div>
-        )}
-      </Modal>
     </>
-  )
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="data-label">{label}</dt>
-      <dd className="mt-0.5 text-sm">{value}</dd>
-    </div>
   )
 }

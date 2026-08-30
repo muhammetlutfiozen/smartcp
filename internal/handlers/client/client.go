@@ -171,7 +171,7 @@ func (h *Handler) Setup2FA(w http.ResponseWriter, r *http.Request) {
 	setup, err := auth.GenerateTwoFactor(
 		h.svc.Settings.GetOr(r.Context(), services.SetCompanyName, h.cfg.App.Name), user.Email)
 	if err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 
@@ -179,14 +179,14 @@ func (h *Handler) Setup2FA(w http.ResponseWriter, r *http.Request) {
 	// with a valid code, so a failed enrolment cannot lock the user out.
 	enc, err := h.svc.Cipher.Encrypt(setup.Secret)
 	if err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Model(&user).Updates(map[string]any{
 		"two_factor_secret": enc,
 		"recovery_codes":    models.StringList(setup.RecoveryCodes),
 	}).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, setup)
@@ -214,7 +214,7 @@ func (h *Handler) Confirm2FA(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Model(&user).
 		Update("two_factor", true).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	h.svc.Activity.Recordf(r.Context(), "client.2fa_enabled", "user", user.ID,
@@ -245,7 +245,7 @@ func (h *Handler) Disable2FA(w http.ResponseWriter, r *http.Request) {
 	if err := h.svc.DB.WithContext(r.Context()).Model(&user).Updates(map[string]any{
 		"two_factor": false, "two_factor_secret": "", "recovery_codes": models.StringList{},
 	}).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	h.svc.Activity.Recordf(r.Context(), "client.2fa_disabled", "user", user.ID,
@@ -263,7 +263,7 @@ func (h *Handler) Contacts(w http.ResponseWriter, r *http.Request) {
 	var contacts []models.Contact
 	if err := h.svc.DB.WithContext(r.Context()).
 		Where("client_id = ?", clientID).Order("id asc").Find(&contacts).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, contacts)
@@ -312,7 +312,7 @@ func (h *Handler) CreateContact(w http.ResponseWriter, r *http.Request) {
 		EmailSupport: req.EmailSupport, EmailProduct: req.EmailProduct, EmailDomain: req.EmailDomain,
 	}
 	if err := h.svc.DB.WithContext(r.Context()).Create(&contact).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.Created(w, contact)
@@ -400,7 +400,7 @@ func (h *Handler) Emails(w http.ResponseWriter, r *http.Request) {
 	var out []models.EmailLog
 	if err := q.Order("date desc").Limit(page.Limit()).Offset(page.Offset()).
 		Find(&out).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.List(w, out, httpx.NewMeta(page, total))
@@ -493,7 +493,7 @@ func (h *Handler) Notifications(w http.ResponseWriter, r *http.Request) {
 	if err := h.svc.DB.WithContext(r.Context()).
 		Where("client_id = ?", clientID).
 		Order("created_at desc").Limit(50).Find(&out).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.OK(w, out)
@@ -510,7 +510,7 @@ func (h *Handler) MarkNotificationsRead(w http.ResponseWriter, r *http.Request) 
 	if err := h.svc.DB.WithContext(r.Context()).Model(&models.Notification{}).
 		Where("client_id = ? AND read_at IS NULL", clientID).
 		Update("read_at", now).Error; err != nil {
-		httpx.Error(w, r, httpx.Internal(err))
+		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}
 	httpx.NoContent(w)

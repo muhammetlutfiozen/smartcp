@@ -5,7 +5,9 @@ import { ArrowUpDown, PackagePlus, Trash2 } from 'lucide-react'
 import { ApiError, api, fetchData } from '@/lib/api'
 import { date, money } from '@/lib/format'
 import { cycleLabel, status } from '@/lib/status'
-import { Badge, Button, Card, CardBody, CardHeader, Modal, useToast } from '@/components/ui'
+import {
+  Badge, Button, Card, CardBody, CardHeader, LoadingBlock, Modal, useToast,
+} from '@/components/ui'
 
 interface UpgradeQuote {
   service_id: number
@@ -55,6 +57,20 @@ export function UpgradePanel({ serviceID, active }: { serviceID: string; active:
     queryKey: ['client', 'service', serviceID, 'upgrades'],
     queryFn: () => fetchData<UpgradeQuote[]>(`/client/services/${serviceID}/upgrades`),
     enabled: active,
+  })
+
+  // The list is priced when the page loads; re-quoting on selection makes sure
+  // the customer confirms the figure that will actually be billed.
+  const quote = useQuery({
+    queryKey: ['client', 'service', serviceID, 'upgrade-quote', chosen?.new_product_id, chosen?.new_cycle],
+    queryFn: () =>
+      api
+        .post<UpgradeQuote>(`/client/services/${serviceID}/upgrade/quote`, {
+          product_id: chosen?.new_product_id,
+          billing_cycle: chosen?.new_cycle,
+        })
+        .then((envelope) => envelope.data),
+    enabled: !!chosen,
   })
 
   const apply = useMutation({
@@ -118,42 +134,57 @@ export function UpgradePanel({ serviceID, active }: { serviceID: string; active:
               <Button variant="secondary" onClick={() => setChosen(null)}>
                 Vazgeç
               </Button>
-              <Button loading={apply.isPending} onClick={() => apply.mutate(chosen)}>
+              <Button
+                loading={apply.isPending}
+                disabled={quote.isLoading}
+                onClick={() => apply.mutate(chosen)}
+              >
                 Onayla ve faturalandır
               </Button>
             </div>
           )
         }
       >
-        {chosen && (
-          <dl className="space-y-2 text-sm">
-            <Line label="Mevcut paket" value={chosen.current_product} />
-            <Line label="Yeni paket" value={chosen.new_product} />
-            <Line label="Yeni dönem" value={cycleLabel(chosen.new_cycle)} />
-            <Line
-              label="Kalan süre"
-              value={`${chosen.days_remaining} / ${chosen.days_in_term} gün`}
-            />
-            <Line
-              label="Kullanılmayan süre alacağı"
-              value={`− ${money(chosen.unused_credit, chosen.currency)}`}
-            />
-            <Line
-              label="Yeni dönem ücreti"
-              value={money(chosen.new_term_charge, chosen.currency)}
-            />
-            {Number.parseFloat(chosen.setup_fee) > 0 && (
-              <Line label="Kurulum ücreti" value={money(chosen.setup_fee, chosen.currency)} />
-            )}
-            <div className="flex justify-between border-t border-[var(--border)] pt-2 font-semibold">
-              <dt>Ödenecek tutar</dt>
-              <dd className="tabular">{money(chosen.amount_due, chosen.currency)}</dd>
-            </div>
-            <p className="muted-text pt-1 text-xs">
-              Sonraki ödeme tarihi: {date(chosen.next_due_date)}
-            </p>
-          </dl>
-        )}
+        {chosen &&
+          (quote.isLoading ? (
+            <LoadingBlock rows={4} />
+          ) : (
+            (() => {
+              const priced = quote.data ?? chosen
+              return (
+                <dl className="space-y-2 text-sm">
+                  <Line label="Mevcut paket" value={priced.current_product} />
+                  <Line label="Yeni paket" value={priced.new_product} />
+                  <Line label="Yeni dönem" value={cycleLabel(priced.new_cycle)} />
+                  <Line
+                    label="Kalan süre"
+                    value={`${priced.days_remaining} / ${priced.days_in_term} gün`}
+                  />
+                  <Line
+                    label="Kullanılmayan süre alacağı"
+                    value={`− ${money(priced.unused_credit, priced.currency)}`}
+                  />
+                  <Line
+                    label="Yeni dönem ücreti"
+                    value={money(priced.new_term_charge, priced.currency)}
+                  />
+                  {Number.parseFloat(priced.setup_fee) > 0 && (
+                    <Line
+                      label="Kurulum ücreti"
+                      value={money(priced.setup_fee, priced.currency)}
+                    />
+                  )}
+                  <div className="flex justify-between border-t border-[var(--border)] pt-2 font-semibold">
+                    <dt>Ödenecek tutar</dt>
+                    <dd className="tabular">{money(priced.amount_due, priced.currency)}</dd>
+                  </div>
+                  <p className="muted-text pt-1 text-xs">
+                    Sonraki ödeme tarihi: {date(priced.next_due_date)}
+                  </p>
+                </dl>
+              )
+            })()
+          ))}
       </Modal>
     </>
   )

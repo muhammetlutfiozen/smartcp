@@ -53,7 +53,7 @@ func (s *AuthService) ClientLogin(ctx context.Context, in LoginInput) (*LoginRes
 		return nil, httpx.Unauthorized("E-posta veya şifre hatalı")
 	}
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	if user.Locked() {
@@ -80,7 +80,7 @@ func (s *AuthService) ClientLogin(ctx context.Context, in LoginInput) (*LoginRes
 			cl.ExpiresAt = jwtExpiry(5 * time.Minute)
 		})
 		if err != nil {
-			return nil, httpx.Internal(err)
+			return nil, httpx.FromDB(err)
 		}
 		return &LoginResult{Requires2FA: true, Challenge: challenge, TokenType: "Bearer"}, nil
 	}
@@ -112,7 +112,7 @@ func (s *AuthService) ClientLogin(ctx context.Context, in LoginInput) (*LoginRes
 	user.LastLoginAt = &now
 	user.LastLoginIP = in.IP
 	if err := s.c.DB.WithContext(ctx).Save(&user).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	s.c.DB.WithContext(ctx).Model(&models.Client{}).Where("id = ?", clientID).
 		Updates(map[string]any{"last_login_at": now, "ip_address": in.IP})
@@ -142,7 +142,7 @@ func (s *AuthService) AdminLogin(ctx context.Context, in LoginInput) (*LoginResu
 		return nil, httpx.Unauthorized("Kullanıcı adı veya şifre hatalı")
 	}
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	if !admin.Active {
@@ -190,7 +190,7 @@ func (s *AuthService) AdminLogin(ctx context.Context, in LoginInput) (*LoginResu
 	admin.LastLoginAt = &now
 	admin.LastLoginIP = in.IP
 	if err := s.c.DB.WithContext(ctx).Save(&admin).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	perms := []string{}
@@ -249,7 +249,7 @@ func (s *AuthService) verifyAdminSecondFactor(ctx context.Context, admin *models
 func (s *AuthService) issueSession(ctx context.Context, scope auth.Scope, subjectID uint, in LoginInput, mutate func(*auth.Claims)) (*LoginResult, error) {
 	access, expires, err := s.c.Tokens.Issue(subjectID, scope, mutate)
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	refresh := auth.RandomToken(48)
@@ -262,7 +262,7 @@ func (s *AuthService) issueSession(ctx context.Context, scope auth.Scope, subjec
 		UserAgent: in.UserAgent,
 	}
 	if err := s.c.DB.WithContext(ctx).Create(&row).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	return &LoginResult{
@@ -289,7 +289,7 @@ func (s *AuthService) Refresh(ctx context.Context, token string, in LoginInput) 
 	now := time.Now()
 	row.RevokedAt = &now
 	if err := s.c.DB.WithContext(ctx).Save(&row).Error; err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 
 	switch auth.Scope(row.Scope) {
@@ -377,7 +377,7 @@ func (s *AuthService) primaryClient(ctx context.Context, userID uint) (*models.C
 		return nil, nil
 	}
 	if err != nil {
-		return nil, httpx.Internal(err)
+		return nil, httpx.FromDB(err)
 	}
 	return &client, nil
 }
@@ -392,7 +392,7 @@ func (s *AuthService) subAccount(ctx context.Context, userID uint) (*models.Cont
 		return nil, nil, nil
 	}
 	if err != nil {
-		return nil, nil, httpx.Internal(err)
+		return nil, nil, httpx.FromDB(err)
 	}
 
 	var client models.Client
