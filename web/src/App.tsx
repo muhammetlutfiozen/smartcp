@@ -14,6 +14,7 @@ import { ForgotPassword } from '@/pages/auth/ForgotPassword'
 import { ResetPassword } from '@/pages/auth/ResetPassword'
 import { VerifyEmail } from '@/pages/auth/VerifyEmail'
 
+const Landing = lazy(() => import('@/pages/public/Landing'))
 const ClientDashboard = lazy(() => import('@/pages/client/Dashboard'))
 const ClientServices = lazy(() => import('@/pages/client/Services'))
 const ClientServiceDetail = lazy(() => import('@/pages/client/ServiceDetail'))
@@ -104,7 +105,8 @@ export function App() {
   return (
     <Suspense fallback={<FullPageSpinner />}>
       <Routes>
-        <Route path="/" element={<Navigate to="/panel" replace />} />
+        {/* The marketing page is the site root; the panels live under a path. */}
+        <Route path="/" element={<Landing />} />
 
         {/* Public authentication */}
         <Route path="/giris" element={<RedirectIfAuthed><ClientLogin /></RedirectIfAuthed>} />

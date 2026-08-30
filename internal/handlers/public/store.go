@@ -122,6 +122,17 @@ func (h *Handler) CartPreview(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, totals)
 }
 
+// Landing returns the marketing page content: operator-edited copy, the cards
+// they arranged and the live catalogue, in one request.
+func (h *Handler) Landing(w http.ResponseWriter, r *http.Request) {
+	page, err := h.svc.Landing.Page(r.Context(), httpx.QueryStr(r, "currency"))
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	httpx.OK(w, page)
+}
+
 // Knowledgebase returns published help articles.
 func (h *Handler) Knowledgebase(w http.ResponseWriter, r *http.Request) {
 	page := httpx.ParsePage(r)

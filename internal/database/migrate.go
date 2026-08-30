@@ -31,7 +31,7 @@ func Entities() []any {
 		&models.Announcement{}, &models.NetworkIssue{},
 		&models.Affiliate{}, &models.AffiliateReferral{}, &models.AffiliateCommission{},
 		&models.AffiliateWithdrawal{}, &models.AffiliateClick{},
-		&models.Setting{}, &models.EmailTemplate{}, &models.EmailLog{},
+		&models.Setting{}, &models.LandingBlock{}, &models.EmailTemplate{}, &models.EmailLog{},
 		&models.CustomField{}, &models.CustomFieldValue{},
 		&models.ActivityLog{}, &models.ModuleLog{}, &models.ModuleQueue{}, &models.AddonModule{},
 		&models.NotificationRule{}, &models.Notification{},

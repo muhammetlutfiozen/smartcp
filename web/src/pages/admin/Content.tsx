@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Plus, BookOpen, Megaphone, AlertTriangle, Download } from 'lucide-react'
 import { useCollection } from '@/hooks/useCollection'
+import { SiteContentPanel } from './SiteContent'
 import { PageHeader } from '@/layouts/Shell'
 import { date } from '@/lib/format'
 import {
@@ -9,17 +10,18 @@ import {
 } from '@/components/ui'
 
 export default function AdminContent() {
-  const [tab, setTab] = useState('bilgi')
+  const [tab, setTab] = useState('site')
 
   return (
     <>
       <PageHeader
         title="İçerik"
-        description="Bilgi bankası, duyurular, ağ bildirimleri ve indirmeler."
+        description="Tanıtım sayfası, bilgi bankası, duyurular, ağ bildirimleri ve indirmeler."
       />
       <Card>
         <Tabs
           tabs={[
+            { id: 'site', label: 'Tanıtım sayfası' },
             { id: 'bilgi', label: 'Bilgi bankası' },
             { id: 'kategori', label: 'BB kategorileri' },
             { id: 'duyuru', label: 'Duyurular' },
@@ -29,6 +31,7 @@ export default function AdminContent() {
           active={tab}
           onChange={setTab}
         />
+        {tab === 'site' && <SiteContentPanel />}
         {tab === 'bilgi' && <KnowledgebasePanel />}
         {tab === 'kategori' && <KBCategoryPanel />}
         {tab === 'duyuru' && <AnnouncementPanel />}

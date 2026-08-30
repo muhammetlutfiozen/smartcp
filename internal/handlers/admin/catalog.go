@@ -160,6 +160,31 @@ func (h *Handler) Prices(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, prices)
 }
 
+// LandingBlocks lists every marketing card, including hidden ones so the
+// operator can bring one back.
+func (h *Handler) LandingBlocks(w http.ResponseWriter, r *http.Request) {
+	var blocks []models.LandingBlock
+	q := h.svc.DB.WithContext(r.Context())
+	if kind := httpx.QueryStr(r, "kind"); kind != "" {
+		q = q.Where("kind = ?", kind)
+	}
+	if err := q.Order("kind asc, sort_order asc, id asc").Find(&blocks).Error; err != nil {
+		httpx.Error(w, r, httpx.FromDB(err))
+		return
+	}
+	httpx.OK(w, blocks)
+}
+
+// SaveLandingBlock creates or updates a marketing card.
+func (h *Handler) SaveLandingBlock(w http.ResponseWriter, r *http.Request) {
+	saveRecord[models.LandingBlock](h, w, r, crudOptions{Entity: "landing_block"})
+}
+
+// DeleteLandingBlock removes a marketing card.
+func (h *Handler) DeleteLandingBlock(w http.ResponseWriter, r *http.Request) {
+	deleteRecord[models.LandingBlock](h, w, r, crudOptions{Entity: "landing_block"})
+}
+
 // ProductGroups lists the catalogue groups.
 func (h *Handler) ProductGroups(w http.ResponseWriter, r *http.Request) {
 	listRecords[models.ProductGroup](h, w, r, crudOptions{

@@ -54,6 +54,7 @@ type Container struct {
 	Bundles      *BundleService
 	Addons       *AddonService
 	MailPipe     *MailPipeService
+	Landing      *LandingService
 }
 
 // New builds the service container and its shared dependencies.
@@ -98,6 +99,7 @@ func New(db *database.DB, cfg *config.Config, log *slog.Logger) (*Container, err
 	c.Bundles = &BundleService{c: c}
 	c.Addons = &AddonService{c: c}
 	c.MailPipe = &MailPipeService{c: c}
+	c.Landing = &LandingService{c: c}
 
 	// Warm the settings cache up front. SQLite runs on a single connection, so
 	// a cold settings read that lands inside a transaction would deadlock:

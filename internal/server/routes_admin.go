@@ -189,6 +189,14 @@ func mountAdmin(api chi.Router, adm *admin.Handler, authn *middleware.Authentica
 			g.Delete("/downloads/{id}", adm.DeleteDownload)
 		})
 
+		// Public site content
+		a.Group(func(g chi.Router) {
+			g.Use(middleware.RequirePermission("support.content"))
+			g.Get("/landing-blocks", adm.LandingBlocks)
+			g.Post("/landing-blocks", adm.SaveLandingBlock)
+			g.Delete("/landing-blocks/{id}", adm.DeleteLandingBlock)
+		})
+
 		// Affiliates
 		a.With(middleware.RequirePermission("affiliates.view")).Get("/affiliates", adm.Affiliates)
 		a.With(middleware.RequirePermission("affiliates.view")).Get("/withdrawals", adm.Withdrawals)

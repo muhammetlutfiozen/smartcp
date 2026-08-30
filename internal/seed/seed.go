@@ -30,6 +30,7 @@ func Run(ctx context.Context, svc *services.Container) error {
 		{"destek departmanları", seedDepartments},
 		{"sipariş durumları", seedOrderStatuses},
 		{"alan adı uzantıları", seedTLDs},
+		{"tanıtım sayfası", seedLanding},
 	}
 
 	for _, step := range steps {
@@ -336,4 +337,17 @@ func cut(s, sep string) (before, after string, found bool) {
 		}
 	}
 	return s, "", false
+}
+
+// seedLanding installs the default marketing cards. The service keeps it
+// idempotent, so an operator's deletions are never undone.
+func seedLanding(ctx context.Context, svc *services.Container) (int, error) {
+	var before int64
+	svc.DB.WithContext(ctx).Model(&models.LandingBlock{}).Count(&before)
+	if err := svc.Landing.SeedBlocks(ctx); err != nil {
+		return 0, err
+	}
+	var after int64
+	svc.DB.WithContext(ctx).Model(&models.LandingBlock{}).Count(&after)
+	return int(after - before), nil
 }

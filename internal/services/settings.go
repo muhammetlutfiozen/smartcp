@@ -60,6 +60,34 @@ const (
 	SetClientRegOpen       = "client.registration_open"
 	SetClientEmailVerify   = "client.require_email_verification"
 	SetClientTOSURL        = "client.tos_url"
+
+	// Landing page copy. Everything the marketing page renders that is not a
+	// repeatable block is a setting, so the operator edits it without a deploy.
+	SetLandingEnabled     = "landing.enabled"
+	SetLandingHeroTag     = "landing.hero_tagline"
+	SetLandingHeroTitle   = "landing.hero_title"
+	SetLandingHeroText    = "landing.hero_text"
+	SetLandingHeroCTA     = "landing.hero_cta_label"
+	SetLandingHeroCTALink = "landing.hero_cta_link"
+	SetLandingHeroAlt     = "landing.hero_secondary_label"
+	SetLandingHeroAltLink = "landing.hero_secondary_link"
+	SetLandingFeatTitle   = "landing.features_title"
+	SetLandingFeatText    = "landing.features_text"
+	SetLandingPlansTitle  = "landing.plans_title"
+	SetLandingPlansText   = "landing.plans_text"
+	SetLandingPlansShow   = "landing.plans_visible"
+	SetLandingDomainShow  = "landing.domain_search_visible"
+	SetLandingDomainTitle = "landing.domain_title"
+	SetLandingDomainText  = "landing.domain_text"
+	SetLandingFAQTitle    = "landing.faq_title"
+	SetLandingCTATitle    = "landing.cta_title"
+	SetLandingCTAText     = "landing.cta_text"
+	SetLandingCTALabel    = "landing.cta_label"
+	SetLandingFooterText  = "landing.footer_text"
+	SetLandingMetaTitle   = "landing.meta_title"
+	SetLandingMetaDesc    = "landing.meta_description"
+	SetLandingPhone       = "landing.contact_phone"
+	SetLandingAddress     = "landing.contact_address"
 )
 
 // Defaults returns the seed configuration applied on a fresh install.
@@ -96,6 +124,32 @@ func Defaults() map[string]string {
 		SetClientRegOpen:       "true",
 		SetClientEmailVerify:   "true",
 		SetClientTOSURL:        "",
+
+		SetLandingEnabled:     "true",
+		SetLandingHeroTag:     "Türkiye'de barındırılan altyapı",
+		SetLandingHeroTitle:   "Web siteniz için hızlı ve güvenli barındırma",
+		SetLandingHeroText:    "NVMe SSD diskler, ücretsiz SSL ve 7/24 Türkçe destek. Kurulum dakikalar içinde tamamlanır, teknik işleri biz üstleniriz.",
+		SetLandingHeroCTA:     "Paketleri incele",
+		SetLandingHeroCTALink: "#paketler",
+		SetLandingHeroAlt:     "Alan adı ara",
+		SetLandingHeroAltLink: "#alan-adi",
+		SetLandingFeatTitle:   "Neden bizi seçmelisiniz?",
+		SetLandingFeatText:    "Altyapıdan desteğe kadar her adımı kendimiz işletiyoruz.",
+		SetLandingPlansTitle:  "Size uygun paketi seçin",
+		SetLandingPlansText:   "Tüm paketlerde ücretsiz SSL, günlük yedekleme ve sınırsız e-posta hesabı bulunur.",
+		SetLandingPlansShow:   "true",
+		SetLandingDomainShow:  "true",
+		SetLandingDomainTitle: "Alan adınızı bulun",
+		SetLandingDomainText:  "Aklınızdaki alan adı müsait mi, hemen kontrol edin.",
+		SetLandingFAQTitle:    "Sıkça sorulan sorular",
+		SetLandingCTATitle:    "Bugün başlayın",
+		SetLandingCTAText:     "Hesabınızı dakikalar içinde oluşturun, siteniz aynı gün yayında olsun.",
+		SetLandingCTALabel:    "Hemen başla",
+		SetLandingFooterText:  "Güvenilir barındırma ve alan adı hizmetleri.",
+		SetLandingMetaTitle:   "",
+		SetLandingMetaDesc:    "",
+		SetLandingPhone:       "",
+		SetLandingAddress:     "",
 	}
 }
 

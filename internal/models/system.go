@@ -15,6 +15,24 @@ type Setting struct {
 // TableName pins the table name.
 func (Setting) TableName() string { return "settings" }
 
+// LandingBlock is one repeatable item on the public marketing page: a feature
+// card, an FAQ entry, a testimonial or a headline figure. Single-value copy
+// lives in settings; anything the operator adds and reorders lives here.
+type LandingBlock struct {
+	Base
+	Kind      string `gorm:"size:32;index" json:"kind"` // feature|faq|testimonial|stat
+	Title     string `gorm:"size:255" json:"title"`
+	Body      string `gorm:"type:text" json:"body"`
+	Icon      string `gorm:"size:64" json:"icon"`  // lucide icon name
+	Meta      string `gorm:"size:255" json:"meta"` // author, role, figure suffix…
+	Link      string `gorm:"size:512" json:"link"`
+	SortOrder int    `json:"sort_order"`
+	Visible   bool   `gorm:"default:true" json:"visible"`
+}
+
+// TableName pins the table name.
+func (LandingBlock) TableName() string { return "landing_blocks" }
+
 // EmailTemplate is a customisable outbound message (WHMCS tblemailtemplates).
 type EmailTemplate struct {
 	Base
