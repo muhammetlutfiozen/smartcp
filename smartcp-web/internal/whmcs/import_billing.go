@@ -110,7 +110,11 @@ func (m *Migrator) importServiceOptions(ctx context.Context) error {
 		for _, r := range batch {
 			serviceID := m.lookup(ctx, "service", r.Uint("relid"))
 			optionID := m.lookup(ctx, "config_option", r.Uint("configid"))
-			if serviceID == 0 || optionID == 0 || m.opts.DryRun {
+			if serviceID == 0 || optionID == 0 {
+				continue
+			}
+			if m.opts.DryRun {
+				m.count("service_options", 1)
 				continue
 			}
 			option := models.ServiceConfigOption{
@@ -376,7 +380,11 @@ func (m *Migrator) importInvoices(ctx context.Context) error {
 	return m.fetchPaged(ctx, "tblinvoiceitems", "id", func(batch []row) error {
 		for _, r := range batch {
 			invoiceID := m.lookup(ctx, "invoice", r.Uint("invoiceid"))
-			if invoiceID == 0 || m.opts.DryRun {
+			if invoiceID == 0 {
+				continue
+			}
+			if m.opts.DryRun {
+				m.count("invoice_items", 1)
 				continue
 			}
 			var count int64
@@ -608,7 +616,11 @@ func (m *Migrator) importQuotes(ctx context.Context) error {
 	}
 	for _, r := range items {
 		quoteID := m.lookup(ctx, "quote", r.Uint("quoteid"))
-		if quoteID == 0 || m.opts.DryRun {
+		if quoteID == 0 {
+			continue
+		}
+		if m.opts.DryRun {
+			m.count("quote_items", 1)
 			continue
 		}
 		var count int64

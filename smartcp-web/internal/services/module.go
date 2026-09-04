@@ -124,12 +124,13 @@ func (s *ModuleService) Save(ctx context.Context, in SaveInput) error {
 		}
 		merged[key] = value
 	}
-	for _, field := range meta.Fields {
-		if field.Required {
-			if v, ok := merged[field.Name]; !ok || strings.TrimSpace(toStr(v)) == "" {
-				return httpx.Unprocessable("Zorunlu alan eksik: "+field.Label,
-					map[string]string{field.Name: "Bu alan zorunludur"})
-			}
+	// Required fields are enforced when a module is switched on, not when it is
+	// saved. A half-filled module is a draft an operator comes back to — and a
+	// migration that could not decrypt a secret still needs somewhere to put
+	// everything it did recover.
+	if in.Active {
+		if err := missingRequired(meta, merged); err != nil {
+			return err
 		}
 	}
 
@@ -170,6 +171,9 @@ func (s *ModuleService) Save(ctx context.Context, in SaveInput) error {
 		if err != nil {
 			return httpx.FromDB(err)
 		}
+		if err := s.forceActive(ctx, &row, in.Active); err != nil {
+			return err
+		}
 
 	case modules.KindRegistrar:
 		var row models.Registrar
@@ -183,6 +187,9 @@ func (s *ModuleService) Save(ctx context.Context, in SaveInput) error {
 		}
 		if err != nil {
 			return httpx.FromDB(err)
+		}
+		if err := s.forceActive(ctx, &row, in.Active); err != nil {
+			return err
 		}
 
 	default:
@@ -248,6 +255,34 @@ func (s *ModuleService) metaFor(kind modules.Kind, name string) (modules.Meta, e
 		}
 	}
 	return modules.Meta{}, httpx.NotFound("Modül bulunamadı: " + name)
+}
+
+// forceActive writes the active flag explicitly. Gateway and registrar rows
+// declare `default:true`, and GORM omits a false bool from the INSERT when the
+// column has a default — so a module saved as disabled would come back enabled.
+func (s *ModuleService) forceActive(ctx context.Context, row any, active bool) error {
+	if active {
+		return nil
+	}
+	if err := s.c.DB.WithContext(ctx).Model(row).Update("active", false).Error; err != nil {
+		return httpx.FromDB(err)
+	}
+	return nil
+}
+
+// missingRequired reports the first required field a configuration leaves
+// empty, as the error the operator sees.
+func missingRequired(meta modules.Meta, settings map[string]any) error {
+	for _, field := range meta.Fields {
+		if !field.Required {
+			continue
+		}
+		if v, ok := settings[field.Name]; !ok || strings.TrimSpace(toStr(v)) == "" {
+			return httpx.Unprocessable("Zorunlu alan eksik: "+field.Label,
+				map[string]string{field.Name: "Bu alan zorunludur"})
+		}
+	}
+	return nil
 }
 
 // isMasked reports whether a submitted value is the masked placeholder the UI
@@ -339,6 +374,18 @@ func (s *ModuleService) Test(ctx context.Context, kind, name string) (string, er
 
 // Toggle enables or disables a configured module.
 func (s *ModuleService) Toggle(ctx context.Context, kind, name string, active bool) error {
+	if active {
+		// Save lets a draft through; switching one on is where a missing
+		// credential has to be caught, before it reaches a customer.
+		meta, err := s.metaFor(modules.Kind(kind), name)
+		if err != nil {
+			return err
+		}
+		if err := missingRequired(meta, s.existingSettings(ctx, modules.Kind(kind), name)); err != nil {
+			return err
+		}
+	}
+
 	switch modules.Kind(kind) {
 	case modules.KindServer:
 		return httpx.BadRequest("Sunucu modülleri Sunucular sayfasından yönetilir")

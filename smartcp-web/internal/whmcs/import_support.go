@@ -653,7 +653,11 @@ func (m *Migrator) importTodos(ctx context.Context) error {
 				var count int64
 				m.svc.DB.WithContext(ctx).Model(&models.Todo{}).
 					Where("legacy_id = ?", r.ID()).Count(&count)
-				if count > 0 || m.opts.DryRun {
+				if count > 0 {
+					continue
+				}
+				if m.opts.DryRun {
+					m.count("todos", 1)
 					continue
 				}
 				todo := models.Todo{

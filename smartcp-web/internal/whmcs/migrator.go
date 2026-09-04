@@ -47,6 +47,10 @@ type Migrator struct {
 	mu sync.Mutex
 	// maps translate a WHMCS primary key into the Smart CP one, per entity.
 	maps map[string]map[uint]uint
+	// dryID hands out placeholder identifiers during a rehearsal.
+	dryID uint
+	// absent caches legacy ids a rehearsal confirmed are gone from the source.
+	absent map[string]map[uint]bool
 	// counters records how many rows each step imported.
 	counters map[string]int
 	warnings []string
@@ -107,6 +111,7 @@ func New(svc *services.Container, opts Options) (*Migrator, error) {
 		log:      svc.Log.With(slog.String("component", "whmcs-migration")),
 		opts:     opts,
 		maps:     map[string]map[uint]uint{},
+		absent:   map[string]map[uint]bool{},
 		counters: map[string]int{},
 	}, nil
 }
@@ -329,6 +334,17 @@ func (m *Migrator) lookup(ctx context.Context, entity string, legacyID uint) uin
 	row := m.svc.DB.WithContext(ctx).Table(table).
 		Select("id").Where("legacy_id = ?", legacyID).Limit(1).Row()
 	if err := row.Scan(&id); err != nil {
+		if m.opts.DryRun && m.sourceHas(ctx, entity, legacyID) {
+			// A rehearsal writes nothing, so the parent a real import would
+			// have created is not there to be found. Stand in for it — and
+			// keep the same placeholder for the same legacy row, so the
+			// relationships stay consistent across steps. Without this every
+			// child row is skipped and the run reports a small fraction of
+			// the real volume, which is the one number a dry run is for.
+			placeholder := m.nextDryID()
+			m.remember(entity, legacyID, placeholder)
+			return placeholder
+		}
 		return 0
 	}
 	m.remember(entity, legacyID, id)
@@ -366,9 +382,95 @@ var legacyTables = map[string]string{
 	"quote":         "quotes",
 }
 
+// sourceTables names the WHMCS table each entity is read from. A rehearsal
+// consults it to tell two cases apart: a parent a real import would create
+// (stand in for it) and one that is simply not in the source, whose children
+// the real import skips. WHMCS databases accumulate the second kind — invoice
+// lines whose invoice was deleted, services pointing at a removed client.
+var sourceTables = map[string]string{
+	"client":        "tblclients",
+	"user":          "tblclients",
+	"admin":         "tbladmins",
+	"client_group":  "tblclientgroups",
+	"contact":       "tblcontacts",
+	"server":        "tblservers",
+	"product_group": "tblproductgroups",
+	"product":       "tblproducts",
+	"addon":         "tbladdons",
+	"config_group":  "tblproductconfiggroups",
+	"config_option": "tblproductconfigoptions",
+	"config_value":  "tblproductconfigoptionssub",
+	"currency":      "tblcurrencies",
+	"tld":           "tbldomainpricing",
+	"service":       "tblhosting",
+	"domain":        "tbldomains",
+	"order":         "tblorders",
+	"invoice":       "tblinvoices",
+	"ticket":        "tbltickets",
+	"department":    "tblticketdepartments",
+	"promotion":     "tblpromotions",
+	"affiliate":     "tblaffiliates",
+	"kb_category":   "tblknowledgebasecats",
+	"kb_article":    "tblknowledgebase",
+	"quote":         "tblquotes",
+}
+
+// sourceHas reports whether the source still holds a row. Misses are cached:
+// an orphaned parent is usually referenced by many children.
+func (m *Migrator) sourceHas(ctx context.Context, entity string, legacyID uint) bool {
+	table, ok := sourceTables[entity]
+	if !ok {
+		// An entity nobody mapped is assumed present, so an oversight here
+		// under-reports nothing.
+		return true
+	}
+
+	m.mu.Lock()
+	if seen, ok := m.absent[entity][legacyID]; ok {
+		m.mu.Unlock()
+		return !seen
+	}
+	m.mu.Unlock()
+
+	var found uint
+	err := m.src.QueryRowContext(ctx,
+		"SELECT 1 FROM `"+table+"` WHERE id = ? LIMIT 1", legacyID).Scan(&found)
+	missing := err != nil
+
+	m.mu.Lock()
+	if m.absent[entity] == nil {
+		m.absent[entity] = map[uint]bool{}
+	}
+	m.absent[entity][legacyID] = missing
+	m.mu.Unlock()
+
+	return !missing
+}
+
+// dryRunIDBase keeps rehearsal identifiers clear of anything a real import
+// would produce, so a stray one is obvious in debug output.
+const dryRunIDBase = 1 << 24
+
+// nextDryID hands out a placeholder identifier for a rehearsal. Nothing is
+// written with it; it exists only to populate the legacy→new maps.
+func (m *Migrator) nextDryID() uint {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.dryID == 0 {
+		m.dryID = dryRunIDBase
+	}
+	m.dryID++
+	return m.dryID
+}
+
 // insert writes a record unless this is a dry run, and records the mapping.
 func (m *Migrator) insert(ctx context.Context, entity string, legacyID uint, record any, idOf func() uint) error {
 	if m.opts.DryRun {
+		// A rehearsal still has to hand out identifiers. Every later step
+		// resolves its parent through lookup(); with no mapping it skips the
+		// row, and the run reports a fraction of the real volume — which is
+		// the one number a dry run exists to produce.
+		m.remember(entity, legacyID, m.nextDryID())
 		return nil
 	}
 	if err := m.svc.DB.WithContext(ctx).Create(record).Error; err != nil {

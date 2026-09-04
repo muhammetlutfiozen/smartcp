@@ -592,10 +592,23 @@ func (m *Migrator) importGateways(ctx context.Context) error {
 			m.count("gateways", 1)
 			continue
 		}
-		if err := m.svc.ModuleAdmin.Save(ctx, services.SaveInput{
+		input := services.SaveInput{
 			Module: module, Kind: string(modules.KindGateway),
 			Name: names[legacyName], Active: true, Settings: values,
-		}); err != nil {
+		}
+		if err := m.svc.ModuleAdmin.Save(ctx, input); err != nil {
+			// Usually a secret WHMCS stored encrypted and this run could not
+			// decrypt. Keeping everything that was recovered, switched off, is
+			// far better than dropping the gateway: the operator only has to
+			// retype the one missing value.
+			input.Active = false
+			if retry := m.svc.ModuleAdmin.Save(ctx, input); retry == nil {
+				m.warn(fmt.Sprintf(
+					"ödeme yöntemi %s kapalı olarak aktarıldı, eksik alanı girip etkinleştirin (%v)",
+					module, err))
+				m.count("gateways", 1)
+				continue
+			}
 			m.warn(fmt.Sprintf("ödeme yöntemi yapılandırılamadı (%s): %v", module, err))
 			continue
 		}
