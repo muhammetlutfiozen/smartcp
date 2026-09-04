@@ -49,6 +49,9 @@ func mountAdmin(api chi.Router, adm *admin.Handler, authn *middleware.Authentica
 		a.With(middleware.RequirePermission("services.edit")).Post("/services", adm.SaveService)
 		a.With(middleware.RequirePermission("services.delete")).Delete("/services/{id}", adm.DeleteService)
 		a.With(middleware.RequirePermission("services.provision")).Post("/services/{id}/action", adm.ServiceAction)
+		// Opening a customer's panel acts on their account, so it sits with the
+		// provisioning permission rather than plain viewing.
+		a.With(middleware.RequirePermission("services.provision")).Post("/services/{id}/login", adm.ServiceLogin)
 		a.With(middleware.RequirePermission("services.provision")).Post("/cancellations/{id}", adm.ProcessCancellation)
 		a.With(middleware.RequirePermission("services.provision")).Post("/module-queue/run", adm.RunModuleQueue)
 
@@ -143,6 +146,9 @@ func mountAdmin(api chi.Router, adm *admin.Handler, authn *middleware.Authentica
 			g.Delete("/servers/{id}", adm.DeleteServer)
 			g.Post("/servers/{id}/test", adm.TestServer)
 			g.Get("/servers/{id}/packages", adm.ServerPackages)
+			// A root session into the server's own panel: managing the server,
+			// not viewing it.
+			g.Post("/servers/{id}/login", adm.ServerLogin)
 			g.Post("/server-groups", adm.SaveServerGroup)
 			g.Delete("/server-groups/{id}", adm.DeleteServerGroup)
 		})

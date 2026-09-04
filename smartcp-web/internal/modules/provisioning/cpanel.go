@@ -30,7 +30,7 @@ func (c *CPanel) Meta() modules.Meta {
 		Capabilities: []string{
 			modules.CapCreate, modules.CapSuspend, modules.CapUnsuspend, modules.CapTerminate,
 			modules.CapChangePackage, modules.CapChangePassword, modules.CapUsage,
-			modules.CapSSO, modules.CapStats,
+			modules.CapSSO, modules.CapAdminSSO, modules.CapStats,
 		},
 		Fields: []modules.Field{
 			{Name: "package", Label: "WHM Paketi", Type: modules.FieldText, Required: true,
@@ -365,6 +365,30 @@ func (c *CPanel) LoginLink(ctx context.Context, req modules.AccountRequest) (str
 		"service": {"cpaneld"},
 	}
 	if err := c.call(ctx, cfg(req), "create_user_session", args, &out); err != nil {
+		return "", err
+	}
+	if out.Data.URL == "" {
+		return "", modules.Remote("cpanel", "create_user_session", "oturum bağlantısı alınamadı")
+	}
+	return out.Data.URL, nil
+}
+
+// AdminLoginLink opens WHM itself, as the account the server is configured
+// with. This is the operator's own way in, not a customer's: WHMCS calls it
+// the server login button on the servers screen.
+func (c *CPanel) AdminLoginLink(ctx context.Context, cfg modules.ServerConfig) (string, error) {
+	user := FirstNonEmpty(modules.Params(cfg.Settings).Str("username"), cfg.Username, "root")
+	var out struct {
+		Data struct {
+			URL string `json:"url"`
+		} `json:"data"`
+	}
+	args := url.Values{
+		"user": {user},
+		// whostmgrd is WHM; cpaneld would land in a single account.
+		"service": {"whostmgrd"},
+	}
+	if err := c.call(ctx, cfg, "create_user_session", args, &out); err != nil {
 		return "", err
 	}
 	if out.Data.URL == "" {

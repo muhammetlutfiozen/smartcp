@@ -501,6 +501,63 @@ func (s *ProvisioningService) LoginLink(ctx context.Context, serviceID uint) (st
 	return link, nil
 }
 
+// ServicePanelLink is the staff counterpart of LoginLink: opening a customer's
+// control panel is the most common support action there is, and it was only
+// reachable from the customer's own session.
+func (s *ProvisioningService) ServicePanelLink(ctx context.Context, serviceID uint) (PanelLink, error) {
+	svc, err := s.getService(ctx, serviceID)
+	if err != nil {
+		return PanelLink{}, err
+	}
+	link, err := s.LoginLink(ctx, serviceID)
+	if err != nil {
+		return PanelLink{}, err
+	}
+	return PanelLink{URL: link, SingleSignOn: true, Server: svc.Domain}, nil
+}
+
+// PanelLink is a way into a remote control panel. SingleSignOn separates a
+// real one-shot session from a bare address the operator still has to log in
+// at: the button must not promise a login the module cannot deliver.
+type PanelLink struct {
+	URL          string `json:"url"`
+	SingleSignOn bool   `json:"single_sign_on"`
+	Server       string `json:"server,omitempty"`
+}
+
+// ServerPanelLink hands an operator the way into a server's own management
+// interface — WHM, the Plesk admin, the DirectAdmin admin level. Where the
+// module can issue a session it is one-shot; otherwise it is the panel address.
+func (s *ProvisioningService) ServerPanelLink(ctx context.Context, serverID uint) (PanelLink, error) {
+	var server models.Server
+	if err := s.c.DB.WithContext(ctx).First(&server, serverID).Error; err != nil {
+		return PanelLink{}, httpx.NotFound("Sunucu bulunamadı")
+	}
+
+	mod, err := s.c.Registry.Server(server.Module)
+	if err != nil {
+		return PanelLink{}, httpx.BadRequest("Sunucu modülü bulunamadı: " + server.Module)
+	}
+	cfg := s.serverConfig(&server)
+
+	out := PanelLink{Server: server.Name}
+	if sso, ok := mod.(modules.ServerAdminSSO); ok {
+		link, err := sso.AdminLoginLink(ctx, cfg)
+		if err != nil {
+			return PanelLink{}, httpx.BadRequest("Sunucu paneline giriş alınamadı: " + err.Error())
+		}
+		out.URL, out.SingleSignOn = link, true
+	} else {
+		// No session API: send the operator to the panel's own login page.
+		out.URL = cfg.PanelAddress()
+	}
+
+	// A root session is worth a record of who opened it and when.
+	s.c.Activity.Recordf(ctx, "server.login", "server", server.ID,
+		"%s sunucusunun yönetim paneline giriş bağlantısı oluşturuldu", server.Name)
+	return out, nil
+}
+
 // Power runs a power action on a virtual server.
 func (s *ProvisioningService) Power(ctx context.Context, serviceID uint, action string) error {
 	svc, err := s.getService(ctx, serviceID)

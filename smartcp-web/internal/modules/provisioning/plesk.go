@@ -28,7 +28,8 @@ func (p *Plesk) Meta() modules.Meta {
 		WHMCSEquivalent: []string{"plesk", "pleskextended"},
 		Capabilities: []string{
 			modules.CapCreate, modules.CapSuspend, modules.CapUnsuspend, modules.CapTerminate,
-			modules.CapChangePackage, modules.CapChangePassword, modules.CapUsage, modules.CapSSO,
+			modules.CapChangePackage, modules.CapChangePassword, modules.CapUsage,
+			modules.CapSSO, modules.CapAdminSSO,
 		},
 		Fields: []modules.Field{
 			{Name: "plan", Label: "Servis Planı", Type: modules.FieldText, Required: true,
@@ -275,6 +276,22 @@ func (p *Plesk) UsageUpdate(ctx context.Context, cfg modules.ServerConfig) ([]mo
 func (p *Plesk) LoginLink(ctx context.Context, req modules.AccountRequest) (string, error) {
 	login := FirstNonEmpty(req.Username, req.RemoteID)
 	res, err := p.cli(ctx, req.Server, "admin", []string{"--get-login-link", "-login", login})
+	if err != nil {
+		return "", err
+	}
+	for _, line := range strings.Split(res.Stdout, "\n") {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "http") {
+			return line, nil
+		}
+	}
+	return "", modules.Remote("plesk", "get-login-link", "oturum bağlantısı bulunamadı")
+}
+
+// AdminLoginLink asks Plesk for a login link without naming a subscription,
+// which lands the operator in the Plesk admin.
+func (p *Plesk) AdminLoginLink(ctx context.Context, cfg modules.ServerConfig) (string, error) {
+	res, err := p.cli(ctx, cfg, "admin", []string{"--get-login-link"})
 	if err != nil {
 		return "", err
 	}

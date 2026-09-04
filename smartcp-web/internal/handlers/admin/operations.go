@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/smartcp/smartcp/internal/database"
 	"github.com/smartcp/smartcp/internal/handlers"
 	"github.com/smartcp/smartcp/internal/httpx"
 	"github.com/smartcp/smartcp/internal/models"
@@ -342,8 +343,17 @@ func (h *Handler) SaveServer(w http.ResponseWriter, r *http.Request) {
 		server.Settings = models.JSONMap(encrypted)
 	}
 
-	if err := h.svc.DB.WithContext(r.Context()).Save(&server).Error; err != nil {
-		httpx.Error(w, r, httpx.FromDB(err))
+	db := h.svc.DB.WithContext(r.Context())
+	var saveErr error
+	if server.ID == 0 {
+		// A server saved without SSL must stay without SSL: the flag defaults
+		// to true in the schema, and a plain Create would drop the false.
+		saveErr = database.CreateWithFlags(db, &server)
+	} else {
+		saveErr = db.Save(&server).Error
+	}
+	if saveErr != nil {
+		httpx.Error(w, r, httpx.FromDB(saveErr))
 		return
 	}
 	h.svc.Activity.Recordf(r.Context(), "server.save", "server", server.ID,
@@ -531,4 +541,36 @@ func parseInt(s string, def int) int {
 		return def
 	}
 	return n
+}
+
+// ServerLogin hands the operator a way into a server's own management panel,
+// the counterpart of the login button on the WHMCS servers screen.
+func (h *Handler) ServerLogin(w http.ResponseWriter, r *http.Request) {
+	id, err := handlers.ParamUint(r, "id")
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	link, err := h.svc.Provisioning.ServerPanelLink(r.Context(), id)
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	httpx.OK(w, link)
+}
+
+// ServiceLogin opens a customer's control panel for a staff member, which is
+// the everyday support action.
+func (h *Handler) ServiceLogin(w http.ResponseWriter, r *http.Request) {
+	id, err := handlers.ParamUint(r, "id")
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	link, err := h.svc.Provisioning.ServicePanelLink(r.Context(), id)
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	httpx.OK(w, link)
 }

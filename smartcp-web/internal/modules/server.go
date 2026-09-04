@@ -12,6 +12,7 @@ const (
 	CapChangePassword = "change_password"
 	CapUsage          = "usage"
 	CapSSO            = "sso"
+	CapAdminSSO       = "admin_sso"
 	CapReboot         = "reboot"
 	CapConsole        = "console"
 	CapReinstall      = "reinstall"
@@ -50,6 +51,24 @@ func (s ServerConfig) BaseURL(defaultPort int) string {
 		port = defaultPort
 	}
 	return scheme + "://" + host + ":" + itoa(port)
+}
+
+// PanelAddress renders the server's address for a browser. Unlike BaseURL it
+// leaves the port out when none is configured, so the scheme's default applies
+// rather than a literal :0.
+func (s ServerConfig) PanelAddress() string {
+	scheme := "http"
+	if s.Secure {
+		scheme = "https"
+	}
+	host := s.Hostname
+	if host == "" {
+		host = s.IP
+	}
+	if s.Port == 0 {
+		return scheme + "://" + host
+	}
+	return scheme + "://" + host + ":" + itoa(s.Port)
 }
 
 // AccountRequest is the payload for every provisioning action. It mirrors the
@@ -152,6 +171,18 @@ type UsageReporter interface {
 // login URL into the remote panel.
 type SingleSignOn interface {
 	LoginLink(ctx context.Context, req AccountRequest) (string, error)
+}
+
+// ServerAdminSSO is implemented by modules that can hand an operator a
+// one-shot login into the server's own management interface — WHM rather than
+// one cPanel account, the Plesk admin rather than a subscription.
+//
+// Only implement it where the remote API really issues a session. A module
+// that can only return its panel address must leave this unimplemented: the
+// caller then labels the link honestly instead of promising a login it cannot
+// deliver.
+type ServerAdminSSO interface {
+	AdminLoginLink(ctx context.Context, cfg ServerConfig) (string, error)
 }
 
 // PowerController is implemented by VPS and dedicated server modules.

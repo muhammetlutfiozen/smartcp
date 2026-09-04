@@ -29,7 +29,8 @@ func (d *DirectAdmin) Meta() modules.Meta {
 		WHMCSEquivalent: []string{"directadmin"},
 		Capabilities: []string{
 			modules.CapCreate, modules.CapSuspend, modules.CapUnsuspend, modules.CapTerminate,
-			modules.CapChangePackage, modules.CapChangePassword, modules.CapUsage, modules.CapSSO,
+			modules.CapChangePackage, modules.CapChangePassword, modules.CapUsage,
+			modules.CapSSO, modules.CapAdminSSO,
 		},
 		Fields: []modules.Field{
 			{Name: "package", Label: "DirectAdmin Paketi", Type: modules.FieldText, Required: true},
@@ -276,6 +277,26 @@ func (d *DirectAdmin) LoginLink(ctx context.Context, req modules.AccountRequest)
 		return u, nil
 	}
 	return req.Server.BaseURL(daDefaultPort) + "/", nil
+}
+
+// AdminLoginLink issues a one-time URL for the administrative account the
+// server is configured with.
+func (d *DirectAdmin) AdminLoginLink(ctx context.Context, cfg modules.ServerConfig) (string, error) {
+	user := FirstNonEmpty(modules.Params(cfg.Settings).Str("username"), cfg.Username, "admin")
+	values, err := d.do(ctx, cfg, "CMD_API_LOGIN_KEYS", url.Values{
+		"action":     {"create"},
+		"type":       {"one_time_url"},
+		"login_keys": {"one_time"},
+		"redirect":   {"/"},
+		"user":       {user},
+	}, "POST")
+	if err != nil {
+		return "", err
+	}
+	if u := values.Get("url"); u != "" {
+		return u, nil
+	}
+	return "", modules.Remote("directadmin", "login_keys", "oturum bağlantısı alınamadı")
 }
 
 // ListPackages enumerates DirectAdmin packages.

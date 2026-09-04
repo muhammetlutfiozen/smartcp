@@ -5,6 +5,7 @@ import (
 
 	"gorm.io/gorm"
 
+	"github.com/smartcp/smartcp/internal/database"
 	"github.com/smartcp/smartcp/internal/handlers"
 	"github.com/smartcp/smartcp/internal/httpx"
 )
@@ -99,7 +100,16 @@ func saveRecord[T any](h *Handler, w http.ResponseWriter, r *http.Request, opts 
 		httpx.Error(w, r, err)
 		return
 	}
-	if err := h.svc.DB.WithContext(r.Context()).Save(&record).Error; err != nil {
+	db := h.svc.DB.WithContext(r.Context())
+	var err error
+	if recordID(&record) == 0 {
+		// A new row needs the flag-preserving create; Save would drop every
+		// checkbox the operator cleared.
+		err = database.CreateWithFlags(db, &record)
+	} else {
+		err = db.Save(&record).Error
+	}
+	if err != nil {
 		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}

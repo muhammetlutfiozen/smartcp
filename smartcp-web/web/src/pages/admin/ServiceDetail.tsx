@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Play, Pause, Trash2, RefreshCw, KeyRound, Eye, EyeOff } from 'lucide-react'
+import { Play, Pause, Trash2, RefreshCw, KeyRound, Eye, EyeOff, LogIn } from 'lucide-react'
 import { api, fetchData, ApiError } from '@/lib/api'
 import { date, megabytes, money, usageRatio } from '@/lib/format'
 import { cycleLabel, status } from '@/lib/status'
@@ -52,6 +52,24 @@ export default function AdminServiceDetail() {
     enabled: !!id,
   })
 
+  // Opening the customer's panel is the everyday support action. The tab is
+  // opened before the request so the browser does not block it as a pop-up.
+  const openPanel = useMutation({
+    mutationFn: async () => {
+      const tab = window.open('', '_blank', 'noopener,noreferrer')
+      try {
+        const result = await api.post<{ url: string }>(`/admin/services/${id}/login`)
+        if (tab) tab.location.href = result.data.url
+        else window.open(result.data.url, '_blank', 'noopener,noreferrer')
+      } catch (error) {
+        tab?.close()
+        throw error
+      }
+    },
+    onError: (error) =>
+      toast.error('Panele girilemedi', error instanceof ApiError ? error.message : ''),
+  })
+
   const action = useMutation({
     mutationFn: (payload: { action: string; reason?: string }) =>
       api.post(`/admin/services/${id}/action`, payload),
@@ -90,9 +108,22 @@ export default function AdminServiceDetail() {
           </Link>
         }
         actions={
-          <Badge tone={info.tone} dot>
-            {info.label}
-          </Badge>
+          <>
+            <Badge tone={info.tone} dot>
+              {info.label}
+            </Badge>
+            {can('services.provision') && service.status === 'active' && (
+              <Button
+                variant="outline"
+                loading={openPanel.isPending}
+                onClick={() => openPanel.mutate()}
+                title="Müşterinin kontrol paneline giriş"
+              >
+                <LogIn className="size-4" />
+                Panele gir
+              </Button>
+            )}
+          </>
         }
       />
 

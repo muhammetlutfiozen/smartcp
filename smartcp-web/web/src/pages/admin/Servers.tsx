@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Plug, HardDrive, Package } from 'lucide-react'
+import { Plus, Plug, HardDrive, Package, LogIn } from 'lucide-react'
 import { api, fetchData, ApiError } from '@/lib/api'
 import { PageHeader } from '@/layouts/Shell'
 import { useAuth } from '@/hooks/useAuth'
@@ -9,6 +9,14 @@ import {
   Select, Tabs, useToast,
 } from '@/components/ui'
 import { ServerGroupsPanel } from './Groups'
+
+/** PanelLink mirrors the API's answer: a URL, and whether it already carries a
+ *  session or is just the panel's login page. */
+interface PanelLink {
+  url: string
+  single_sign_on: boolean
+  server?: string
+}
 
 interface ServerRow {
   id: number
@@ -77,6 +85,34 @@ function ServerList() {
   const { data: modules } = useQuery({
     queryKey: ['admin', 'modules', 'server'],
     queryFn: () => fetchData<ModuleMeta[]>('/admin/modules', { kind: 'server' }),
+  })
+
+  // A panel session opens in a new tab. window.open is called before the
+  // request so Safari does not treat it as a pop-up: the tab is filled in when
+  // the link arrives, or closed if the server refuses.
+  const login = useMutation({
+    mutationFn: async (serverId: number) => {
+      const tab = window.open('', '_blank', 'noopener,noreferrer')
+      try {
+        const result = await api.post<PanelLink>(`/admin/servers/${serverId}/login`)
+        if (tab) tab.location.href = result.data.url
+        else window.open(result.data.url, '_blank', 'noopener,noreferrer')
+        return result.data
+      } catch (error) {
+        tab?.close()
+        throw error
+      }
+    },
+    onSuccess: (link) => {
+      if (!link.single_sign_on) {
+        toast.success(
+          'Panel adresi açıldı',
+          'Bu modül tek tıkla giriş desteklemiyor; açılan sayfada kendiniz giriş yapmalısınız.',
+        )
+      }
+    },
+    onError: (error) =>
+      toast.error('Panele giriş yapılamadı', error instanceof ApiError ? error.message : ''),
   })
 
   const test = useMutation({
@@ -160,6 +196,17 @@ function ServerList() {
                   >
                     <Plug className="size-4" />
                     Test et
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 justify-center"
+                    loading={login.isPending}
+                    onClick={() => login.mutate(server.id)}
+                    title="Sunucunun yönetim paneline giriş"
+                  >
+                    <LogIn className="size-4" />
+                    Panele gir
                   </Button>
                   <Button
                     variant="outline"
