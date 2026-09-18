@@ -272,6 +272,9 @@ func (s *ProvisioningService) Create(ctx context.Context, serviceID uint) error 
 		"Hizmet oluşturuldu: %s (%s)", svc.Domain, result.RemoteID)
 
 	s.sendWelcome(ctx, svc, result)
+	s.c.Notify.Client(ctx, svc.ClientID, "Hizmetiniz hazır: "+svc.Domain,
+		"Giriş bilgileri e-posta ile gönderildi.", "success",
+		"/panel/hizmetler/"+strconv.FormatUint(uint64(svc.ID), 10))
 	s.c.Notify.Dispatch(ctx, EventServiceCreated, modules.Notification{
 		Title:   "Hizmet oluşturuldu: " + svc.Domain,
 		Message: result.Message,
@@ -348,6 +351,8 @@ func (s *ProvisioningService) Suspend(ctx context.Context, serviceID uint, reaso
 	go s.c.Mail.SendTemplate(context.WithoutCancel(ctx), "service_suspended", svc.ClientID, map[string]any{
 		"service_domain": svc.Domain, "suspend_reason": reason,
 	})
+	s.c.Notify.Client(ctx, svc.ClientID, "Hizmetiniz askıya alındı: "+svc.Domain, reason,
+		"error", "/panel/hizmetler/"+strconv.FormatUint(uint64(svc.ID), 10))
 	s.c.Notify.Dispatch(ctx, EventServiceSuspended, modules.Notification{
 		Title: "Hizmet askıya alındı: " + svc.Domain, Message: reason,
 		Level: modules.LevelWarning, URL: s.adminServiceURL(svc.ID),

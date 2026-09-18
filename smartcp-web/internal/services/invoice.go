@@ -160,6 +160,12 @@ func (s *InvoiceService) Create(ctx context.Context, in CreateInput) (*models.In
 	s.c.Activity.Recordf(ctx, "invoice.create", "invoice", invoice.ID,
 		"Fatura oluşturuldu: %s (%s)", invoice.Number, invoice.Total.StringFixed(2))
 
+	if invoice.Status == models.InvoiceUnpaid {
+		s.c.Notify.Client(ctx, client.ID, "Yeni fatura: "+invoice.Number,
+			fmt.Sprintf("%s %s, son ödeme %s", invoice.Total.StringFixed(2), invoice.Currency,
+				invoice.DueDate.Format("02.01.2006")),
+			"info", "/panel/faturalar/"+strconv.FormatUint(uint64(invoice.ID), 10))
+	}
 	if in.SendEmail && invoice.Status == models.InvoiceUnpaid {
 		go s.c.Mail.SendTemplate(context.WithoutCancel(ctx), "invoice_created", client.ID,
 			s.templateVars(ctx, &invoice, client))

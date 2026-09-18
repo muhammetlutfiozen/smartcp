@@ -230,6 +230,12 @@ func (s *TicketService) Reply(ctx context.Context, in ReplyInput, fromStaff bool
 				Level:   modules.LevelInfo,
 				URL:     s.c.Cfg.App.URL + "/admin/destek/" + strconv.FormatUint(uint64(ticket.ID), 10),
 			})
+		} else if clientID > 0 {
+			// The customer's bell is how they learn of an answer without
+			// opening their mail.
+			s.c.Notify.Client(ctx, clientID, "Talebinize yanıt verildi: "+ticket.Number,
+				truncateText(in.Message, 200), "info",
+				"/panel/destek/"+strconv.FormatUint(uint64(ticket.ID), 10))
 		}
 	}
 

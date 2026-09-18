@@ -67,6 +67,8 @@ export default function ClientDomainDetail() {
     ...(can('nameservers') ? [{ id: 'ns', label: 'İsim sunucuları' }] : []),
     ...(can('dns') ? [{ id: 'dns', label: 'DNS kayıtları' }] : []),
     ...(can('contacts') ? [{ id: 'iletisim', label: 'WHOIS iletişim' }] : []),
+    ...(can('email_forwarding') ? [{ id: 'eposta', label: 'E-posta yönlendirme' }] : []),
+    ...(can('child_nameservers') ? [{ id: 'altns', label: 'Özel isim sunucuları' }] : []),
   ]
 
   return (
@@ -114,6 +116,8 @@ export default function ClientDomainDetail() {
             <WhoisContacts domainID={String(domain.id)} />
           </CardBody>
         )}
+        {tab === 'eposta' && <EmailForwardPanel domainId={domain.id} domainName={domain.domain} />}
+        {tab === 'altns' && <ChildNameserverPanel domainId={domain.id} domainName={domain.domain} />}
       </Card>
     </>
   )
@@ -398,4 +402,186 @@ function Detail({ label, value }: { label: string; value: string }) {
 
 function describe(error: unknown): string {
   return error instanceof ApiError ? error.message : 'Bilinmeyen hata'
+}
+
+/* ------------------------------------------------------- E-posta yönlendirme */
+
+interface MailForward {
+  prefix: string
+  forward_to: string
+}
+
+/** EmailForwardPanel edits the registrar-side mailbox forwards: bilgi@alan.com
+ *  → kisi@gmail.com, the way WHMCS's Email Forwarding tab does. */
+function EmailForwardPanel({ domainId, domainName }: { domainId: number; domainName: string }) {
+  const toast = useToast()
+  const [forwards, setForwards] = useState<MailForward[]>([])
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['client', 'domain', domainId, 'email-forwards'],
+    queryFn: () => fetchData<MailForward[]>(`/client/domains/${domainId}/email-forwards`),
+  })
+
+  useEffect(() => {
+    if (data) setForwards(data)
+  }, [data])
+
+  const save = useMutation({
+    mutationFn: () => api.put(`/client/domains/${domainId}/email-forwards`, { forwards }),
+    onSuccess: () => toast.success('Yönlendirmeler güncellendi'),
+    onError: (err) => toast.error('Kaydedilemedi', describe(err)),
+  })
+
+  if (isLoading) return <LoadingBlock rows={3} />
+  if (error) {
+    return (
+      <CardBody>
+        <p className="muted-text text-sm">{describe(error)}</p>
+      </CardBody>
+    )
+  }
+
+  return (
+    <CardBody className="space-y-4">
+      <p className="muted-text text-sm">
+        Alan adınıza gelen e-postaları başka bir adrese yönlendirin. Ön ek kısmına yalnızca
+        @ işaretinden önceki bölümü yazın.
+      </p>
+
+      {forwards.length === 0 && <p className="muted-text text-sm">Henüz yönlendirme yok.</p>}
+
+      <div className="space-y-2">
+        {forwards.map((forward, index) => (
+          <div key={index} className="flex flex-wrap items-center gap-2">
+            <Input
+              className="w-36"
+              placeholder="bilgi"
+              value={forward.prefix}
+              onChange={(event) =>
+                setForwards((current) =>
+                  current.map((item, position) =>
+                    position === index ? { ...item, prefix: event.target.value } : item,
+                  ),
+                )
+              }
+            />
+            <span className="muted-text text-sm">@{domainName} →</span>
+            <Input
+              className="min-w-56 flex-1"
+              type="email"
+              placeholder="kisi@ornek.com"
+              value={forward.forward_to}
+              onChange={(event) =>
+                setForwards((current) =>
+                  current.map((item, position) =>
+                    position === index ? { ...item, forward_to: event.target.value } : item,
+                  ),
+                )
+              }
+            />
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label="Yönlendirmeyi kaldır"
+              onClick={() => setForwards((current) => current.filter((_, position) => position !== index))}
+            >
+              <Trash2 className="size-4" />
+            </Button>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          onClick={() => setForwards((current) => [...current, { prefix: '', forward_to: '' }])}
+        >
+          <Plus className="size-4" /> Yönlendirme ekle
+        </Button>
+        <Button loading={save.isPending} onClick={() => save.mutate()}>
+          <Save className="size-4" /> Kaydet
+        </Button>
+      </div>
+    </CardBody>
+  )
+}
+
+/* ------------------------------------------------------ Özel isim sunucuları */
+
+/** ChildNameserverPanel manages glue records (ns1.alan.com → IP) so a customer
+ *  can run their own nameservers on the domain. The registrar keeps the list;
+ *  this screen only sends the changes. */
+function ChildNameserverPanel({ domainId, domainName }: { domainId: number; domainName: string }) {
+  const toast = useToast()
+  const [form, setForm] = useState({ action: 'register', host: 'ns1', ip: '', new_ip: '' })
+
+  const run = useMutation({
+    mutationFn: () =>
+      api.post(`/client/domains/${domainId}/child-nameservers`, {
+        action: form.action,
+        host: form.host,
+        ip: form.ip,
+        new_ip: form.new_ip,
+      }),
+    onSuccess: () => {
+      toast.success('Nameserver kaydı güncellendi')
+      setForm({ action: 'register', host: 'ns1', ip: '', new_ip: '' })
+    },
+    onError: (err) => toast.error('İşlem başarısız', describe(err)),
+  })
+
+  return (
+    <CardBody className="space-y-4">
+      <p className="muted-text text-sm">
+        Kendi isim sunucularınızı bu alan adı altında tanımlayın (ör. ns1.{domainName}). Kayıt,
+        kayıt firmasına iletilir; yayılması birkaç saat sürebilir.
+      </p>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="İşlem">
+          <Select
+            value={form.action}
+            onChange={(event) => setForm({ ...form, action: event.target.value })}
+          >
+            <option value="register">Yeni kayıt</option>
+            <option value="modify">IP değiştir</option>
+            <option value="delete">Kaydı sil</option>
+          </Select>
+        </Field>
+        <Field label="Sunucu adı">
+          <div className="flex items-center gap-2">
+            <Input
+              value={form.host}
+              onChange={(event) => setForm({ ...form, host: event.target.value })}
+              placeholder="ns1"
+            />
+            <span className="muted-text text-sm whitespace-nowrap">.{domainName}</span>
+          </div>
+        </Field>
+        {form.action !== 'delete' && (
+          <Field label={form.action === 'modify' ? 'Mevcut IP' : 'IP adresi'}>
+            <Input
+              value={form.ip}
+              onChange={(event) => setForm({ ...form, ip: event.target.value })}
+              placeholder="203.0.113.10"
+            />
+          </Field>
+        )}
+        {form.action === 'modify' && (
+          <Field label="Yeni IP">
+            <Input
+              value={form.new_ip}
+              onChange={(event) => setForm({ ...form, new_ip: event.target.value })}
+              placeholder="203.0.113.11"
+            />
+          </Field>
+        )}
+      </div>
+
+      <Button loading={run.isPending} onClick={() => run.mutate()} disabled={!form.host.trim()}>
+        <Save className="size-4" />
+        {form.action === 'delete' ? 'Kaydı sil' : 'Uygula'}
+      </Button>
+    </CardBody>
+  )
 }

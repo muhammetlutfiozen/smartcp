@@ -2,6 +2,10 @@ package services
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"html"
+	"sort"
 	"strings"
 	"time"
 
@@ -53,10 +57,29 @@ func EventCatalog() []map[string]string {
 	}
 }
 
-// Dispatch delivers an event to every matching, active notification rule.
-// Delivery runs synchronously but never returns an error to the caller: a
-// failing chat webhook must not abort a business operation.
+// EmailProvider is the host's own channel. It is not a registered module: it
+// sends through the platform mailer to the rule's recipients, which is what an
+// operator expects the default "E-posta" choice in the rules editor to do.
+const EmailProvider = "email"
+
+// bulkEvents fire once per record from a nightly job. They go to the external
+// channels a rule names, but not to the staff bell one by one: a hundred
+// overdue invoices would bury everything else there. The job posts a single
+// summary instead.
+var bulkEvents = map[string]bool{
+	EventInvoiceOverdue: true,
+	EventDomainExpiring: true,
+}
+
+// Dispatch delivers an event to every matching, active notification rule and
+// posts it to the staff notification centre. Delivery runs synchronously but
+// never returns an error to the caller: a failing chat webhook must not abort
+// a business operation.
 func (s *NotifyService) Dispatch(ctx context.Context, event string, n modules.Notification) {
+	if !bulkEvents[event] {
+		s.Admin(ctx, 0, n.Title, n.Message, string(n.Level), n.URL)
+	}
+
 	var rules []models.NotificationRule
 	if err := s.c.DB.WithContext(ctx).
 		Where("event_type = ? AND active = ?", event, true).Find(&rules).Error; err != nil {
@@ -68,24 +91,106 @@ func (s *NotifyService) Dispatch(ctx context.Context, event string, n modules.No
 		if !s.matches(rule, n) {
 			continue
 		}
+		payload := n
+		if len(rule.Recipients) > 0 {
+			payload.Recipients = rule.Recipients
+		}
+
+		if rule.Provider == EmailProvider {
+			if err := s.sendEmail(ctx, rule, payload); err != nil {
+				s.c.Log.Warn("bildirim e-postası gönderilemedi", "event", event, "error", err.Error())
+			}
+			continue
+		}
+
 		provider, err := s.c.Registry.Notification(rule.Provider)
 		if err != nil {
 			s.c.Log.Warn("bildirim sağlayıcısı bulunamadı", "provider", rule.Provider)
 			continue
 		}
-		cfg := modules.NotificationConfig{
-			Provider: rule.Provider,
-			Params:   modules.Params(s.c.Cipher.DecryptMap(rule.Settings)),
+		params, ok := s.providerParams(ctx, rule)
+		if !ok {
+			// The module is switched off; the rule waits until it is back.
+			continue
 		}
-		payload := n
-		if len(rule.Recipients) > 0 {
-			payload.Recipients = rule.Recipients
-		}
+		cfg := modules.NotificationConfig{Provider: rule.Provider, Params: params}
 		if err := provider.Send(ctx, cfg, payload); err != nil {
 			s.c.Log.Warn("bildirim gönderilemedi",
 				"provider", rule.Provider, "event", event, "error", err.Error())
 		}
 	}
+}
+
+// providerParams resolves the settings a rule's provider runs with: the module
+// configuration from the Modules page, with anything set on the rule itself on
+// top. Credentials live on the module — the rules editor never asks for a
+// webhook URL — so a rule with no settings of its own must still work. A
+// configured module that the operator switched off silences its rules.
+func (s *NotifyService) providerParams(ctx context.Context, rule models.NotificationRule) (modules.Params, bool) {
+	base := modules.Params{}
+	var module models.AddonModule
+	if err := s.c.DB.WithContext(ctx).Where("module = ?", rule.Provider).First(&module).Error; err == nil {
+		if !module.Active {
+			return nil, false
+		}
+		base = modules.Params(s.c.Cipher.DecryptMap(module.Settings))
+	}
+	return base.Merge(modules.Params(s.c.Cipher.DecryptMap(rule.Settings))), true
+}
+
+// sendEmail delivers a notification through the platform mailer. With no
+// recipients on the rule it goes to every active staff member, so a rule
+// created with the editor's defaults is never a silent no-op.
+func (s *NotifyService) sendEmail(ctx context.Context, rule models.NotificationRule, n modules.Notification) error {
+	to := make([]string, 0, len(n.Recipients))
+	for _, address := range n.Recipients {
+		if trimmed := strings.TrimSpace(address); strings.Contains(trimmed, "@") {
+			to = append(to, trimmed)
+		}
+	}
+	if len(to) == 0 {
+		var admins []models.Admin
+		s.c.DB.WithContext(ctx).Where("active = ?", true).Find(&admins)
+		for _, admin := range admins {
+			if admin.Email != "" {
+				to = append(to, admin.Email)
+			}
+		}
+	}
+	if len(to) == 0 {
+		return errors.New("alıcı yok")
+	}
+
+	var body strings.Builder
+	body.WriteString(`<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#0f172a">`)
+	fmt.Fprintf(&body, "<h2 style=\"margin:0 0 8px\">%s</h2>", html.EscapeString(n.Title))
+	fmt.Fprintf(&body, "<p style=\"margin:0 0 12px;white-space:pre-line\">%s</p>",
+		html.EscapeString(n.Message))
+	if len(n.Attributes) > 0 {
+		keys := make([]string, 0, len(n.Attributes))
+		for key := range n.Attributes {
+			keys = append(keys, key)
+		}
+		sort.Strings(keys)
+		body.WriteString(`<table cellpadding="6" cellspacing="0" style="border-collapse:collapse">`)
+		for _, key := range keys {
+			fmt.Fprintf(&body,
+				"<tr><td style=\"color:#64748b;border-bottom:1px solid #e2e8f0\">%s</td>"+
+					"<td style=\"border-bottom:1px solid #e2e8f0\">%s</td></tr>",
+				html.EscapeString(key), html.EscapeString(n.Attributes[key]))
+		}
+		body.WriteString("</table>")
+	}
+	if n.URL != "" {
+		fmt.Fprintf(&body, "<p style=\"margin-top:16px\"><a href=\"%s\">Panelde aç</a></p>",
+			html.EscapeString(n.URL))
+	}
+	body.WriteString("</div>")
+
+	return s.c.Mail.Send(ctx, Message{
+		To: to, Subject: "[Smart CP] " + n.Title, HTMLBody: body.String(),
+		Template: "notification:" + rule.EventType,
+	})
 }
 
 // matches evaluates a rule's optional conditions against the notification.

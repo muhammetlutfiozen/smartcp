@@ -537,6 +537,19 @@ func (s *OrderService) Place(ctx context.Context, in PlaceInput) (*PlaceResult, 
 		URL:     s.c.Cfg.App.URL + "/admin/siparisler/" + strconv.FormatUint(uint64(order.ID), 10),
 	})
 
+	// An offline payment (bank transfer, cash) leaves the order waiting for
+	// staff to confirm the money arrived; that is the moment they need to know.
+	if gw, err := s.c.Registry.Gateway(order.PaymentMethod); err == nil &&
+		gw.Type() == modules.GatewayOffline && totals.Total.IsPositive() {
+		s.c.Notify.Dispatch(ctx, EventOrderPending, modules.Notification{
+			Title: "Ödeme onayı bekleyen sipariş: " + order.Number,
+			Message: fmt.Sprintf("%s — %s %s, %s ile ödenecek", client.DisplayName(),
+				totals.Total.StringFixed(2), currency.Code, gw.Meta().DisplayName),
+			Level: modules.LevelWarning,
+			URL:   s.c.Cfg.App.URL + "/admin/siparisler/" + strconv.FormatUint(uint64(order.ID), 10),
+		})
+	}
+
 	// A zero-total order (fully discounted or free) activates immediately.
 	if !totals.Total.IsPositive() {
 		if err := s.Accept(ctx, order.ID, true); err != nil {
@@ -858,7 +871,7 @@ func (s *OrderService) Accept(ctx context.Context, orderID uint, autoProvision b
 		return httpx.FromDB(err)
 	}
 
-	var failures []string
+	var failures, manual []string
 	for _, item := range order.Items {
 		switch item.Type {
 		case models.ItemProduct:
@@ -871,6 +884,7 @@ func (s *OrderService) Accept(ctx context.Context, orderID uint, autoProvision b
 			}
 			// Respect the product's auto setup policy.
 			if product.AutoSetup == "off" || product.AutoSetup == "manual" {
+				manual = append(manual, item.Description)
 				continue
 			}
 			if err := s.c.Provisioning.Create(ctx, item.ServiceID); err != nil {
@@ -897,6 +911,17 @@ func (s *OrderService) Accept(ctx context.Context, orderID uint, autoProvision b
 
 	s.c.Activity.Recordf(ctx, "order.accept", "order", order.ID,
 		"Sipariş onaylandı: %s", order.Number)
+
+	// Products set to manual setup are paid for but not provisioned; someone
+	// has to do that by hand, and nothing else tells them.
+	if len(manual) > 0 {
+		s.c.Notify.Dispatch(ctx, EventOrderPending, modules.Notification{
+			Title:   "Elle kurulum bekleyen sipariş: " + order.Number,
+			Message: strings.Join(manual, "\n"),
+			Level:   modules.LevelWarning,
+			URL:     s.c.Cfg.App.URL + "/admin/siparisler/" + strconv.FormatUint(uint64(order.ID), 10),
+		})
+	}
 
 	if len(failures) > 0 {
 		s.c.Notify.Dispatch(ctx, EventProvisionFailed, modules.Notification{

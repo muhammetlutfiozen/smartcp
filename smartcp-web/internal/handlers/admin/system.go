@@ -8,6 +8,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"github.com/smartcp/smartcp/internal/auth"
+	"github.com/smartcp/smartcp/internal/database"
 	"github.com/smartcp/smartcp/internal/handlers"
 	"github.com/smartcp/smartcp/internal/httpx"
 	"github.com/smartcp/smartcp/internal/models"
@@ -365,7 +366,16 @@ func (h *Handler) SaveNotificationRule(w http.ResponseWriter, r *http.Request) {
 		}
 		rule.Settings = models.JSONMap(encrypted)
 	}
-	if err := h.svc.DB.WithContext(r.Context()).Save(&rule).Error; err != nil {
+	db := h.svc.DB.WithContext(r.Context())
+	var err error
+	if rule.ID == 0 {
+		// A rule saved as inactive must stay inactive; the column defaults to
+		// true and a plain create would drop the false.
+		err = database.CreateWithFlags(db, &rule)
+	} else {
+		err = db.Save(&rule).Error
+	}
+	if err != nil {
 		httpx.Error(w, r, httpx.FromDB(err))
 		return
 	}

@@ -327,6 +327,23 @@ export function NotificationRulesPanel() {
       ),
   })
 
+  // A rule sends through the module configured on the Modules page; the
+  // editor says so when that module is missing, so a rule is never created
+  // against a channel that cannot deliver.
+  const { data: channels } = useQuery({
+    queryKey: ['admin', 'modules', 'notification'],
+    queryFn: () =>
+      fetchData<{ name: string; configured: boolean; active: boolean }[]>('/admin/modules', {
+        kind: 'notification',
+      }),
+  })
+  const channelState = (provider: string) => {
+    if (provider === 'email') return 'ready' as const
+    const channel = channels?.find((item) => item.name === provider)
+    if (!channel?.configured) return 'unconfigured' as const
+    return channel.active ? ('ready' as const) : ('inactive' as const)
+  }
+
   const save = useMutation({
     mutationFn: (rule: Partial<NotificationRule>) => api.post('/admin/notification-rules', rule),
     onSuccess: () => {
@@ -487,10 +504,23 @@ export function NotificationRulesPanel() {
                 </Select>
               </Field>
             </div>
+            {editing.provider && channelState(editing.provider) !== 'ready' && (
+              <p className="rounded-lg bg-[var(--warning-bg)] px-3 py-2 text-sm text-[var(--warning)]">
+                {channelState(editing.provider) === 'unconfigured'
+                  ? 'Bu kanalın modülü henüz yapılandırılmamış. Modüller → Bildirimler sayfasından kurun; kural o ayarlarla gönderir.'
+                  : 'Bu kanalın modülü kapalı; açılana kadar kural sessiz kalır.'}
+              </p>
+            )}
             <Field
               label="Alıcılar"
               htmlFor="nr-recipients"
-              hint="Her satıra bir e-posta adresi veya telefon numarası. Slack/Telegram için modül ayarları kullanılır."
+              hint={
+                editing.provider === 'email'
+                  ? 'Her satıra bir e-posta adresi. Boş bırakılırsa tüm aktif personele gider.'
+                  : editing.provider === 'twilio' || editing.provider === 'netgsm'
+                    ? 'Her satıra bir telefon numarası (+90… biçiminde).'
+                    : 'Kanal ve kimlik bilgileri Modüller → Bildirimler sayfasındaki modül ayarlarından alınır.'
+              }
             >
               <Textarea
                 id="nr-recipients"

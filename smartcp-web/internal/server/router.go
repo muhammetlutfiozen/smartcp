@@ -168,6 +168,9 @@ func mountClient(api chi.Router, cli *client.Handler, pub *public.Handler, authn
 		c.Post("/domains/{id}/epp", cli.DomainEPP)
 		c.Post("/domains/{id}/lock", cli.DomainLock)
 		c.Post("/domains/{id}/auto-renew", cli.DomainAutoRenew)
+		c.Get("/domains/{id}/email-forwards", cli.DomainEmailForwards)
+		c.Put("/domains/{id}/email-forwards", cli.SaveDomainEmailForwards)
+		c.Post("/domains/{id}/child-nameservers", cli.DomainChildNameserver)
 
 		c.Get("/invoices", cli.Invoices)
 		c.Get("/invoices/{id}", cli.Invoice)

@@ -39,6 +39,32 @@ func (h *Handler) Ticket(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, map[string]any{"ticket": ticket, "notes": notes})
 }
 
+// OpenTicket opens a ticket on a customer's behalf — after a phone call, or
+// to record an issue staff noticed first. The customer is notified like any
+// other ticket; staff are not, since they wrote it.
+func (h *Handler) OpenTicket(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		services.OpenInput
+		ClientID uint `json:"client_id" validate:"required"`
+	}
+	if err := httpx.Decode(r, &req); err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	in := req.OpenInput
+	in.ClientID = &req.ClientID
+	in.IPAddress = httpx.ClientIP(r, h.cfg.HTTP.TrustedProxies)
+
+	ticket, err := h.svc.Tickets.Open(r.Context(), in)
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	h.svc.Activity.Recordf(r.Context(), "ticket.open", "ticket", ticket.ID,
+		"Müşteri adına talep açıldı: %s", ticket.Number)
+	httpx.Created(w, ticket)
+}
+
 // ReplyTicket appends a staff message to a ticket.
 func (h *Handler) ReplyTicket(w http.ResponseWriter, r *http.Request) {
 	id, err := handlers.ParamUint(r, "id")

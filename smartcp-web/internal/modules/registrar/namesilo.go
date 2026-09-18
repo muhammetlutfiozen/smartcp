@@ -30,6 +30,7 @@ func (n *NameSilo) Meta() modules.Meta {
 			modules.CapAvailability, modules.CapRegister, modules.CapTransfer, modules.CapRenew,
 			modules.CapNameservers, modules.CapEPP, modules.CapLock, modules.CapDNS,
 			modules.CapIDProtect, modules.CapSync,
+			modules.CapEmailForward, modules.CapChildNS,
 		},
 		Fields: []modules.Field{
 			{Name: "api_key", Label: "API Anahtarı", Type: modules.FieldPassword, Required: true, Sensitive: true},
@@ -381,6 +382,101 @@ func (n *NameSilo) SetIDProtect(ctx context.Context, req modules.DomainRequest, 
 		op = "addPrivacy"
 	}
 	return n.call(ctx, req.Config, op, url.Values{"domain": {FullDomain(req)}}, nil)
+}
+
+// nsLabel reduces ns1.example.com to ns1: NameSilo wants the host label only.
+func nsLabel(host string, req modules.DomainRequest) string {
+	return strings.TrimSuffix(strings.TrimSuffix(strings.ToLower(host), "."+FullDomain(req)), ".")
+}
+
+// RegisterNameserver creates a glue record.
+func (n *NameSilo) RegisterNameserver(ctx context.Context, req modules.DomainRequest, host, ip string) error {
+	return n.call(ctx, req.Config, "addRegisteredNameServer", url.Values{
+		"domain": {FullDomain(req)}, "new_host": {nsLabel(host, req)}, "ip1": {ip},
+	}, nil)
+}
+
+// ModifyNameserver changes the address of a glue record.
+func (n *NameSilo) ModifyNameserver(ctx context.Context, req modules.DomainRequest, host, oldIP, newIP string) error {
+	label := nsLabel(host, req)
+	return n.call(ctx, req.Config, "modifyRegisteredNameServer", url.Values{
+		"domain": {FullDomain(req)}, "current_host": {label}, "new_host": {label}, "ip1": {newIP},
+	}, nil)
+}
+
+// DeleteNameserver removes a glue record.
+func (n *NameSilo) DeleteNameserver(ctx context.Context, req modules.DomainRequest, host string) error {
+	return n.call(ctx, req.Config, "deleteRegisteredNameServer", url.Values{
+		"domain": {FullDomain(req)}, "current_host": {nsLabel(host, req)},
+	}, nil)
+}
+
+// GetEmailForwarding lists the mailbox forwards NameSilo holds for the domain.
+func (n *NameSilo) GetEmailForwarding(ctx context.Context, req modules.DomainRequest) ([]modules.MailForward, error) {
+	var out struct {
+		Reply struct {
+			Addresses []struct {
+				Email      string   `xml:"email"`
+				ForwardsTo []string `xml:"forwards_to"`
+			} `xml:"addresses"`
+		} `xml:"reply"`
+	}
+	if err := n.call(ctx, req.Config, "listEmailForwards",
+		url.Values{"domain": {FullDomain(req)}}, &out); err != nil {
+		return nil, err
+	}
+	domain := FullDomain(req)
+	forwards := make([]modules.MailForward, 0, len(out.Reply.Addresses))
+	for _, address := range out.Reply.Addresses {
+		prefix := strings.TrimSuffix(strings.ToLower(address.Email), "@"+domain)
+		for _, target := range address.ForwardsTo {
+			if target = strings.TrimSpace(target); target != "" {
+				forwards = append(forwards, modules.MailForward{Prefix: prefix, ForwardTo: target})
+			}
+		}
+	}
+	return forwards, nil
+}
+
+// SaveEmailForwarding replaces the forwards: NameSilo has no bulk call, so the
+// current set is removed and the new one added.
+func (n *NameSilo) SaveEmailForwarding(ctx context.Context, req modules.DomainRequest, forwards []modules.MailForward) error {
+	current, err := n.GetEmailForwarding(ctx, req)
+	if err != nil {
+		return err
+	}
+	domain := FullDomain(req)
+	seen := map[string]bool{}
+	for _, existing := range current {
+		if seen[existing.Prefix] {
+			continue
+		}
+		seen[existing.Prefix] = true
+		if err := n.call(ctx, req.Config, "deleteEmailForward",
+			url.Values{"domain": {domain}, "email": {existing.Prefix}}, nil); err != nil {
+			return err
+		}
+	}
+	// NameSilo allows several targets per address; group them so one call
+	// carries them all.
+	targets := map[string][]string{}
+	order := []string{}
+	for _, forward := range forwards {
+		if _, ok := targets[forward.Prefix]; !ok {
+			order = append(order, forward.Prefix)
+		}
+		targets[forward.Prefix] = append(targets[forward.Prefix], forward.ForwardTo)
+	}
+	for _, prefix := range order {
+		params := url.Values{"domain": {domain}, "email": {prefix}}
+		for i, target := range targets[prefix] {
+			params.Set("forward"+strconv.Itoa(i+1), target)
+		}
+		if err := n.call(ctx, req.Config, "addEmailForward", params, nil); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func boolDigit(b bool) string {

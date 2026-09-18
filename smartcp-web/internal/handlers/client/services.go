@@ -511,3 +511,75 @@ func (h *Handler) UsageHistory(w http.ResponseWriter, r *http.Request) {
 		"last_update":   updated,
 	})
 }
+
+// DomainEmailForwards lists the mailbox forwards at the registrar.
+func (h *Handler) DomainEmailForwards(w http.ResponseWriter, r *http.Request) {
+	id, err := handlers.ParamUint(r, "id")
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	if _, err := h.owns(r, "domains", id); err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	forwards, err := h.svc.Domains.EmailForwards(r.Context(), id)
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	httpx.OK(w, forwards)
+}
+
+// SaveDomainEmailForwards replaces the mailbox forwards.
+func (h *Handler) SaveDomainEmailForwards(w http.ResponseWriter, r *http.Request) {
+	id, err := handlers.ParamUint(r, "id")
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	if _, err := h.owns(r, "domains", id); err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	var req struct {
+		Forwards []modules.MailForward `json:"forwards" validate:"dive"`
+	}
+	if err := httpx.Decode(r, &req); err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	if err := h.svc.Domains.SaveEmailForwards(r.Context(), id, req.Forwards); err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	httpx.Message(w, "E-posta yönlendirmeleri güncellendi")
+}
+
+// DomainChildNameserver registers, changes or removes a glue record.
+func (h *Handler) DomainChildNameserver(w http.ResponseWriter, r *http.Request) {
+	id, err := handlers.ParamUint(r, "id")
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	if _, err := h.owns(r, "domains", id); err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	var req struct {
+		Action string `json:"action" validate:"required,oneof=register modify delete"`
+		Host   string `json:"host" validate:"required,max=253"`
+		IP     string `json:"ip" validate:"max=45"`
+		NewIP  string `json:"new_ip" validate:"max=45"`
+	}
+	if err := httpx.Decode(r, &req); err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	if err := h.svc.Domains.ChildNameserverAction(r.Context(), id, req.Action, req.Host, req.IP, req.NewIP); err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	httpx.Message(w, "Nameserver kaydı güncellendi")
+}

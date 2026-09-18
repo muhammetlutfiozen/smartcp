@@ -30,7 +30,7 @@ func (e *Enom) Meta() modules.Meta {
 		Capabilities: []string{
 			modules.CapAvailability, modules.CapRegister, modules.CapTransfer, modules.CapRenew,
 			modules.CapNameservers, modules.CapContacts, modules.CapEPP, modules.CapLock,
-			modules.CapDNS, modules.CapIDProtect, modules.CapSync,
+			modules.CapDNS, modules.CapIDProtect, modules.CapSync, modules.CapChildNS,
 		},
 		Fields: []modules.Field{
 			{Name: "uid", Label: "Enom Hesap Kimliği", Type: modules.FieldText, Required: true},
@@ -375,6 +375,23 @@ func (e *Enom) SetLock(ctx context.Context, req modules.DomainRequest, locked bo
 	}
 	return e.call(ctx, req.Config, "SetRegLock",
 		url.Values{"SLD": {sld}, "TLD": {tld}, "UnlockRegistrar": {invert(state)}}, nil)
+}
+
+// RegisterNameserver creates a glue record.
+func (e *Enom) RegisterNameserver(ctx context.Context, req modules.DomainRequest, host, ip string) error {
+	return e.call(ctx, req.Config, "RegisterNameServer",
+		url.Values{"Add": {"true"}, "NSName": {host}, "IP": {ip}}, nil)
+}
+
+// ModifyNameserver changes the address of a glue record.
+func (e *Enom) ModifyNameserver(ctx context.Context, req modules.DomainRequest, host, oldIP, newIP string) error {
+	return e.call(ctx, req.Config, "UpdateNameServer",
+		url.Values{"NS": {host}, "OldIP": {oldIP}, "NewIP": {newIP}}, nil)
+}
+
+// DeleteNameserver removes a glue record.
+func (e *Enom) DeleteNameserver(ctx context.Context, req modules.DomainRequest, host string) error {
+	return e.call(ctx, req.Config, "DeleteNameServer", url.Values{"NS": {host}}, nil)
 }
 
 func invert(s string) string {

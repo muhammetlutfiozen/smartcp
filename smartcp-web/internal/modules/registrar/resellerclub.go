@@ -30,7 +30,7 @@ func (r *ResellerClub) Meta() modules.Meta {
 		Capabilities: []string{
 			modules.CapAvailability, modules.CapRegister, modules.CapTransfer, modules.CapRenew,
 			modules.CapNameservers, modules.CapContacts, modules.CapEPP, modules.CapLock,
-			modules.CapIDProtect, modules.CapSync, modules.CapTLDPricing,
+			modules.CapIDProtect, modules.CapSync, modules.CapTLDPricing, modules.CapChildNS,
 		},
 		Fields: []modules.Field{
 			{Name: "auth_userid", Label: "Reseller ID", Type: modules.FieldText, Required: true},
@@ -437,6 +437,51 @@ func (r *ResellerClub) GetLock(ctx context.Context, req modules.DomainRequest) (
 }
 
 // SetLock toggles the registrar lock.
+// RegisterNameserver creates a child nameserver on the domain's order.
+func (r *ResellerClub) RegisterNameserver(ctx context.Context, req modules.DomainRequest, host, ip string) error {
+	orderID, err := r.orderID(ctx, req.Config, FullDomain(req))
+	if err != nil {
+		return err
+	}
+	return r.call(ctx, req.Config, "POST", "/api/domains/add-cns.json",
+		url.Values{"order-id": {orderID}, "cns": {host}, "ip": {ip}}, nil)
+}
+
+// ModifyNameserver changes a child nameserver's address.
+func (r *ResellerClub) ModifyNameserver(ctx context.Context, req modules.DomainRequest, host, oldIP, newIP string) error {
+	orderID, err := r.orderID(ctx, req.Config, FullDomain(req))
+	if err != nil {
+		return err
+	}
+	return r.call(ctx, req.Config, "POST", "/api/domains/modify-cns-ip.json",
+		url.Values{"order-id": {orderID}, "cns": {host}, "old-ip": {oldIP}, "new-ip": {newIP}}, nil)
+}
+
+// DeleteNameserver removes a child nameserver. ResellerClub deletes by
+// address, so the current one is looked up first.
+func (r *ResellerClub) DeleteNameserver(ctx context.Context, req modules.DomainRequest, host string) error {
+	orderID, err := r.orderID(ctx, req.Config, FullDomain(req))
+	if err != nil {
+		return err
+	}
+	var details map[string]any
+	if err := r.call(ctx, req.Config, "GET", "/api/domains/details.json",
+		url.Values{"order-id": {orderID}, "options": {"NsDetails"}}, &details); err != nil {
+		return err
+	}
+	ip := ""
+	if cns, ok := details["cns"].(map[string]any); ok {
+		if ips, ok := cns[host].([]any); ok && len(ips) > 0 {
+			ip = fmt.Sprint(ips[0])
+		}
+	}
+	if ip == "" {
+		return modules.Remote("resellerclub", "delete-cns", "alt nameserver bulunamadı: "+host)
+	}
+	return r.call(ctx, req.Config, "POST", "/api/domains/delete-cns-ip.json",
+		url.Values{"order-id": {orderID}, "cns": {host}, "ip": {ip}}, nil)
+}
+
 func (r *ResellerClub) SetLock(ctx context.Context, req modules.DomainRequest, locked bool) error {
 	orderID, err := r.orderID(ctx, req.Config, FullDomain(req))
 	if err != nil {

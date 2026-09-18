@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"sort"
 	"strings"
 	"time"
@@ -537,6 +538,114 @@ func (s *DomainService) SaveDNSRecords(ctx context.Context, domainID uint, recor
 		return httpx.BadRequest("DNS kayıtları kaydedilemedi: " + err.Error())
 	}
 	s.c.Activity.Recordf(ctx, "domain.dns", "domain", domain.ID, "DNS kayıtları güncellendi")
+	return nil
+}
+
+// EmailForwards reads the mailbox forwards configured at the registrar.
+func (s *DomainService) EmailForwards(ctx context.Context, domainID uint) ([]modules.MailForward, error) {
+	domain, err := s.Get(ctx, domainID)
+	if err != nil {
+		return nil, err
+	}
+	mod, req, err := s.requestFor(ctx, domain)
+	if err != nil {
+		return nil, err
+	}
+	forwarder, ok := mod.(modules.MailForwarder)
+	if !ok {
+		return nil, httpx.BadRequest("Bu kayıt firması e-posta yönlendirmeyi desteklemiyor")
+	}
+	forwards, err := forwarder.GetEmailForwarding(ctx, req)
+	if err != nil {
+		return nil, httpx.BadRequest("Yönlendirmeler alınamadı: " + err.Error())
+	}
+	if forwards == nil {
+		forwards = []modules.MailForward{}
+	}
+	return forwards, nil
+}
+
+// SaveEmailForwards replaces the forwards at the registrar.
+func (s *DomainService) SaveEmailForwards(ctx context.Context, domainID uint, forwards []modules.MailForward) error {
+	domain, err := s.Get(ctx, domainID)
+	if err != nil {
+		return err
+	}
+	mod, req, err := s.requestFor(ctx, domain)
+	if err != nil {
+		return err
+	}
+	forwarder, ok := mod.(modules.MailForwarder)
+	if !ok {
+		return httpx.BadRequest("Bu kayıt firması e-posta yönlendirmeyi desteklemiyor")
+	}
+	clean := make([]modules.MailForward, 0, len(forwards))
+	for _, forward := range forwards {
+		prefix := strings.ToLower(strings.TrimSpace(forward.Prefix))
+		target := strings.TrimSpace(forward.ForwardTo)
+		if prefix == "" || !strings.Contains(target, "@") {
+			return httpx.BadRequest("Her yönlendirme için bir ön ek ve hedef e-posta adresi gerekir")
+		}
+		clean = append(clean, modules.MailForward{Prefix: prefix, ForwardTo: target})
+	}
+	if err := forwarder.SaveEmailForwarding(ctx, req, clean); err != nil {
+		return httpx.BadRequest("Yönlendirmeler kaydedilemedi: " + err.Error())
+	}
+	s.c.Activity.Recordf(ctx, "domain.email_forwarding", "domain", domain.ID,
+		"E-posta yönlendirmeleri güncellendi (%d kayıt)", len(clean))
+	return nil
+}
+
+// ChildNameserverAction registers, updates or deletes a glue record — a
+// nameserver under the domain itself (ns1.musteri.com) that the customer runs.
+func (s *DomainService) ChildNameserverAction(
+	ctx context.Context, domainID uint, action, host, ip, newIP string,
+) error {
+	domain, err := s.Get(ctx, domainID)
+	if err != nil {
+		return err
+	}
+	mod, req, err := s.requestFor(ctx, domain)
+	if err != nil {
+		return err
+	}
+	manager, ok := mod.(modules.ChildNameserverManager)
+	if !ok {
+		return httpx.BadRequest("Bu kayıt firması alt nameserver kayıtlarını desteklemiyor")
+	}
+
+	// The host is given as the label only or as the full name; the registrar
+	// wants the full name, under this domain.
+	host = strings.ToLower(strings.TrimSpace(host))
+	host = strings.TrimSuffix(host, ".")
+	if host == "" {
+		return httpx.BadRequest("Nameserver adı gerekli")
+	}
+	if !strings.HasSuffix(host, "."+domain.Name) {
+		host = host + "." + domain.Name
+	}
+	if action != "delete" && net.ParseIP(strings.TrimSpace(ip)) == nil {
+		return httpx.BadRequest("Geçerli bir IP adresi gerekli")
+	}
+
+	switch action {
+	case "register":
+		err = manager.RegisterNameserver(ctx, req, host, strings.TrimSpace(ip))
+	case "modify":
+		if net.ParseIP(strings.TrimSpace(newIP)) == nil {
+			return httpx.BadRequest("Yeni IP adresi geçerli değil")
+		}
+		err = manager.ModifyNameserver(ctx, req, host, strings.TrimSpace(ip), strings.TrimSpace(newIP))
+	case "delete":
+		err = manager.DeleteNameserver(ctx, req, host)
+	default:
+		return httpx.BadRequest("Bilinmeyen işlem: " + action)
+	}
+	if err != nil {
+		return httpx.BadRequest("Nameserver işlemi başarısız: " + err.Error())
+	}
+	s.c.Activity.Recordf(ctx, "domain.child_ns", "domain", domain.ID,
+		"Alt nameserver %s: %s", action, host)
 	return nil
 }
 

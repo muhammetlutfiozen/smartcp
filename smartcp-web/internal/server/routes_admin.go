@@ -162,6 +162,7 @@ func mountAdmin(api chi.Router, adm *admin.Handler, authn *middleware.Authentica
 			g.Get("/predefined-replies", adm.PredefinedReplies)
 			g.Get("/escalation-rules", adm.EscalationRules)
 		})
+		a.With(middleware.RequirePermission("tickets.reply")).Post("/tickets", adm.OpenTicket)
 		a.With(middleware.RequirePermission("tickets.reply")).Post("/tickets/{id}/reply", adm.ReplyTicket)
 		a.With(middleware.RequirePermission("tickets.reply")).Post("/tickets/{id}/notes", adm.AddTicketNote)
 		a.Group(func(g chi.Router) {

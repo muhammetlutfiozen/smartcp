@@ -32,6 +32,7 @@ func (n *Namecheap) Meta() modules.Meta {
 			modules.CapAvailability, modules.CapRegister, modules.CapTransfer, modules.CapRenew,
 			modules.CapNameservers, modules.CapContacts, modules.CapEPP, modules.CapLock,
 			modules.CapDNS, modules.CapIDProtect, modules.CapSync, modules.CapEmailForward,
+			modules.CapChildNS,
 		},
 		Fields: []modules.Field{
 			{Name: "api_user", Label: "API Kullanıcı Adı", Type: modules.FieldText, Required: true},
@@ -562,6 +563,27 @@ func (n *Namecheap) SaveEmailForwarding(ctx context.Context, req modules.DomainR
 		params.Set("ForwardTo"+idx, f.ForwardTo)
 	}
 	return n.call(ctx, req.Config, "namecheap.domains.dns.setEmailForwarding", params, nil)
+}
+
+// RegisterNameserver creates a glue record (ns1.example.com → IP).
+func (n *Namecheap) RegisterNameserver(ctx context.Context, req modules.DomainRequest, host, ip string) error {
+	sld, tld := Parts(req)
+	return n.call(ctx, req.Config, "namecheap.domains.ns.create",
+		url.Values{"SLD": {sld}, "TLD": {tld}, "Nameserver": {host}, "IP": {ip}}, nil)
+}
+
+// ModifyNameserver changes the address of a glue record.
+func (n *Namecheap) ModifyNameserver(ctx context.Context, req modules.DomainRequest, host, oldIP, newIP string) error {
+	sld, tld := Parts(req)
+	return n.call(ctx, req.Config, "namecheap.domains.ns.update",
+		url.Values{"SLD": {sld}, "TLD": {tld}, "Nameserver": {host}, "OldIP": {oldIP}, "IP": {newIP}}, nil)
+}
+
+// DeleteNameserver removes a glue record.
+func (n *Namecheap) DeleteNameserver(ctx context.Context, req modules.DomainRequest, host string) error {
+	sld, tld := Parts(req)
+	return n.call(ctx, req.Config, "namecheap.domains.ns.delete",
+		url.Values{"SLD": {sld}, "TLD": {tld}, "Nameserver": {host}}, nil)
 }
 
 func defaultHost(h string) string {

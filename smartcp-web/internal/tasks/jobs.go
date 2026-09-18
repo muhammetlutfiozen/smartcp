@@ -229,6 +229,7 @@ func (s *Scheduler) generateInvoices(ctx context.Context) (Result, error) {
 func (s *Scheduler) invoiceReminders(ctx context.Context) (Result, error) {
 	today := s.svc.Today()
 	result := Result{}
+	overdue := 0
 
 	// Stage 1: due soon. Stage 2 and 3: overdue.
 	stages := []struct {
@@ -289,10 +290,37 @@ func (s *Scheduler) invoiceReminders(ctx context.Context) (Result, error) {
 			s.svc.DB.WithContext(ctx).Model(&models.Invoice{}).Where("id = ?", invoice.ID).
 				Update(stage.field, now)
 			result.Processed++
+
+			// The first overdue stage is the event; later stages are the same
+			// invoice, still unpaid.
+			if stage.field == "second_reminder_at" {
+				overdue++
+				s.svc.Notify.Client(ctx, invoice.ClientID,
+					"Faturanızın ödeme süresi geçti: "+invoice.Number,
+					fmt.Sprintf("%s %s bakiye, vade %s", invoice.Balance().StringFixed(2),
+						invoice.Currency, invoice.DueDate.Format("02.01.2006")),
+					"error", "/panel/faturalar/"+strconv.FormatUint(uint64(invoice.ID), 10))
+				s.svc.Notify.Dispatch(ctx, services.EventInvoiceOverdue, modules.Notification{
+					Title: "Fatura gecikti: " + invoice.Number,
+					Message: fmt.Sprintf("%s — %s %s, vade %s", client.DisplayName(),
+						invoice.Balance().StringFixed(2), invoice.Currency,
+						invoice.DueDate.Format("02.01.2006")),
+					Level: modules.LevelWarning,
+					URL:   s.svc.Cfg.App.URL + "/admin/faturalar/" + strconv.FormatUint(uint64(invoice.ID), 10),
+					Attributes: map[string]string{
+						"Fatura": invoice.Number, "Müşteri": client.DisplayName(),
+						"Bakiye": invoice.Balance().StringFixed(2) + " " + invoice.Currency,
+					},
+				})
+			}
 			break
 		}
 	}
 
+	if overdue > 0 {
+		s.svc.Notify.Admin(ctx, 0, fmt.Sprintf("%d fatura gecikmeye düştü", overdue),
+			"Hatırlatmalar müşterilere gönderildi.", "warning", "/admin/faturalar?status=overdue")
+	}
 	result.Message = fmt.Sprintf("%d hatırlatma gönderildi", result.Processed)
 	return result, nil
 }
@@ -469,8 +497,28 @@ func (s *Scheduler) domainExpiryNotices(ctx context.Context) (Result, error) {
 				"days_left":    days,
 				"renewal_cost": domain.Recurring.StringFixed(2),
 			})
+			// The customer sees it in the panel too; the rules decide who else
+			// hears about it.
+			s.svc.Notify.Client(ctx, domain.ClientID,
+				fmt.Sprintf("%s alan adınızın süresi %d gün içinde doluyor", domain.Name, days),
+				"Kesinti yaşamamak için yenilemeyi tamamlayın.", "warning",
+				"/panel/alan-adlari/"+strconv.FormatUint(uint64(domain.ID), 10))
+			s.svc.Notify.Dispatch(ctx, services.EventDomainExpiring, modules.Notification{
+				Title:   fmt.Sprintf("Alan adı süresi doluyor: %s (%d gün)", domain.Name, days),
+				Message: "Son kullanma: " + domain.ExpiryDate.Format("02.01.2006"),
+				Level:   modules.LevelWarning,
+				URL:     s.svc.Cfg.App.URL + "/admin/alan-adlari/" + strconv.FormatUint(uint64(domain.ID), 10),
+				Attributes: map[string]string{
+					"Alan adı": domain.Name, "Kalan gün": strconv.Itoa(days),
+				},
+			})
 			result.Processed++
 		}
+	}
+	// One line in the staff bell for the whole run, not one per domain.
+	if result.Processed > 0 {
+		s.svc.Notify.Admin(ctx, 0, fmt.Sprintf("%d alan adının süresi dolmak üzere", result.Processed),
+			"Uyarılar müşterilere gönderildi.", "warning", "/admin/alan-adlari")
 	}
 	result.Message = fmt.Sprintf("%d alan adı uyarısı gönderildi", result.Processed)
 	return result, nil
