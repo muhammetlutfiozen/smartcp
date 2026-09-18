@@ -60,6 +60,7 @@ const AdminAutomation = lazy(() => import('@/pages/admin/Automation'))
 const AdminAffiliates = lazy(() => import('@/pages/admin/Affiliates'))
 const AdminContent = lazy(() => import('@/pages/admin/Content'))
 const AdminAddons = lazy(() => import('@/pages/admin/Addons'))
+const PanelRedirect = lazy(() => import('@/pages/admin/PanelRedirect'))
 const AdminTransactions = lazy(() => import('@/pages/admin/Transactions'))
 const AdminSearch = lazy(() => import('@/pages/admin/Search'))
 const AdminProfile = lazy(() => import('@/pages/admin/Profile'))
@@ -118,6 +119,10 @@ export function App() {
         <Route path="/admin/giris" element={<RedirectIfAuthed><AdminLogin /></RedirectIfAuthed>} />
 
         {/* Client area */}
+        <Route
+          path="/panel/panel-git/:kind/:id"
+          element={<RequireAuth scope="client"><PanelRedirect /></RequireAuth>}
+        />
         <Route path="/panel" element={<RequireAuth scope="client"><ClientLayout /></RequireAuth>}>
           <Route index element={<ClientDashboard />} />
           <Route path="hizmetler" element={<ClientServices />} />
@@ -145,6 +150,11 @@ export function App() {
         </Route>
 
         {/* Admin area */}
+        {/* Opened in a new tab by the "Panele gir" links; no shell around it. */}
+        <Route
+          path="/admin/panel-git/:kind/:id"
+          element={<RequireAuth scope="admin"><PanelRedirect /></RequireAuth>}
+        />
         <Route path="/admin" element={<RequireAuth scope="admin"><AdminLayout /></RequireAuth>}>
           <Route index element={<AdminDashboard />} />
           <Route path="musteriler" element={<AdminClients />} />

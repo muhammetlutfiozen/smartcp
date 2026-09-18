@@ -69,6 +69,24 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   )
 })
 
+/** buttonClass renders the Button styling for a plain element. A real link
+ *  opened by a click is never treated as a pop-up, which a scripted
+ *  window.open after a network round-trip is — so anything that opens a new
+ *  tab from fetched data should be an anchor styled like a button. */
+export function buttonClass(
+  variant: ButtonVariant = 'primary',
+  size: ButtonSize = 'md',
+  className?: string,
+) {
+  return cn(
+    'inline-flex items-center rounded-lg font-medium transition-[filter,background-color,opacity]',
+    'whitespace-nowrap',
+    buttonVariants[variant],
+    buttonSizes[size],
+    className,
+  )
+}
+
 /* -------------------------------------------------------------------- Card */
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {

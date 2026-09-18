@@ -8,7 +8,7 @@ import { cycleLabel, status } from '@/lib/status'
 import { PageHeader } from '@/layouts/Shell'
 import { useAuth } from '@/hooks/useAuth'
 import {
-  Badge, Button, Card, CardBody, CardHeader, LoadingBlock, Modal, ProgressBar, useToast,
+  Badge, Button, Card, CardBody, CardHeader, LoadingBlock, Modal, ProgressBar, buttonClass, useToast,
 } from '@/components/ui'
 
 interface ServiceResponse {
@@ -50,24 +50,6 @@ export default function AdminServiceDetail() {
     queryKey: ['admin', 'service', id],
     queryFn: () => fetchData<ServiceResponse>(`/admin/services/${id}`),
     enabled: !!id,
-  })
-
-  // Opening the customer's panel is the everyday support action. The tab is
-  // opened before the request so the browser does not block it as a pop-up.
-  const openPanel = useMutation({
-    mutationFn: async () => {
-      const tab = window.open('', '_blank', 'noopener,noreferrer')
-      try {
-        const result = await api.post<{ url: string }>(`/admin/services/${id}/login`)
-        if (tab) tab.location.href = result.data.url
-        else window.open(result.data.url, '_blank', 'noopener,noreferrer')
-      } catch (error) {
-        tab?.close()
-        throw error
-      }
-    },
-    onError: (error) =>
-      toast.error('Panele girilemedi', error instanceof ApiError ? error.message : ''),
   })
 
   const action = useMutation({
@@ -113,15 +95,16 @@ export default function AdminServiceDetail() {
               {info.label}
             </Badge>
             {can('services.provision') && service.status === 'active' && (
-              <Button
-                variant="outline"
-                loading={openPanel.isPending}
-                onClick={() => openPanel.mutate()}
+              <a
+                href={`/admin/panel-git/hizmet/${service.id}`}
+                target="_blank"
+                rel="noopener"
+                className={buttonClass('outline')}
                 title="Müşterinin kontrol paneline giriş"
               >
                 <LogIn className="size-4" />
                 Panele gir
-              </Button>
+              </a>
             )}
           </>
         }

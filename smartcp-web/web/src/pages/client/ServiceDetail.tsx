@@ -10,7 +10,7 @@ import { cycleLabel, status } from '@/lib/status'
 import { PageHeader } from '@/layouts/Shell'
 import {
   Badge, Button, Card, CardBody, CardHeader, Field, LoadingBlock, Modal,
-  ProgressBar, Textarea, Select, useToast,
+  ProgressBar, Textarea, Select, useToast, buttonClass,
 } from '@/components/ui'
 import { AddonPanel, UpgradePanel } from '@/components/ServicePlan'
 
@@ -50,12 +50,6 @@ export default function ClientServiceDetail() {
     queryKey: ['client', 'service', id],
     queryFn: () => fetchData<ServiceResponse>(`/client/services/${id}`),
     enabled: !!id,
-  })
-
-  const openPanel = useMutation({
-    mutationFn: () => api.post<{ url: string }>(`/client/services/${id}/login`),
-    onSuccess: ({ data: result }) => window.open(result.url, '_blank', 'noopener'),
-    onError: (error) => toast.error('Panel açılamadı', describe(error)),
   })
 
   const power = useMutation({
@@ -116,10 +110,15 @@ export default function ClientServiceDetail() {
               {info.label}
             </Badge>
             {can('sso') && service.status === 'active' && (
-              <Button onClick={() => openPanel.mutate()} loading={openPanel.isPending}>
+              <a
+                href={`/panel/panel-git/musteri-hizmet/${service.id}`}
+                target="_blank"
+                rel="noopener"
+                className={buttonClass('primary')}
+              >
                 <ExternalLink className="size-4" />
                 Panele git
-              </Button>
+              </a>
             )}
           </>
         }
