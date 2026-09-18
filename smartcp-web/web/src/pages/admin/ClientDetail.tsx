@@ -1,3 +1,4 @@
+import { useTabParam } from '@/hooks/useTabParam'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -44,7 +45,7 @@ export default function AdminClientDetail() {
   const toast = useToast()
   const queryClient = useQueryClient()
   const { can } = useAuth()
-  const [tab, setTab] = useState('ozet')
+  const [tab, setTab] = useTabParam('ozet')
   const [creditOpen, setCreditOpen] = useState(false)
   const [noteOpen, setNoteOpen] = useState(false)
   const [passwordOpen, setPasswordOpen] = useState(false)

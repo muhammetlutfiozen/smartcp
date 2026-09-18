@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api, type PageMeta } from '@/lib/api'
 
@@ -14,43 +15,79 @@ export interface ListState {
   resetFilters: () => void
 }
 
-/** useListState holds the query parameters of a paginated screen. */
+// Reserved query keys; anything else in the URL is a filter.
+const PAGE = 'page'
+const SEARCH = 'q'
+const SORT = 'sort'
+const RESERVED = new Set([PAGE, SEARCH, SORT])
+
+/** useListState holds the query parameters of a paginated screen in the URL,
+ *  so a sidebar link like /admin/orders?status=pending lands on a filtered
+ *  list, the back button steps through filter changes, and a reload keeps the
+ *  operator where they were. */
 export function useListState(defaultSort = '-id'): ListState {
-  const [page, setPageValue] = useState(1)
-  const [search, setSearchValue] = useState('')
-  const [sort, setSortValue] = useState(defaultSort)
-  const [filters, setFilters] = useState<Record<string, string>>({})
+  const [params, setParams] = useSearchParams()
+
+  const page = Math.max(1, Number.parseInt(params.get(PAGE) ?? '1', 10) || 1)
+  const search = params.get(SEARCH) ?? ''
+  const sort = params.get(SORT) ?? defaultSort
+  const filters = useMemo(() => {
+    const out: Record<string, string> = {}
+    params.forEach((value, key) => {
+      if (!RESERVED.has(key) && value !== '') out[key] = value
+    })
+    return out
+  }, [params])
+
+  const update = useCallback(
+    (mutate: (next: URLSearchParams) => void) => {
+      setParams(
+        (current) => {
+          const next = new URLSearchParams(current)
+          mutate(next)
+          return next
+        },
+        { replace: true },
+      )
+    },
+    [setParams],
+  )
 
   return {
     page,
-    setPage: setPageValue,
+    setPage: (value) =>
+      update((next) => {
+        if (value <= 1) next.delete(PAGE)
+        else next.set(PAGE, String(value))
+      }),
     search,
     // Changing the query resets to the first page, otherwise the user can land
     // on an empty page of a shorter result set.
-    setSearch: (value) => {
-      setSearchValue(value)
-      setPageValue(1)
-    },
+    setSearch: (value) =>
+      update((next) => {
+        if (value === '') next.delete(SEARCH)
+        else next.set(SEARCH, value)
+        next.delete(PAGE)
+      }),
     sort,
-    setSort: (value) => {
-      setSortValue(value)
-      setPageValue(1)
-    },
+    setSort: (value) =>
+      update((next) => {
+        if (value === defaultSort) next.delete(SORT)
+        else next.set(SORT, value)
+        next.delete(PAGE)
+      }),
     filters,
-    setFilter: (key, value) => {
-      setFilters((current) => {
-        const next = { ...current }
-        if (value === '') delete next[key]
-        else next[key] = value
-        return next
-      })
-      setPageValue(1)
-    },
-    resetFilters: () => {
-      setFilters({})
-      setSearchValue('')
-      setPageValue(1)
-    },
+    setFilter: (key, value) =>
+      update((next) => {
+        if (value === '') next.delete(key)
+        else next.set(key, value)
+        next.delete(PAGE)
+      }),
+    resetFilters: () =>
+      update((next) => {
+        const keys = Array.from(next.keys())
+        for (const key of keys) next.delete(key)
+      }),
   }
 }
 

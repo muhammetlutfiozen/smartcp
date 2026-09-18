@@ -10,15 +10,114 @@ import { Button } from '@/components/ui'
 export interface NavItem {
   to: string
   label: string
-  icon: ReactNode
+  icon?: ReactNode
   end?: boolean
   badge?: number
   permission?: string
+  /** children turn the item into a collapsible group. The group opens on its
+   *  own when one of its children matches the current location, and remembers
+   *  what the user toggled. */
+  children?: NavItem[]
 }
 
 export interface NavSection {
   title?: string
   items: NavItem[]
+}
+
+const linkClass = (isActive: boolean, nested = false) =>
+  cn(
+    'flex items-center gap-2.5 rounded-lg py-2 text-sm font-medium transition-colors',
+    nested ? 'pl-9 pr-2.5' : 'px-2.5',
+    isActive
+      ? 'bg-[var(--info-bg)] text-[var(--primary)]'
+      : 'muted-text hover:bg-[var(--muted)] hover:text-[var(--fg)]',
+  )
+
+function NavBadge({ value }: { value?: number }) {
+  if (value === undefined || value <= 0) return null
+  return (
+    <span className="tabular rounded-full bg-[var(--accent)] px-1.5 py-0.5 text-2xs font-semibold text-white">
+      {value > 99 ? '99+' : value}
+    </span>
+  )
+}
+
+/** isUnder reports whether the location sits inside a link's path, including
+ *  a query-string variant of it (/admin/orders?status=pending). */
+function isUnder(pathname: string, search: string, to: string, end = false) {
+  const [path, query] = to.split('?')
+  if (query) return pathname === path && search.includes(query)
+  // An "end" link is the unfiltered list; it must not light up while a
+  // sibling's filter is active.
+  if (end) return pathname === path && search === ''
+  return pathname === path || pathname.startsWith(path + '/')
+}
+
+/** NavEntry renders one sidebar item, or a collapsible group of them. */
+function NavEntry({ item, pathname }: { item: NavItem; pathname: string }) {
+  const location = useLocation()
+  const inside = (item.children ?? []).some((child) =>
+    isUnder(pathname, location.search, child.to),
+  ) || isUnder(pathname, location.search, item.to)
+  const [open, setOpen] = useState(inside)
+
+  useEffect(() => {
+    if (inside) setOpen(true)
+  }, [inside])
+
+  if (!item.children) {
+    return (
+      <li>
+        <NavLink to={item.to} end={item.end} className={({ isActive }) => linkClass(isActive)}>
+          <span className="shrink-0" aria-hidden>
+            {item.icon}
+          </span>
+          <span className="flex-1 truncate">{item.label}</span>
+          <NavBadge value={item.badge} />
+        </NavLink>
+      </li>
+    )
+  }
+
+  const badge = item.badge ?? item.children.reduce((sum, child) => sum + (child.badge ?? 0), 0)
+
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        className={cn(linkClass(inside && !open), 'w-full text-left')}
+      >
+        <span className="shrink-0" aria-hidden>
+          {item.icon}
+        </span>
+        <span className="flex-1 truncate">{item.label}</span>
+        {!open && <NavBadge value={badge} />}
+        <ChevronDown
+          className={cn('size-4 shrink-0 transition-transform', open ? 'rotate-180' : '')}
+          aria-hidden
+        />
+      </button>
+      {open && (
+        <ul className="mt-0.5 space-y-0.5">
+          {item.children.map((child) => (
+            <li key={child.to}>
+              <NavLink
+                to={child.to}
+                end={child.end}
+                className={() => linkClass(isUnder(pathname, location.search, child.to, child.end), true)}
+              >
+                <span className="flex-1 truncate">{child.label}</span>
+                <NavBadge value={child.badge} />
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  )
 }
 
 /** Shell is the application chrome both areas share: a collapsible sidebar,
@@ -45,10 +144,18 @@ export function Shell({
     setSidebarOpen(false)
   }, [location.pathname])
 
+  const allowed = (item: NavItem): NavItem | null => {
+    if (item.permission && !can(item.permission)) return null
+    if (!item.children) return item
+    const children = item.children.map(allowed).filter((child): child is NavItem => child !== null)
+    // A group whose every child is hidden has nothing to offer.
+    if (children.length === 0) return null
+    return { ...item, children }
+  }
   const visible = sections
     .map((section) => ({
       ...section,
-      items: section.items.filter((item) => !item.permission || can(item.permission)),
+      items: section.items.map(allowed).filter((item): item is NavItem => item !== null),
     }))
     .filter((section) => section.items.length > 0)
 
@@ -98,30 +205,7 @@ export function Shell({
               {section.title && <p className="data-label mb-1.5 px-2">{section.title}</p>}
               <ul className="space-y-0.5">
                 {(section.items ?? []).map((item) => (
-                  <li key={item.to}>
-                    <NavLink
-                      to={item.to}
-                      end={item.end}
-                      className={({ isActive }) =>
-                        cn(
-                          'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
-                          isActive
-                            ? 'bg-[var(--info-bg)] text-[var(--primary)]'
-                            : 'muted-text hover:bg-[var(--muted)] hover:text-[var(--fg)]',
-                        )
-                      }
-                    >
-                      <span className="shrink-0" aria-hidden>
-                        {item.icon}
-                      </span>
-                      <span className="flex-1 truncate">{item.label}</span>
-                      {item.badge !== undefined && item.badge > 0 && (
-                        <span className="tabular rounded-full bg-[var(--accent)] px-1.5 py-0.5 text-2xs font-semibold text-white">
-                          {item.badge > 99 ? '99+' : item.badge}
-                        </span>
-                      )}
-                    </NavLink>
-                  </li>
+                  <NavEntry key={item.to} item={item} pathname={location.pathname} />
                 ))}
               </ul>
             </div>

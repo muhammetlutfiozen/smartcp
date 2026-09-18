@@ -7,6 +7,7 @@ import {
 import { fetchData } from '@/lib/api'
 import { money, number, percent } from '@/lib/format'
 import { PageHeader } from '@/layouts/Shell'
+import { useTabParam } from '@/hooks/useTabParam'
 import { useTheme } from '@/hooks/useTheme'
 import { Card, CardBody, Field, Input, LoadingBlock, Tabs } from '@/components/ui'
 
@@ -15,7 +16,7 @@ import { Card, CardBody, Field, Input, LoadingBlock, Tabs } from '@/components/u
 const SERIES = ['#2563EB', '#EA580C', '#22C55E', '#8B5CF6', '#06B6D4', '#F59E0B']
 
 export default function AdminReports() {
-  const [tab, setTab] = useState('gelir')
+  const [tab, setTab] = useTabParam('gelir')
   const today = new Date().toISOString().slice(0, 10)
   const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10)
   const [from, setFrom] = useState(monthAgo)

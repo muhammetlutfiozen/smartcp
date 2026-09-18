@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useTabParam } from '@/hooks/useTabParam'
 import { useNavigate } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import { PageHeader } from '@/layouts/Shell'
@@ -27,7 +27,7 @@ interface Client {
 
 export default function AdminClients() {
   const { can } = useAuth()
-  const [tab, setTab] = useState('musteriler')
+  const [tab, setTab] = useTabParam('clients')
 
   return (
     <>
@@ -35,20 +35,20 @@ export default function AdminClients() {
         title="Müşteriler"
         description="Tüm müşteri hesapları ve indirim grupları."
         actions={
-          tab === 'musteriler' &&
+          tab === 'clients' &&
           can('clients.create') && <NewClientButton />
         }
       />
       <Card>
         <Tabs
           tabs={[
-            { id: 'musteriler', label: 'Müşteriler' },
+            { id: 'clients', label: 'Müşteriler' },
             { id: 'groups', label: 'Müşteri grupları' },
           ]}
           active={tab}
           onChange={setTab}
         />
-        {tab === 'musteriler' ? <ClientList /> : <ClientGroupsPanel />}
+        {tab === 'clients' ? <ClientList /> : <ClientGroupsPanel />}
       </Card>
     </>
   )

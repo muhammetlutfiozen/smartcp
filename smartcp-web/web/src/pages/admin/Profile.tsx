@@ -1,3 +1,4 @@
+import { useTabParam } from '@/hooks/useTabParam'
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { LogOut, Monitor, Save, ShieldCheck, ShieldOff } from 'lucide-react'
@@ -55,7 +56,7 @@ interface TwoFactorSetup {
 }
 
 export default function AdminProfile() {
-  const [tab, setTab] = useState('profil')
+  const [tab, setTab] = useTabParam('profil')
 
   return (
     <>

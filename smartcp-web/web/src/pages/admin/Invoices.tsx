@@ -1,3 +1,4 @@
+import { useTabParam } from '@/hooks/useTabParam'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus, Trash2 } from 'lucide-react'
@@ -26,7 +27,7 @@ interface Invoice {
 }
 
 export default function AdminInvoices() {
-  const [tab, setTab] = useState('invoices')
+  const [tab, setTab] = useTabParam('invoices')
 
   return (
     <>

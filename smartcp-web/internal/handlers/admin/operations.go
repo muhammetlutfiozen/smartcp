@@ -27,6 +27,11 @@ func (h *Handler) Services(w http.ResponseWriter, r *http.Request) {
 	if due := page.Filter("due_days"); due != "" {
 		q = q.Where("next_due_date <= ?", h.svc.Today().AddDate(0, 0, parseInt(due, 7)))
 	}
+	// The sidebar groups services the way WHMCS does, by product group.
+	if group := page.Filter("group_id"); group != "" {
+		q = q.Where("product_id IN (?)",
+			h.svc.DB.Model(&models.Product{}).Select("id").Where("group_id = ?", group))
+	}
 
 	var total int64
 	if err := q.Count(&total).Error; err != nil {

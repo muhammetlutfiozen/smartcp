@@ -59,7 +59,7 @@ export default function AdminTools() {
   const { can } = useAuth()
   const canExport = can('tools.export')
   const canMail = can('tools.mass_mail')
-  const [tab, setTab] = useState(canExport ? 'disa-aktarim' : 'toplu-eposta')
+  const [tab, setTab] = useState(canExport ? 'exports' : 'mass-mail')
 
   return (
     <>
@@ -70,14 +70,14 @@ export default function AdminTools() {
       <Card>
         <Tabs
           tabs={[
-            ...(canExport ? [{ id: 'disa-aktarim', label: 'Dışa aktarım' }] : []),
-            ...(canMail ? [{ id: 'toplu-eposta', label: 'Toplu e-posta' }] : []),
+            ...(canExport ? [{ id: 'exports', label: 'Dışa aktarım' }] : []),
+            ...(canMail ? [{ id: 'mass-mail', label: 'Toplu e-posta' }] : []),
           ]}
           active={tab}
           onChange={setTab}
         />
-        {tab === 'disa-aktarim' && canExport && <ExportPanel />}
-        {tab === 'toplu-eposta' && canMail && <CampaignPanel />}
+        {tab === 'exports' && canExport && <ExportPanel />}
+        {tab === 'mass-mail' && canMail && <CampaignPanel />}
       </Card>
     </>
   )

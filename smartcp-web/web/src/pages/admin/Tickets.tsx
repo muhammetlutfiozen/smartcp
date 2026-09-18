@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useTabParam } from '@/hooks/useTabParam'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { fetchData } from '@/lib/api'
@@ -24,7 +24,7 @@ interface Ticket {
 }
 
 export default function AdminTickets() {
-  const [tab, setTab] = useState('talepler')
+  const [tab, setTab] = useTabParam('tickets')
 
   return (
     <>
@@ -35,18 +35,18 @@ export default function AdminTickets() {
       <Card>
         <Tabs
           tabs={[
-            { id: 'talepler', label: 'Talepler' },
+            { id: 'tickets', label: 'Talepler' },
             { id: 'departments', label: 'Departmanlar' },
-            { id: 'yanit', label: 'Hazır yanıtlar' },
-            { id: 'yukseltme', label: 'Yükseltme kuralları' },
+            { id: 'replies', label: 'Hazır yanıtlar' },
+            { id: 'escalations', label: 'Yükseltme kuralları' },
           ]}
           active={tab}
           onChange={setTab}
         />
-        {tab === 'talepler' && <TicketList />}
+        {tab === 'tickets' && <TicketList />}
         {tab === 'departments' && <DepartmentsPanel />}
-        {tab === 'yanit' && <RepliesPanel />}
-        {tab === 'yukseltme' && <EscalationPanel />}
+        {tab === 'replies' && <RepliesPanel />}
+        {tab === 'escalations' && <EscalationPanel />}
       </Card>
     </>
   )
@@ -156,7 +156,8 @@ function TicketList() {
               onChange={(event) => state.setFilter('status', event.target.value)}
             >
               <option value="">Tüm talepler</option>
-              <option value="open">Sadece açık</option>
+              <option value="active">Sadece aktif (kapalı olmayan)</option>
+              <option value="open">Açık</option>
               <option value="customer_reply">Müşteri yanıtı</option>
               <option value="answered">Yanıtlandı</option>
               <option value="in_progress">İşlemde</option>

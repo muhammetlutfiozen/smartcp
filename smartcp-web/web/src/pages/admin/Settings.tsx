@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Save, Mail, Users, ShieldCheck, Plus, Eye, Trash2 } from 'lucide-react'
 import { api, fetchData, ApiError } from '@/lib/api'
 import { PageHeader } from '@/layouts/Shell'
+import { useTabParam } from '@/hooks/useTabParam'
 import { useAuth } from '@/hooks/useAuth'
 import {
   Badge, Button, Card, CardBody, Checkbox, Field, Input, LoadingBlock,
@@ -69,7 +70,7 @@ const BOOLEAN_KEYS = new Set([
 ])
 
 export default function AdminSettings() {
-  const [tab, setTab] = useState('general')
+  const [tab, setTab] = useTabParam('general')
 
   return (
     <>
@@ -79,7 +80,7 @@ export default function AdminSettings() {
           tabs={[
             { id: 'general', label: 'Sistem ayarları' },
             { id: 'email', label: 'E-posta şablonları' },
-            { id: 'bildirim', label: 'Bildirim kuralları' },
+            { id: 'notifications', label: 'Bildirim kuralları' },
             { id: 'fields', label: 'Özel alanlar' },
             { id: 'staff', label: 'Personel ve roller' },
             { id: 'api', label: 'API anahtarları' },
@@ -90,7 +91,7 @@ export default function AdminSettings() {
         />
         {tab === 'general' && <SystemSettings />}
         {tab === 'email' && <EmailTemplates />}
-        {tab === 'bildirim' && <NotificationRulesPanel />}
+        {tab === 'notifications' && <NotificationRulesPanel />}
         {tab === 'fields' && <CustomFieldsPanel />}
         {tab === 'staff' && <StaffPanel />}
         {tab === 'api' && <APICredentialsPanel />}

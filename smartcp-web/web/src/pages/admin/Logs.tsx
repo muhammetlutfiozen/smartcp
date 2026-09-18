@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { PageHeader } from '@/layouts/Shell'
+import { useTabParam } from '@/hooks/useTabParam'
 import { DataTable, type Column } from '@/components/DataTable'
 import { useList, useListState } from '@/hooks/useList'
 import { Badge, Card, Input, Modal, Select, Tabs } from '@/components/ui'
@@ -37,7 +38,7 @@ interface EmailRow {
 }
 
 export default function AdminLogs() {
-  const [tab, setTab] = useState('islem')
+  const [tab, setTab] = useTabParam('islem')
 
   return (
     <>

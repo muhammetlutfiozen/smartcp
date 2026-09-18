@@ -9,6 +9,7 @@ import (
 
 	"gorm.io/gorm"
 
+	"github.com/smartcp/smartcp/internal/auth"
 	"github.com/smartcp/smartcp/internal/httpx"
 	"github.com/smartcp/smartcp/internal/models"
 	"github.com/smartcp/smartcp/internal/modules"
@@ -323,7 +324,8 @@ func (s *TicketService) List(ctx context.Context, page httpx.Page, clientID uint
 		q = q.Where("subject LIKE ? OR number LIKE ? OR message LIKE ?", term, term, term)
 	}
 	if status := page.Filter("status"); status != "" {
-		if status == "open" {
+		if status == "active" {
+			// Everything staff still owe a reply or a decision on.
 			q = q.Where("status <> ?", models.TicketClosed)
 		} else {
 			q = q.Where("status = ?", status)
@@ -336,9 +338,15 @@ func (s *TicketService) List(ctx context.Context, page httpx.Page, clientID uint
 		q = q.Where("priority = ?", priority)
 	}
 	if assigned := page.Filter("assigned_to"); assigned != "" {
-		if assigned == "unassigned" {
+		switch assigned {
+		case "unassigned":
 			q = q.Where("assigned_to IS NULL")
-		} else {
+		case "me":
+			// The signed-in staff member's own queue.
+			if actor := auth.FromContext(ctx); actor != nil && actor.Scope == auth.ScopeAdmin {
+				q = q.Where("assigned_to = ?", actor.ID)
+			}
+		default:
 			q = q.Where("assigned_to = ?", assigned)
 		}
 	}

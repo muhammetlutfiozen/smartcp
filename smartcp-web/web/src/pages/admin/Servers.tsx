@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Plug, HardDrive, Package, LogIn } from 'lucide-react'
 import { api, fetchData, ApiError } from '@/lib/api'
 import { PageHeader } from '@/layouts/Shell'
+import { useTabParam } from '@/hooks/useTabParam'
 import { useAuth } from '@/hooks/useAuth'
 import {
   Badge, Button, Card, CardBody, Checkbox, Field, Input, LoadingBlock, Modal,
@@ -36,7 +37,7 @@ interface ModuleMeta {
 }
 
 export default function AdminServers() {
-  const [tab, setTab] = useState('servers')
+  const [tab, setTab] = useTabParam('servers')
 
   return (
     <>

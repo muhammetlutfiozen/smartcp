@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { api, fetchData, ApiError } from '@/lib/api'
 import { PageHeader } from '@/layouts/Shell'
+import { useTabParam } from '@/hooks/useTabParam'
 import { useAuth } from '@/hooks/useAuth'
 import { cn } from '@/lib/cn'
 import {
@@ -52,7 +53,7 @@ const KINDS = [
 export default function AdminModules() {
   const toast = useToast()
   const queryClient = useQueryClient()
-  const [kind, setKind] = useState('server')
+  const [kind, setKind] = useTabParam('server')
   const [editing, setEditing] = useState<ModuleView | null>(null)
   const { can } = useAuth()
 

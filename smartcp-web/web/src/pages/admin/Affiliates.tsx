@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError } from '@/lib/api'
 import { PageHeader } from '@/layouts/Shell'
+import { useTabParam } from '@/hooks/useTabParam'
 import { DataTable, type Column } from '@/components/DataTable'
 import { useList, useListState } from '@/hooks/useList'
 import { Badge, Button, Card, Modal, Tabs, useToast } from '@/components/ui'
@@ -30,7 +31,7 @@ interface Withdrawal {
 }
 
 export default function AdminAffiliates() {
-  const [tab, setTab] = useState('ortaklar')
+  const [tab, setTab] = useTabParam('ortaklar')
 
   return (
     <>

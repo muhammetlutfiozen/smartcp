@@ -3,6 +3,7 @@ import { Plus, BookOpen, Megaphone, AlertTriangle, Download } from 'lucide-react
 import { useCollection } from '@/hooks/useCollection'
 import { SiteContentPanel } from './SiteContent'
 import { PageHeader } from '@/layouts/Shell'
+import { useTabParam } from '@/hooks/useTabParam'
 import { date } from '@/lib/format'
 import {
   Badge, Button, Card, CardBody, Checkbox, Field, Input, LoadingBlock, Modal,
@@ -10,7 +11,7 @@ import {
 } from '@/components/ui'
 
 export default function AdminContent() {
-  const [tab, setTab] = useState('site')
+  const [tab, setTab] = useTabParam('site')
 
   return (
     <>
@@ -22,21 +23,21 @@ export default function AdminContent() {
         <Tabs
           tabs={[
             { id: 'site', label: 'Tanıtım sayfası' },
-            { id: 'bilgi', label: 'Bilgi bankası' },
-            { id: 'kategori', label: 'BB kategorileri' },
-            { id: 'duyuru', label: 'Duyurular' },
-            { id: 'ag', label: 'Ağ bildirimleri' },
-            { id: 'indirme', label: 'İndirmeler' },
+            { id: 'knowledgebase', label: 'Bilgi bankası' },
+            { id: 'categories', label: 'BB kategorileri' },
+            { id: 'announcements', label: 'Duyurular' },
+            { id: 'network', label: 'Ağ bildirimleri' },
+            { id: 'downloads', label: 'İndirmeler' },
           ]}
           active={tab}
           onChange={setTab}
         />
         {tab === 'site' && <SiteContentPanel />}
-        {tab === 'bilgi' && <KnowledgebasePanel />}
-        {tab === 'kategori' && <KBCategoryPanel />}
-        {tab === 'duyuru' && <AnnouncementPanel />}
-        {tab === 'ag' && <NetworkPanel />}
-        {tab === 'indirme' && <DownloadPanel />}
+        {tab === 'knowledgebase' && <KnowledgebasePanel />}
+        {tab === 'categories' && <KBCategoryPanel />}
+        {tab === 'announcements' && <AnnouncementPanel />}
+        {tab === 'network' && <NetworkPanel />}
+        {tab === 'downloads' && <DownloadPanel />}
       </Card>
     </>
   )

@@ -1,3 +1,4 @@
+import { useTabParam } from '@/hooks/useTabParam'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -25,7 +26,7 @@ interface Service {
 }
 
 export default function AdminServices() {
-  const [tab, setTab] = useState('services')
+  const [tab, setTab] = useTabParam('services')
   const queue = useQuery({
     queryKey: ['admin', 'module-queue'],
     queryFn: () => fetchData<QueueEntry[]>('/admin/module-queue', { per_page: 100 }),
@@ -50,15 +51,15 @@ export default function AdminServices() {
         <Tabs
           tabs={[
             { id: 'services', label: 'Hizmetler' },
-            { id: 'iptaller', label: 'İptal talepleri', badge: pendingCancellations },
-            { id: 'kuyruk', label: 'Modül kuyruğu', badge: openQueue },
+            { id: 'cancellations', label: 'İptal talepleri', badge: pendingCancellations },
+            { id: 'queue', label: 'Modül kuyruğu', badge: openQueue },
           ]}
           active={tab}
           onChange={setTab}
         />
         {tab === 'services' && <ServiceList />}
-        {tab === 'iptaller' && <CancellationList />}
-        {tab === 'kuyruk' && <ModuleQueueList />}
+        {tab === 'cancellations' && <CancellationList />}
+        {tab === 'queue' && <ModuleQueueList />}
       </Card>
     </>
   )

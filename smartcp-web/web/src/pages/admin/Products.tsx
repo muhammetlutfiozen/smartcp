@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Package, Trash2 } from 'lucide-react'
 import { api, fetchData, ApiError } from '@/lib/api'
 import { PageHeader } from '@/layouts/Shell'
+import { useTabParam } from '@/hooks/useTabParam'
 import { DataTable, type Column } from '@/components/DataTable'
 import { useList, useListState } from '@/hooks/useList'
 import { useAuth } from '@/hooks/useAuth'
@@ -36,7 +37,7 @@ interface Group {
 }
 
 export default function AdminProducts() {
-  const [tab, setTab] = useState('products')
+  const [tab, setTab] = useTabParam('products')
 
   return (
     <>
@@ -50,9 +51,9 @@ export default function AdminProducts() {
             { id: 'products', label: 'Ürünler' },
             { id: 'groups', label: 'Ürün grupları' },
             { id: 'options', label: 'Yapılandırılabilir seçenekler' },
-            { id: 'ekler', label: 'Ek hizmetler' },
+            { id: 'addons', label: 'Ek hizmetler' },
             { id: 'promotions', label: 'Promosyonlar' },
-            { id: 'alanadi', label: 'Alan adı uzantıları' },
+            { id: 'tlds', label: 'Alan adı uzantıları' },
           ]}
           active={tab}
           onChange={setTab}
@@ -60,9 +61,9 @@ export default function AdminProducts() {
         {tab === 'products' && <ProductList />}
         {tab === 'groups' && <GroupList />}
         {tab === 'options' && <ConfigOptionsPanel />}
-        {tab === 'ekler' && <AddonsPanel />}
+        {tab === 'addons' && <AddonsPanel />}
         {tab === 'promotions' && <PromotionsPanel />}
-        {tab === 'alanadi' && <TLDsPanel />}
+        {tab === 'tlds' && <TLDsPanel />}
       </Card>
     </>
   )

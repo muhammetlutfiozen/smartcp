@@ -4,6 +4,7 @@ import { Play, PlayCircle, CheckCircle2, XCircle } from 'lucide-react'
 import { api, fetchData, ApiError } from '@/lib/api'
 import { dateTime, relative } from '@/lib/format'
 import { PageHeader } from '@/layouts/Shell'
+import { useTabParam } from '@/hooks/useTabParam'
 import { useAuth } from '@/hooks/useAuth'
 import { DataTable, type Column } from '@/components/DataTable'
 import {
@@ -27,7 +28,7 @@ interface TaskStatus {
 }
 
 export default function AdminAutomation() {
-  const [tab, setTab] = useState('gorevler')
+  const [tab, setTab] = useTabParam('tasks')
 
   return (
     <>
@@ -38,7 +39,7 @@ export default function AdminAutomation() {
       <Card className="mb-6">
         <Tabs
           tabs={[
-            { id: 'gorevler', label: 'Görevler' },
+            { id: 'tasks', label: 'Görevler' },
             { id: 'history', label: 'Çalışma geçmişi' },
           ]}
           active={tab}
@@ -46,7 +47,7 @@ export default function AdminAutomation() {
         />
         {tab === 'history' && <RunHistory />}
       </Card>
-      {tab === 'gorevler' && <TaskGrid />}
+      {tab === 'tasks' && <TaskGrid />}
     </>
   )
 }
