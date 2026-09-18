@@ -251,7 +251,7 @@ export default function AdminDashboard() {
                 </li>
               )
             })}
-            {data.recent_orders.length === 0 && (
+            {(data.recent_orders ?? []).length === 0 && (
               <li className="muted-text px-5 py-6 text-center text-sm">Henüz sipariş yok.</li>
             )}
           </ul>
@@ -288,7 +288,7 @@ export default function AdminDashboard() {
                 </li>
               )
             })}
-            {data.recent_tickets.length === 0 && (
+            {(data.recent_tickets ?? []).length === 0 && (
               <li className="muted-text px-5 py-6 text-center text-sm">Açık talep yok. 🎉</li>
             )}
           </ul>
@@ -316,7 +316,7 @@ export default function AdminDashboard() {
                 </Link>
               </li>
             ))}
-            {data.overdue_invoices.length === 0 && (
+            {(data.overdue_invoices ?? []).length === 0 && (
               <li className="muted-text px-5 py-6 text-center text-sm">Gecikmiş fatura yok.</li>
             )}
           </ul>
@@ -346,7 +346,7 @@ export default function AdminDashboard() {
                 </Badge>
               </li>
             ))}
-            {data.server_health.length === 0 && (
+            {(data.server_health ?? []).length === 0 && (
               <li className="muted-text px-5 py-6 text-center text-sm">
                 Henüz sunucu tanımlanmamış.
               </li>
@@ -355,7 +355,7 @@ export default function AdminDashboard() {
         </Card>
       </div>
 
-      {data.expiring_domains.length > 0 && (
+      {(data.expiring_domains ?? []).length > 0 && (
         <Card className="mt-6">
           <CardHeader title="Yakında süresi dolacak alan adları" />
           <ul className="divide-y divide-[var(--border)]">

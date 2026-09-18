@@ -150,13 +150,13 @@ export default function ClientAffiliate() {
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader title="Komisyonlar" />
-          {data.commissions.length === 0 ? (
+          {(data.commissions ?? []).length === 0 ? (
             <CardBody>
               <p className="muted-text text-sm">Henüz komisyon kaydı yok.</p>
             </CardBody>
           ) : (
             <ul className="divide-y divide-[var(--border)]">
-              {data.commissions.slice(0, 10).map((commission) => (
+              {(data.commissions ?? []).slice(0, 10).map((commission) => (
                 <li key={commission.id} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm">{commission.description}</p>
@@ -178,7 +178,7 @@ export default function ClientAffiliate() {
 
         <Card>
           <CardHeader title="Ödeme talepleri" />
-          {data.withdrawals.length === 0 ? (
+          {(data.withdrawals ?? []).length === 0 ? (
             <CardBody>
               <p className="muted-text text-sm">Henüz ödeme talebiniz yok.</p>
             </CardBody>

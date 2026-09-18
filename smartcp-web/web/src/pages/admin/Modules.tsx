@@ -31,9 +31,9 @@ interface ModuleView {
   version: string
   author: string
   description: string
-  fields: ModuleField[]
-  capabilities: string[]
-  whmcs_equivalent?: string[]
+  fields: ModuleField[] | null
+  capabilities: string[] | null
+  whmcs_equivalent?: string[] | null
   configured: boolean
   active: boolean
   test_mode: boolean
@@ -216,16 +216,16 @@ function ModuleCard({
 
       <p className="muted-text mt-2 line-clamp-3 flex-1 text-sm">{module.description}</p>
 
-      {module.whmcs_equivalent && module.whmcs_equivalent.filter(Boolean).length > 0 && (
+      {(module.whmcs_equivalent ?? []).filter(Boolean).length > 0 && (
         <p className="muted-text mt-3 text-xs">
           WHMCS karşılığı:{' '}
-          <span className="font-mono">{module.whmcs_equivalent.filter(Boolean).join(', ')}</span>
+          <span className="font-mono">{(module.whmcs_equivalent ?? []).filter(Boolean).join(', ')}</span>
         </p>
       )}
 
-      {module.capabilities.length > 0 && (
+      {(module.capabilities ?? []).length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1">
-          {module.capabilities.slice(0, 4).map((capability) => (
+          {(module.capabilities ?? []).slice(0, 4).map((capability) => (
             <span
               key={capability}
               className="rounded bg-[var(--muted)] px-1.5 py-0.5 font-mono text-2xs"
@@ -233,8 +233,8 @@ function ModuleCard({
               {capability}
             </span>
           ))}
-          {module.capabilities.length > 4 && (
-            <span className="muted-text text-2xs">+{module.capabilities.length - 4}</span>
+          {(module.capabilities ?? []).length > 4 && (
+            <span className="muted-text text-2xs">+{(module.capabilities ?? []).length - 4}</span>
           )}
         </div>
       )}
@@ -292,7 +292,7 @@ function ModuleModal({
   // Seed the form the first time a module opens.
   if (module && initialised !== module.name) {
     const seeded: Record<string, string | boolean> = {}
-    for (const field of module.fields) {
+    for (const field of module.fields ?? []) {
       const stored = module.settings?.[field.name]
       seeded[field.name] =
         field.type === 'checkbox'

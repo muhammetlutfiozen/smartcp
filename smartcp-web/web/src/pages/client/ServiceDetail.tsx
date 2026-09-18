@@ -186,7 +186,7 @@ export default function ClientServiceDetail() {
 
           <Card>
             <CardHeader title="Bu hizmete ait faturalar" />
-            {data.invoices.length === 0 ? (
+            {(data.invoices ?? []).length === 0 ? (
               <CardBody>
                 <p className="muted-text text-sm">Henüz fatura yok.</p>
               </CardBody>

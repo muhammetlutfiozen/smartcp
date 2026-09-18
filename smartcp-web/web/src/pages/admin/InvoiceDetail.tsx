@@ -297,7 +297,7 @@ export default function AdminInvoiceDetail() {
 
           <Card>
             <CardHeader title="Ödeme işlemleri" />
-            {invoice.transactions.length === 0 ? (
+            {(invoice.transactions ?? []).length === 0 ? (
               <CardBody>
                 <p className="muted-text text-sm">Henüz ödeme yok.</p>
               </CardBody>

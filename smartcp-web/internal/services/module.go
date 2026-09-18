@@ -33,6 +33,14 @@ func (s *ModuleService) Catalogue(ctx context.Context, kind modules.Kind) ([]Mod
 	out := make([]ModuleView, 0, len(metas))
 
 	for _, meta := range metas {
+		// Modules that declare no capabilities or fields leave the slices nil,
+		// which encodes as null and has crashed the panel on .length before.
+		if meta.Capabilities == nil {
+			meta.Capabilities = []string{}
+		}
+		if meta.Fields == nil {
+			meta.Fields = []modules.Field{}
+		}
 		view := ModuleView{Meta: meta}
 		switch kind {
 		case modules.KindGateway:

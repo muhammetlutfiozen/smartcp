@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   LayoutDashboard, Server, Globe, Receipt, LifeBuoy, ShoppingBag,
@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Shell, type NavSection } from './Shell'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { NotificationBell } from '@/components/NotificationBell'
 import { useCart } from '@/hooks/useCart'
 import { fetchData } from '@/lib/api'
@@ -23,6 +24,7 @@ interface Summary {
 }
 
 export function ClientLayout() {
+  const location = useLocation()
   const { client } = useAuth()
 
   const { data } = useQuery({
@@ -96,7 +98,9 @@ export function ClientLayout() {
         </div>
       }
     >
-      <Outlet />
+      <ErrorBoundary resetKey={location.pathname}>
+        <Outlet />
+      </ErrorBoundary>
     </Shell>
   )
 }

@@ -60,7 +60,7 @@ export default function ClientDomainDetail() {
 
   const { domain, capabilities } = data
   const info = status('domain', domain.status)
-  const can = (capability: string) => capabilities.includes(capability)
+  const can = (capability: string) => (capabilities ?? []).includes(capability)
 
   const tabs = [
     { id: 'genel', label: 'Genel' },

@@ -177,7 +177,7 @@ export default function ClientInvoiceDetail() {
             )}
           </div>
 
-          {invoice.transactions.length > 0 && (
+          {(invoice.transactions ?? []).length > 0 && (
             <div className="border-t border-[var(--border)] px-5 py-4">
               <h3 className="data-label mb-2">Ödemeler</h3>
               <ul className="space-y-1.5">

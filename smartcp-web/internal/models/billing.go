@@ -85,8 +85,8 @@ type Invoice struct {
 	LegacyID      uint   `gorm:"index" json:"legacy_id,omitempty"`
 
 	Client       *Client       `gorm:"foreignKey:ClientID" json:"client,omitempty"`
-	Items        []InvoiceItem `gorm:"foreignKey:InvoiceID" json:"items,omitempty"`
-	Transactions []Transaction `gorm:"foreignKey:InvoiceID" json:"transactions,omitempty"`
+	Items        []InvoiceItem `gorm:"foreignKey:InvoiceID" json:"items"`
+	Transactions []Transaction `gorm:"foreignKey:InvoiceID" json:"transactions"`
 }
 
 // TableName pins the table name.

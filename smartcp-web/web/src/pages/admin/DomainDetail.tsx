@@ -115,7 +115,7 @@ export default function AdminDomainDetail() {
   }
 
   const info = status('domain', form.status)
-  const can_ = (capability: string) => data.capabilities.includes(capability)
+  const can_ = (capability: string) => (data.capabilities ?? []).includes(capability)
   const manage = can('domains.register')
 
   const setNameserver = (index: number, value: string) => {

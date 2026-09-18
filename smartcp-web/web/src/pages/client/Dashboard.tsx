@@ -50,7 +50,7 @@ export default function ClientDashboard() {
   }
 
   const { summary } = data
-  const hasOverdue = data.unpaid_invoices.some((invoice) => (daysUntil(invoice.due_date) ?? 1) < 0)
+  const hasOverdue = (data.unpaid_invoices ?? []).some((invoice) => (daysUntil(invoice.due_date) ?? 1) < 0)
 
   return (
     <>
@@ -115,7 +115,7 @@ export default function ClientDashboard() {
               </Link>
             }
           />
-          {data.services.length === 0 ? (
+          {(data.services ?? []).length === 0 ? (
             <EmptyState
               icon={<Server className="size-5" />}
               title="Henüz hizmetiniz yok"
@@ -158,7 +158,7 @@ export default function ClientDashboard() {
         <div className="space-y-6">
           <Card>
             <CardHeader title="Ödenmemiş faturalar" />
-            {data.unpaid_invoices.length === 0 ? (
+            {(data.unpaid_invoices ?? []).length === 0 ? (
               <CardBody>
                 <p className="muted-text text-sm">Bekleyen ödemeniz yok. 🎉</p>
               </CardBody>
@@ -199,7 +199,7 @@ export default function ClientDashboard() {
 
           <Card>
             <CardHeader title="Duyurular" />
-            {data.announcements.length === 0 ? (
+            {(data.announcements ?? []).length === 0 ? (
               <CardBody>
                 <p className="muted-text text-sm">Yeni duyuru yok.</p>
               </CardBody>
@@ -220,7 +220,7 @@ export default function ClientDashboard() {
         </div>
       </div>
 
-      {data.domains.length > 0 && (
+      {(data.domains ?? []).length > 0 && (
         <Card className="mt-6">
           <CardHeader
             title="Alan adlarım"

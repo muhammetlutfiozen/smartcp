@@ -1,4 +1,4 @@
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   LayoutDashboard, Users, Server, Globe, Receipt, ShoppingCart, LifeBuoy,
@@ -7,6 +7,7 @@ import {
   Key, Kanban, FileBarChart, Puzzle,
 } from 'lucide-react'
 import { Shell, type NavSection } from './Shell'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { useAddonPages } from '@/pages/admin/Addons'
 import { NotificationBell } from '@/components/NotificationBell'
 import { fetchData } from '@/lib/api'
@@ -31,6 +32,7 @@ interface DashboardCounts {
 
 export function AdminLayout() {
   const navigate = useNavigate()
+  const location = useLocation()
 
   const { data } = useQuery({
     queryKey: ['admin', 'sidebar-counts'],
@@ -136,7 +138,9 @@ export function AdminLayout() {
         </div>
       }
     >
-      <Outlet />
+      <ErrorBoundary resetKey={location.pathname}>
+        <Outlet />
+      </ErrorBoundary>
     </Shell>
   )
 }
