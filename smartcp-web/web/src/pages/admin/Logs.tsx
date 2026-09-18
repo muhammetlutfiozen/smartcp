@@ -5,6 +5,7 @@ import { DataTable, type Column } from '@/components/DataTable'
 import { useList, useListState } from '@/hooks/useList'
 import { Badge, Card, Input, Modal, Select, Tabs } from '@/components/ui'
 import { dateTime } from '@/lib/format'
+import { t } from '@/i18n'
 
 interface ActivityRow {
   id: number
@@ -38,24 +39,26 @@ interface EmailRow {
 }
 
 export default function AdminLogs() {
-  const [tab, setTab] = useTabParam('islem')
+  const [tab, setTab] = useTabParam('activity')
 
   return (
     <>
-      <PageHeader title="Günlükler" description="Sistem, modül ve e-posta kayıtları." />
+      <PageHeader title={t('Günlükler')} description={t('Sistem, modül ve e-posta kayıtları.')} />
       <Card>
         <Tabs
           tabs={[
-            { id: 'islem', label: 'İşlem günlüğü' },
-            { id: 'modul', label: 'Modül çağrıları' },
-            { id: 'email', label: 'E-posta' },
+            { id: 'activity', label: t('İşlem günlüğü') },
+            { id: 'modules', label: t('Modül çağrıları') },
+            { id: 'email', label: t('E-posta') },
+            { id: 'logins', label: t('Girişler') },
           ]}
           active={tab}
           onChange={setTab}
         />
-        {tab === 'islem' && <ActivityLog />}
-        {tab === 'modul' && <ModuleLog />}
+        {tab === 'activity' && <ActivityLog />}
+        {tab === 'modules' && <ModuleLog />}
         {tab === 'email' && <EmailLog />}
+        {tab === 'logins' && <LoginLog />}
       </Card>
     </>
   )
@@ -68,22 +71,22 @@ function ActivityLog() {
   const columns: Column<ActivityRow>[] = [
     {
       key: 'date',
-      header: 'Zaman',
+      header: t('Zaman'),
       render: (row) => <span className="tabular text-sm">{dateTime(row.date)}</span>,
     },
     {
       key: 'actor',
-      header: 'Kim',
-      render: (row) => <span className="text-sm">{row.actor || 'Sistem'}</span>,
+      header: t('Kim'),
+      render: (row) => <span className="text-sm">{row.actor || t('Sistem')}</span>,
     },
     {
       key: 'action',
-      header: 'İşlem',
+      header: t('İşlem'),
       render: (row) => <code className="font-mono text-xs">{row.action}</code>,
     },
     {
       key: 'description',
-      header: 'Açıklama',
+      header: t('Açıklama'),
       render: (row) => <span className="text-sm">{row.description}</span>,
     },
     {
@@ -98,12 +101,11 @@ function ActivityLog() {
     <>
       <div className="border-b border-[var(--border)] p-4">
         <label htmlFor="log-search" className="sr-only">
-          Günlükte ara
-        </label>
+          {t('Günlükte ara')}</label>
         <Input
           id="log-search"
           type="search"
-          placeholder="Açıklama, işlem veya kullanıcı…"
+          placeholder={t('Açıklama, işlem veya kullanıcı…')}
           value={state.search}
           onChange={(event) => state.setSearch(event.target.value)}
         />
@@ -115,7 +117,7 @@ function ActivityLog() {
         meta={meta}
         onPageChange={state.setPage}
         rowKey={(row) => row.id}
-        empty={{ title: 'Kayıt yok' }}
+        empty={{ title: t('Kayıt yok') }}
         dense
       />
     </>
@@ -130,31 +132,31 @@ function ModuleLog() {
   const columns: Column<ModuleRow>[] = [
     {
       key: 'date',
-      header: 'Zaman',
+      header: t('Zaman'),
       render: (row) => <span className="tabular text-sm">{dateTime(row.date)}</span>,
     },
     {
       key: 'module',
-      header: 'Modül',
+      header: t('Modül'),
       render: (row) => <code className="font-mono text-xs">{row.module}</code>,
     },
     {
       key: 'action',
-      header: 'İşlem',
+      header: t('İşlem'),
       render: (row) => <span className="text-sm">{row.action}</span>,
     },
     {
       key: 'duration',
-      header: 'Süre',
+      header: t('Süre'),
       align: 'right',
       render: (row) => <span className="tabular muted-text text-xs">{row.duration_ms} ms</span>,
     },
     {
       key: 'success',
-      header: 'Sonuç',
+      header: t('Sonuç'),
       align: 'right',
       render: (row) => (
-        <Badge tone={row.success ? 'success' : 'danger'}>{row.success ? 'Başarılı' : 'Hata'}</Badge>
+        <Badge tone={row.success ? 'success' : 'danger'}>{row.success ? t('Başarılı') : t('Hata')}</Badge>
       ),
     },
   ]
@@ -164,15 +166,14 @@ function ModuleLog() {
       <div className="flex gap-3 border-b border-[var(--border)] p-4">
         <div className="w-48">
           <label htmlFor="modlog-failed" className="sr-only">
-            Sonuca göre filtrele
-          </label>
+            {t('Sonuca göre filtrele')}</label>
           <Select
             id="modlog-failed"
             value={state.filters.failed ?? ''}
             onChange={(event) => state.setFilter('failed', event.target.value)}
           >
-            <option value="">Tüm çağrılar</option>
-            <option value="true">Sadece hatalar</option>
+            <option value="">{t('Tüm çağrılar')}</option>
+            <option value="true">{t('Sadece hatalar')}</option>
           </Select>
         </div>
       </div>
@@ -184,7 +185,7 @@ function ModuleLog() {
         onPageChange={state.setPage}
         rowKey={(row) => row.id}
         onRowClick={setSelected}
-        empty={{ title: 'Modül çağrısı yok' }}
+        empty={{ title: t('Modül çağrısı yok') }}
         dense
       />
 
@@ -198,13 +199,13 @@ function ModuleLog() {
         {selected && (
           <div className="space-y-4">
             <section>
-              <h3 className="data-label mb-1">İstek</h3>
+              <h3 className="data-label mb-1">{t('İstek')}</h3>
               <pre className="max-h-64 overflow-auto rounded-lg bg-[var(--muted)] p-3 font-mono text-xs whitespace-pre-wrap">
                 {selected.request}
               </pre>
             </section>
             <section>
-              <h3 className="data-label mb-1">Yanıt</h3>
+              <h3 className="data-label mb-1">{t('Yanıt')}</h3>
               <pre className="max-h-80 overflow-auto rounded-lg bg-[var(--muted)] p-3 font-mono text-xs whitespace-pre-wrap">
                 {selected.response}
               </pre>
@@ -224,26 +225,26 @@ function EmailLog() {
   const columns: Column<EmailRow>[] = [
     {
       key: 'date',
-      header: 'Zaman',
+      header: t('Zaman'),
       render: (row) => <span className="tabular text-sm">{dateTime(row.date)}</span>,
     },
     {
       key: 'to',
-      header: 'Alıcı',
+      header: t('Alıcı'),
       render: (row) => <span className="text-sm">{row.to}</span>,
     },
     {
       key: 'subject',
-      header: 'Konu',
+      header: t('Konu'),
       render: (row) => <span className="text-sm">{row.subject}</span>,
     },
     {
       key: 'status',
-      header: 'Durum',
+      header: t('Durum'),
       align: 'right',
       render: (row) => (
         <Badge tone={row.status === 'sent' ? 'success' : 'danger'}>
-          {row.status === 'sent' ? 'Gönderildi' : 'Hata'}
+          {row.status === 'sent' ? t('Gönderildi') : t('Hata')}
         </Badge>
       ),
     },
@@ -253,12 +254,11 @@ function EmailLog() {
     <>
       <div className="border-b border-[var(--border)] p-4">
         <label htmlFor="email-search" className="sr-only">
-          E-posta ara
-        </label>
+          {t('E-posta ara')}</label>
         <Input
           id="email-search"
           type="search"
-          placeholder="Konu veya alıcı…"
+          placeholder={t('Konu veya alıcı…')}
           value={state.search}
           onChange={(event) => state.setSearch(event.target.value)}
         />
@@ -271,7 +271,7 @@ function EmailLog() {
         onPageChange={state.setPage}
         rowKey={(row) => row.id}
         onRowClick={setSelected}
-        empty={{ title: 'E-posta kaydı yok' }}
+        empty={{ title: t('E-posta kaydı yok') }}
         dense
       />
 
@@ -288,9 +288,104 @@ function EmailLog() {
           </p>
         )}
         <p className="muted-text text-sm">
-          E-posta içeriği müşteri kaydında saklanır; buradan yalnızca gönderim durumu izlenir.
-        </p>
+          {t('E-posta içeriği müşteri kaydında saklanır; buradan yalnızca gönderim durumu izlenir.')}</p>
       </Modal>
+    </>
+  )
+}
+
+interface LoginRow {
+  id: number
+  date: string
+  identity: string
+  scope: string
+  ip_address: string
+  success: boolean
+  reason: string
+  user_agent: string
+}
+
+/** LoginLog lists sign-in attempts for both areas, which is where a locked
+ *  account or a brute-force run is diagnosed. */
+function LoginLog() {
+  const state = useListState('-date')
+  const { rows, meta, loading } = useList<LoginRow>('logs-logins', '/admin/logs/logins', state)
+
+  const columns: Column<LoginRow>[] = [
+    {
+      key: 'date',
+      header: t('Zaman'),
+      render: (row) => <span className="tabular text-sm">{dateTime(row.date)}</span>,
+    },
+    {
+      key: 'identity',
+      header: t('Kimlik'),
+      render: (row) => (
+        <div className="min-w-0">
+          <p className="truncate text-sm">{row.identity}</p>
+          <p className="muted-text truncate text-xs" title={row.user_agent}>{row.user_agent}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'scope',
+      header: t('Alan'),
+      render: (row) => <Badge tone={row.scope === 'admin' ? 'info' : 'neutral'}>{row.scope === 'admin' ? t('Personel') : t('Müşteri')}</Badge>,
+    },
+    {
+      key: 'ip_address',
+      header: 'IP',
+      render: (row) => <span className="font-mono text-xs">{row.ip_address}</span>,
+    },
+    {
+      key: 'success',
+      header: t('Sonuç'),
+      align: 'right',
+      render: (row) => (
+        <Badge tone={row.success ? 'success' : 'danger'}>{row.success ? t('Başarılı') : row.reason || t('Başarısız')}</Badge>
+      ),
+    },
+  ]
+
+  return (
+    <>
+      <div className="flex flex-wrap gap-3 border-b border-[var(--border)] p-4">
+        <div className="min-w-[16rem] flex-1">
+          <label htmlFor="login-search" className="sr-only">
+            {t('Giriş ara')}</label>
+          <Input
+            id="login-search"
+            type="search"
+            placeholder={t('E-posta veya IP…')}
+            value={state.search}
+            onChange={(event) => state.setSearch(event.target.value)}
+          />
+        </div>
+        <div className="w-40">
+          <Select value={state.filters.scope ?? ''} onChange={(event) => state.setFilter('scope', event.target.value)} aria-label={t('Alan')}>
+            <option value="">{t('Tüm alanlar')}</option>
+            <option value="client">{t('Müşteri')}</option>
+            <option value="admin">{t('Personel')}</option>
+          </Select>
+        </div>
+        <div className="w-40">
+          <Select value={state.filters.success ?? ''} onChange={(event) => state.setFilter('success', event.target.value)} aria-label={t('Sonuç')}>
+            <option value="">{t('Tüm sonuçlar')}</option>
+            <option value="true">{t('Başarılı')}</option>
+            <option value="false">{t('Başarısız')}</option>
+          </Select>
+        </div>
+      </div>
+      <DataTable
+        columns={columns}
+        rows={rows}
+        loading={loading}
+        meta={meta}
+        onPageChange={state.setPage}
+        rowKey={(row) => row.id}
+        empty={{ title: t('Giriş kaydı yok') }}
+        dense
+      />
     </>
   )
 }

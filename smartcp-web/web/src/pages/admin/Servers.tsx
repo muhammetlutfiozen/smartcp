@@ -10,6 +10,7 @@ import {
   Select, Tabs, buttonClass, useToast,
 } from '@/components/ui'
 import { ServerGroupsPanel } from './Groups'
+import { t } from '@/i18n'
 
 
 interface ServerRow {
@@ -42,14 +43,14 @@ export default function AdminServers() {
   return (
     <>
       <PageHeader
-        title="Sunucular"
-        description="Hizmetlerin sağlandığı sunucular, panel bağlantıları ve yük dağıtım grupları."
+        title={t('Sunucular')}
+        description={t('Hizmetlerin sağlandığı sunucular, panel bağlantıları ve yük dağıtım grupları.')}
       />
       <Card className={tab === 'servers' ? 'mb-6' : undefined}>
         <Tabs
           tabs={[
-            { id: 'servers', label: 'Sunucular' },
-            { id: 'groups', label: 'Sunucu grupları' },
+            { id: 'servers', label: t('Sunucular') },
+            { id: 'groups', label: t('Sunucu grupları') },
           ]}
           active={tab}
           onChange={setTab}
@@ -87,11 +88,11 @@ function ServerList() {
         `/admin/servers/${serverId}/test`,
       ),
     onSuccess: (result) => {
-      toast.success('Bağlantı başarılı', result.data.message)
+      toast.success(t('Bağlantı başarılı'), result.data.message)
       void queryClient.invalidateQueries({ queryKey: ['admin', 'servers'] })
     },
     onError: (error) =>
-      toast.error('Bağlantı başarısız', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Bağlantı başarısız'), error instanceof ApiError ? error.message : ''),
   })
 
   return (
@@ -100,8 +101,7 @@ function ServerList() {
         <div className="mb-4 flex justify-end">
           <Button onClick={() => setEditing({ secure: true, active: true, port: 0 })}>
             <Plus className="size-4" />
-            Sunucu ekle
-          </Button>
+            {t('Sunucu ekle')}</Button>
         </div>
       )}
 
@@ -121,17 +121,17 @@ function ServerList() {
                   </p>
                 </div>
                 <Badge tone={server.reachable ? 'success' : 'danger'} dot>
-                  {server.reachable ? 'Çevrimiçi' : 'Erişilemiyor'}
+                  {server.reachable ? t('Çevrimiçi') : t('Erişilemiyor')}
                 </Badge>
               </div>
 
               <dl className="mt-4 space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <dt className="muted-text">Modül</dt>
+                  <dt className="muted-text">{t('Modül')}</dt>
                   <dd className="font-mono text-xs">{server.module}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="muted-text">Hesap</dt>
+                  <dt className="muted-text">{t('Hesap')}</dt>
                   <dd className="tabular">
                     {server.active_accounts}
                     {server.max_accounts > 0 && ` / ${server.max_accounts}`}
@@ -139,7 +139,7 @@ function ServerList() {
                 </div>
                 {server.ns1 && (
                   <div className="flex justify-between gap-2">
-                    <dt className="muted-text">NS</dt>
+                    <dt className="muted-text">{t('NS')}</dt>
                     <dd className="truncate text-right font-mono text-xs">{server.ns1}</dd>
                   </div>
                 )}
@@ -161,8 +161,7 @@ function ServerList() {
                     onClick={() => test.mutate(server.id)}
                   >
                     <Plug className="size-4" />
-                    Test et
-                  </Button>
+                    {t('Test et')}</Button>
                   {/* A real link: browsers never block a tab a click opens,
                       while a scripted open after the request round-trip is
                       exactly what pop-up blockers stop. */}
@@ -171,11 +170,10 @@ function ServerList() {
                     target="_blank"
                     rel="noopener"
                     className={buttonClass('outline', 'sm', 'flex-1 justify-center')}
-                    title="Sunucunun yönetim paneline giriş"
+                    title={t('Sunucunun yönetim paneline giriş')}
                   >
                     <LogIn className="size-4" />
-                    Panele gir
-                  </a>
+                    {t('Panele gir')}</a>
                   <Button
                     variant="outline"
                     size="sm"
@@ -183,16 +181,14 @@ function ServerList() {
                     onClick={() => setPackagesFor(server)}
                   >
                     <Package className="size-4" />
-                    Paketler
-                  </Button>
+                    {t('Paketler')}</Button>
                   <Button
                     variant="outline"
                     size="sm"
                     className="flex-1 justify-center"
                     onClick={() => setEditing(server)}
                   >
-                    Düzenle
-                  </Button>
+                    {t('Düzenle')}</Button>
                 </div>
               )}
             </Card>
@@ -202,10 +198,9 @@ function ServerList() {
             <Card className="md:col-span-2 xl:col-span-3">
               <CardBody className="py-12 text-center">
                 <HardDrive className="muted-text mx-auto mb-3 size-8" />
-                <p className="font-medium">Henüz sunucu tanımlanmamış</p>
+                <p className="font-medium">{t('Henüz sunucu tanımlanmamış')}</p>
                 <p className="muted-text mt-1 text-sm">
-                  Otomatik sağlama için en az bir sunucu eklemeniz gerekir.
-                </p>
+                  {t('Otomatik sağlama için en az bir sunucu eklemeniz gerekir.')}</p>
               </CardBody>
             </Card>
           )}
@@ -248,18 +243,17 @@ function PackageList({ server, onClose }: { server: ServerRow | null; onClose: (
       open={!!server}
       onClose={onClose}
       title={server ? `${server.name} paketleri` : ''}
-      description="Uzak paneldeki paket adları; ürün modül ayarlarında bu adı kullanın."
+      description={t('Uzak paneldeki paket adları; ürün modül ayarlarında bu adı kullanın.')}
     >
       {isLoading ? (
         <LoadingBlock rows={3} />
       ) : error ? (
         <p className="text-sm text-[var(--danger)]">
-          {error instanceof ApiError ? error.message : 'Paketler alınamadı.'}
+          {error instanceof ApiError ? error.message : t('Paketler alınamadı.')}
         </p>
       ) : (data ?? []).length === 0 ? (
         <p className="muted-text text-sm">
-          Bu modül paket listelemeyi desteklemiyor veya tanımlı paket yok.
-        </p>
+          {t('Bu modül paket listelemeyi desteklemiyor veya tanımlı paket yok.')}</p>
       ) : (
         <ul className="divide-y divide-[var(--border)]">
           {(data ?? []).map((pkg) => (
@@ -307,11 +301,11 @@ function ServerModal({
         access_hash_plain: accessHash,
       }),
     onSuccess: () => {
-      toast.success('Sunucu kaydedildi')
+      toast.success(t('Sunucu kaydedildi'))
       onSaved()
     },
     onError: (error) =>
-      toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kaydedilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   if (!server) return null
@@ -323,28 +317,26 @@ function ServerModal({
     <Modal
       open={!!server}
       onClose={onClose}
-      title={server.id ? 'Sunucuyu düzenle' : 'Yeni sunucu'}
-      description="Panel API bilgileri şifrelenerek saklanır."
+      title={server.id ? t('Sunucuyu düzenle') : t('Yeni sunucu')}
+      description={t('Panel API bilgileri şifrelenerek saklanır.')}
       size="lg"
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Vazgeç
-          </Button>
+            {t('Vazgeç')}</Button>
           <Button onClick={() => save.mutate()} loading={save.isPending}>
-            Kaydet
-          </Button>
+            {t('Kaydet')}</Button>
         </>
       }
     >
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Sunucu adı" htmlFor="srv-name" required>
+          <Field label={t('Sunucu adı')} htmlFor="srv-name" required>
             <Input id="srv-name" value={form.name ?? ''} onChange={set('name')} />
           </Field>
-          <Field label="Modül" htmlFor="srv-module" required>
+          <Field label={t('Modül')} htmlFor="srv-module" required>
             <Select id="srv-module" value={form.module ?? ''} onChange={set('module')}>
-              <option value="">Seçiniz…</option>
+              <option value="">{t('Seçiniz…')}</option>
               {modules.map((module) => (
                 <option key={module.name} value={module.name}>
                   {module.display_name}
@@ -352,16 +344,16 @@ function ServerModal({
               ))}
             </Select>
           </Field>
-          <Field label="Hostname" htmlFor="srv-host">
+          <Field label={t('Hostname')} htmlFor="srv-host">
             <Input id="srv-host" value={form.hostname ?? ''} onChange={set('hostname')} placeholder="sunucu.ornek.com" />
           </Field>
-          <Field label="IP adresi" htmlFor="srv-ip">
+          <Field label={t('IP adresi')} htmlFor="srv-ip">
             <Input id="srv-ip" value={form.ip_address ?? ''} onChange={set('ip_address')} />
           </Field>
-          <Field label="Kullanıcı adı" htmlFor="srv-user">
+          <Field label={t('Kullanıcı adı')} htmlFor="srv-user">
             <Input id="srv-user" autoComplete="off" value={form.username ?? ''} onChange={set('username')} />
           </Field>
-          <Field label="Port" htmlFor="srv-port" hint="0 = modülün varsayılanı">
+          <Field label={t('Port')} htmlFor="srv-port" hint={t('0 = modülün varsayılanı')}>
             <Input
               id="srv-port"
               type="number"
@@ -372,9 +364,9 @@ function ServerModal({
         </div>
 
         <Field
-          label="Şifre"
+          label={t('Şifre')}
           htmlFor="srv-pass"
-          hint={server.id ? 'Boş bırakırsanız mevcut şifre korunur.' : undefined}
+          hint={server.id ? t('Boş bırakırsanız mevcut şifre korunur.') : undefined}
         >
           <Input
             id="srv-pass"
@@ -386,9 +378,9 @@ function ServerModal({
         </Field>
 
         <Field
-          label="API anahtarı / token"
+          label={t('API anahtarı / token')}
           htmlFor="srv-hash"
-          hint="cPanel API token, Proxmox API token veya Virtualizor apipass."
+          hint={t('cPanel API token, Proxmox API token veya Virtualizor apipass.')}
         >
           <Input
             id="srv-hash"
@@ -400,13 +392,13 @@ function ServerModal({
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="İsim sunucusu 1" htmlFor="srv-ns1">
+          <Field label={t('İsim sunucusu 1')} htmlFor="srv-ns1">
             <Input id="srv-ns1" value={form.ns1 ?? ''} onChange={set('ns1')} />
           </Field>
-          <Field label="İsim sunucusu 2" htmlFor="srv-ns2">
+          <Field label={t('İsim sunucusu 2')} htmlFor="srv-ns2">
             <Input id="srv-ns2" value={form.ns2 ?? ''} onChange={set('ns2')} />
           </Field>
-          <Field label="Azami hesap" htmlFor="srv-max" hint="0 = sınırsız">
+          <Field label={t('Azami hesap')} htmlFor="srv-max" hint={t('0 = sınırsız')}>
             <Input
               id="srv-max"
               type="number"
@@ -418,13 +410,13 @@ function ServerModal({
 
         <div className="space-y-2">
           <Checkbox
-            label="SSL kullan (HTTPS)"
+            label={t('SSL kullan (HTTPS)')}
             checked={form.secure ?? true}
             onChange={(event) => setForm({ ...form, secure: event.target.checked })}
           />
           <Checkbox
-            label="Sunucu aktif"
-            description="Kapalıyken yeni hesap açılmaz."
+            label={t('Sunucu aktif')}
+            description={t('Kapalıyken yeni hesap açılmaz.')}
             checked={form.active ?? true}
             onChange={(event) => setForm({ ...form, active: event.target.checked })}
           />

@@ -12,6 +12,7 @@ import {
 } from '@/components/ui'
 import { date, daysUntil, money } from '@/lib/format'
 import { status } from '@/lib/status'
+import { t } from '@/i18n'
 
 interface Invoice {
   id: number
@@ -32,14 +33,14 @@ export default function AdminInvoices() {
   return (
     <>
       <PageHeader
-        title="Faturalar"
-        description="Tüm fatura ve tahsilat durumu, bir sonraki faturaya eklenecek kalemler."
+        title={t('Faturalar')}
+        description={t('Tüm fatura ve tahsilat durumu, bir sonraki faturaya eklenecek kalemler.')}
       />
       <Card>
         <Tabs
           tabs={[
-            { id: 'invoices', label: 'Faturalar' },
-            { id: 'kalemler', label: 'Faturalanabilir kalemler' },
+            { id: 'invoices', label: t('Faturalar') },
+            { id: 'kalemler', label: t('Faturalanabilir kalemler') },
           ]}
           active={tab}
           onChange={setTab}
@@ -58,7 +59,7 @@ function InvoiceList() {
   const columns: Column<Invoice>[] = [
     {
       key: 'number',
-      header: 'Fatura',
+      header: t('Fatura'),
       sortable: true,
       render: (row) => (
         <div className="min-w-0">
@@ -71,13 +72,13 @@ function InvoiceList() {
     },
     {
       key: 'invoice_date',
-      header: 'Tarih',
+      header: t('Tarih'),
       sortable: true,
       render: (row) => <span className="tabular text-sm">{date(row.invoice_date)}</span>,
     },
     {
       key: 'due_date',
-      header: 'Vade',
+      header: t('Vade'),
       sortable: true,
       render: (row) => {
         const remaining = daysUntil(row.due_date)
@@ -91,12 +92,12 @@ function InvoiceList() {
     },
     {
       key: 'payment_method',
-      header: 'Yöntem',
+      header: t('Yöntem'),
       render: (row) => <span className="muted-text text-sm">{row.payment_method || '—'}</span>,
     },
     {
       key: 'total',
-      header: 'Tutar',
+      header: t('Tutar'),
       sortable: true,
       align: 'right',
       render: (row) => (
@@ -105,7 +106,7 @@ function InvoiceList() {
     },
     {
       key: 'status',
-      header: 'Durum',
+      header: t('Durum'),
       sortable: true,
       align: 'right',
       render: (row) => {
@@ -120,32 +121,30 @@ function InvoiceList() {
       <div className="flex flex-wrap gap-3 border-b border-[var(--border)] p-4">
           <div className="min-w-[16rem] flex-1">
             <label htmlFor="inv-search" className="sr-only">
-              Fatura ara
-            </label>
+              {t('Fatura ara')}</label>
             <Input
               id="inv-search"
               type="search"
-              placeholder="Fatura numarası…"
+              placeholder={t('Fatura numarası…')}
               value={state.search}
               onChange={(event) => state.setSearch(event.target.value)}
             />
           </div>
           <div className="w-48">
             <label htmlFor="inv-status" className="sr-only">
-              Duruma göre filtrele
-            </label>
+              {t('Duruma göre filtrele')}</label>
             <Select
               id="inv-status"
               value={state.filters.status ?? ''}
               onChange={(event) => state.setFilter('status', event.target.value)}
             >
-              <option value="">Tüm faturalar</option>
-              <option value="unpaid">Ödenmemiş</option>
-              <option value="overdue">Vadesi geçmiş</option>
-              <option value="paid">Ödenmiş</option>
-              <option value="cancelled">İptal</option>
-              <option value="refunded">İade</option>
-              <option value="collections">Tahsilatta</option>
+              <option value="">{t('Tüm faturalar')}</option>
+              <option value="unpaid">{t('Ödenmemiş')}</option>
+              <option value="overdue">{t('Vadesi geçmiş')}</option>
+              <option value="paid">{t('Ödenmiş')}</option>
+              <option value="cancelled">{t('İptal')}</option>
+              <option value="refunded">{t('İade')}</option>
+              <option value="collections">{t('Tahsilatta')}</option>
             </Select>
           </div>
         </div>
@@ -160,7 +159,7 @@ function InvoiceList() {
           onSortChange={state.setSort}
           rowKey={(row) => row.id}
           onRowClick={(row) => navigate(`/admin/invoices/${row.id}`)}
-          empty={{ title: 'Fatura bulunamadı' }}
+          empty={{ title: t('Fatura bulunamadı') }}
           dense
         />
     </>
@@ -211,7 +210,7 @@ function BillableItems() {
 
   function submit() {
     if (!editing?.client_id) {
-      toast.error('Müşteri seçin')
+      toast.error(t('Müşteri seçin'))
       return
     }
     save.mutate(
@@ -225,16 +224,16 @@ function BillableItems() {
   }
 
   const columns: Column<BillableItem>[] = [
-    { key: 'description', header: 'Açıklama', render: (row) => row.description || '—' },
+    { key: 'description', header: t('Açıklama'), render: (row) => row.description || '—' },
     {
       key: 'quantity',
-      header: 'Adet',
+      header: t('Adet'),
       align: 'right',
       render: (row) => <span className="tabular text-sm">{row.quantity}</span>,
     },
     {
       key: 'unit_amount',
-      header: 'Birim',
+      header: t('Birim'),
       align: 'right',
       render: (row) => (
         <span className="tabular text-sm">{money(row.unit_amount, row.currency)}</span>
@@ -242,12 +241,12 @@ function BillableItems() {
     },
     {
       key: 'due_date',
-      header: 'Vade',
+      header: t('Vade'),
       render: (row) => <span className="tabular text-sm">{date(row.due_date)}</span>,
     },
     {
       key: 'invoice_action',
-      header: 'Faturalama',
+      header: t('Faturalama'),
       render: (row) => (
         <span className="muted-text text-sm">
           {ACTIONS[row.invoice_action] ?? row.invoice_action}
@@ -256,13 +255,13 @@ function BillableItems() {
     },
     {
       key: 'invoice_id',
-      header: 'Durum',
+      header: t('Durum'),
       align: 'right',
       render: (row) =>
         row.invoice_id > 0 ? (
-          <Badge tone="success">Faturalandı</Badge>
+          <Badge tone="success">{t('Faturalandı')}</Badge>
         ) : (
-          <Badge tone="warning">Bekliyor</Badge>
+          <Badge tone="warning">{t('Bekliyor')}</Badge>
         ),
     },
     {
@@ -277,7 +276,7 @@ function BillableItems() {
             event.stopPropagation()
             remove.mutate(row.id)
           }}
-          aria-label="Kalemi sil"
+          aria-label={t('Kalemi sil')}
         >
           <Trash2 className="size-4" />
         </Button>
@@ -289,8 +288,7 @@ function BillableItems() {
     <>
       <div className="flex justify-end border-b border-[var(--border)] p-4">
         <Button size="sm" onClick={() => setEditing({ ...BLANK_ITEM })}>
-          <Plus className="size-4" /> Kalem ekle
-        </Button>
+          <Plus className="size-4" /> {t('Kalem ekle')}</Button>
       </div>
 
       <DataTable
@@ -302,8 +300,8 @@ function BillableItems() {
           setEditing({ ...row, due_date: row.due_date ? row.due_date.slice(0, 10) : '' })
         }
         empty={{
-          title: 'Bekleyen kalem yok',
-          description: 'Tek seferlik ücretler burada bir sonraki faturayı bekler.',
+          title: t('Bekleyen kalem yok'),
+          description: t('Tek seferlik ücretler burada bir sonraki faturayı bekler.'),
         }}
         dense
       />
@@ -311,28 +309,26 @@ function BillableItems() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'Kalemi düzenle' : 'Faturalanabilir kalem'}
+        title={editing?.id ? t('Kalemi düzenle') : t('Faturalanabilir kalem')}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button loading={save.isPending} onClick={submit}>
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editing && (
           <div className="space-y-4">
-            <Field label="Müşteri" htmlFor="bi-client" required>
+            <Field label={t('Müşteri')} htmlFor="bi-client" required>
               <ClientPicker
                 id="bi-client"
                 value={editing.client_id ?? 0}
                 onChange={(clientID) => setEditing({ ...editing, client_id: clientID })}
               />
             </Field>
-            <Field label="Açıklama" htmlFor="bi-desc" required>
+            <Field label={t('Açıklama')} htmlFor="bi-desc" required>
               <Textarea
                 id="bi-desc"
                 rows={2}
@@ -341,7 +337,7 @@ function BillableItems() {
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Adet" htmlFor="bi-qty">
+              <Field label={t('Adet')} htmlFor="bi-qty">
                 <Input
                   id="bi-qty"
                   type="number"
@@ -352,7 +348,7 @@ function BillableItems() {
                   }
                 />
               </Field>
-              <Field label="Birim tutar" htmlFor="bi-amount">
+              <Field label={t('Birim tutar')} htmlFor="bi-amount">
                 <Input
                   id="bi-amount"
                   value={editing.unit_amount ?? '0'}
@@ -361,14 +357,14 @@ function BillableItems() {
                   }
                 />
               </Field>
-              <Field label="Para birimi" htmlFor="bi-currency">
+              <Field label={t('Para birimi')} htmlFor="bi-currency">
                 <Input
                   id="bi-currency"
                   value={editing.currency ?? 'TRY'}
                   onChange={(event) => setEditing({ ...editing, currency: event.target.value })}
                 />
               </Field>
-              <Field label="Vade" htmlFor="bi-due">
+              <Field label={t('Vade')} htmlFor="bi-due">
                 <Input
                   id="bi-due"
                   type="date"
@@ -376,7 +372,7 @@ function BillableItems() {
                   onChange={(event) => setEditing({ ...editing, due_date: event.target.value })}
                 />
               </Field>
-              <Field label="Faturalama" htmlFor="bi-action" className="sm:col-span-2">
+              <Field label={t('Faturalama')} htmlFor="bi-action" className="sm:col-span-2">
                 <Select
                   id="bi-action"
                   value={editing.invoice_action ?? 'next_invoice'}
@@ -393,7 +389,7 @@ function BillableItems() {
               </Field>
             </div>
             <Checkbox
-              label="Vergiye tabi"
+              label={t('Vergiye tabi')}
               checked={editing.taxed ?? true}
               onChange={(event) => setEditing({ ...editing, taxed: event.target.checked })}
             />

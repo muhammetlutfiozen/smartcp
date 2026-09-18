@@ -4,6 +4,7 @@ import { MailCheck } from 'lucide-react'
 import { AuthShell } from './AuthShell'
 import { api } from '@/lib/api'
 import { Button, Field, Input } from '@/components/ui'
+import { t } from '@/i18n'
 
 export function ForgotPassword() {
   const [email, setEmail] = useState('')
@@ -26,26 +27,23 @@ export function ForgotPassword() {
 
   return (
     <AuthShell
-      title="Şifrenizi mi unuttunuz?"
-      description="E-posta adresinizi girin, sıfırlama bağlantısı gönderelim."
+      title={t('Şifrenizi mi unuttunuz?')}
+      description={t('E-posta adresinizi girin, sıfırlama bağlantısı gönderelim.')}
       footer={
         <Link to="/login" className="font-medium text-[var(--primary)] hover:underline">
-          ← Giriş ekranına dön
-        </Link>
+          {t('← Giriş ekranına dön')}</Link>
       }
     >
       {sent ? (
         <div className="rounded-lg border border-[var(--border)] bg-[var(--success-bg)] p-4">
           <MailCheck className="mb-2 size-5 text-[var(--success)]" />
-          <p className="text-sm font-medium">Bağlantı gönderildi</p>
+          <p className="text-sm font-medium">{t('Bağlantı gönderildi')}</p>
           <p className="muted-text mt-1 text-sm">
-            Kayıtlı bir hesap varsa <strong>{email}</strong> adresine sıfırlama bağlantısı
-            gönderdik. Bağlantı 2 saat geçerlidir.
-          </p>
+            {t('Kayıtlı bir hesap varsa')}{' '}<strong>{email}</strong> {t('adresine sıfırlama bağlantısı gönderdik. Bağlantı 2 saat geçerlidir.')}</p>
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-4" noValidate>
-          <Field label="E-posta adresi" htmlFor="email" required>
+          <Field label={t('E-posta adresi')} htmlFor="email" required>
             <Input
               id="email"
               type="email"
@@ -57,8 +55,7 @@ export function ForgotPassword() {
             />
           </Field>
           <Button type="submit" loading={loading} className="w-full justify-center" size="lg">
-            Sıfırlama bağlantısı gönder
-          </Button>
+            {t('Sıfırlama bağlantısı gönder')}</Button>
         </form>
       )}
     </AuthShell>

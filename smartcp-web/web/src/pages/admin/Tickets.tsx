@@ -9,6 +9,7 @@ import { Badge, Card, Input, Select, Tabs } from '@/components/ui'
 import { DepartmentsPanel, EscalationPanel, RepliesPanel } from './SupportSetup'
 import { relative } from '@/lib/format'
 import { status } from '@/lib/status'
+import { t } from '@/i18n'
 
 interface Ticket {
   id: number
@@ -29,16 +30,16 @@ export default function AdminTickets() {
   return (
     <>
       <PageHeader
-        title="Destek"
-        description="Talep kuyruğu, departmanlar, hazır yanıtlar ve yükseltme kuralları."
+        title={t('Destek')}
+        description={t('Talep kuyruğu, departmanlar, hazır yanıtlar ve yükseltme kuralları.')}
       />
       <Card>
         <Tabs
           tabs={[
-            { id: 'tickets', label: 'Talepler' },
-            { id: 'departments', label: 'Departmanlar' },
-            { id: 'replies', label: 'Hazır yanıtlar' },
-            { id: 'escalations', label: 'Yükseltme kuralları' },
+            { id: 'tickets', label: t('Talepler') },
+            { id: 'departments', label: t('Departmanlar') },
+            { id: 'replies', label: t('Hazır yanıtlar') },
+            { id: 'escalations', label: t('Yükseltme kuralları') },
           ]}
           active={tab}
           onChange={setTab}
@@ -65,7 +66,7 @@ function TicketList() {
   const columns: Column<Ticket>[] = [
     {
       key: 'subject',
-      header: 'Konu',
+      header: t('Konu'),
       render: (row) => (
         <div className="min-w-0">
           <p className="truncate font-medium">{row.subject}</p>
@@ -73,28 +74,28 @@ function TicketList() {
             {row.number} ·{' '}
             {row.client?.company_name ||
               `${row.client?.first_name ?? ''} ${row.client?.last_name ?? ''}`.trim() ||
-              'Misafir'}
+              t('Misafir')}
           </p>
         </div>
       ),
     },
     {
       key: 'department',
-      header: 'Departman',
+      header: t('Departman'),
       render: (row) => <span className="text-sm">{row.department?.name ?? '—'}</span>,
     },
     {
       key: 'assignee',
-      header: 'Atanan',
+      header: t('Atanan'),
       render: (row) => (
         <span className="muted-text text-sm">
-          {row.assignee ? `${row.assignee.first_name} ${row.assignee.last_name}` : 'Atanmamış'}
+          {row.assignee ? `${row.assignee.first_name} ${row.assignee.last_name}` : t('Atanmamış')}
         </span>
       ),
     },
     {
       key: 'priority',
-      header: 'Öncelik',
+      header: t('Öncelik'),
       sortable: true,
       render: (row) => {
         const info = status('priority', row.priority)
@@ -103,21 +104,21 @@ function TicketList() {
     },
     {
       key: 'last_reply',
-      header: 'Son yanıt',
+      header: t('Son yanıt'),
       sortable: true,
       align: 'right',
       render: (row) => (
         <div className="text-right">
           <p className="muted-text text-sm">{relative(row.last_reply)}</p>
           <p className="muted-text text-xs">
-            {row.last_replier === 'client' ? 'Müşteri' : 'Personel'}
+            {row.last_replier === 'client' ? t('Müşteri') : t('Personel')}
           </p>
         </div>
       ),
     },
     {
       key: 'status',
-      header: 'Durum',
+      header: t('Durum'),
       sortable: true,
       align: 'right',
       render: (row) => {
@@ -136,44 +137,41 @@ function TicketList() {
       <div className="flex flex-wrap gap-3 border-b border-[var(--border)] p-4">
           <div className="min-w-[14rem] flex-1">
             <label htmlFor="tkt-search" className="sr-only">
-              Talep ara
-            </label>
+              {t('Talep ara')}</label>
             <Input
               id="tkt-search"
               type="search"
-              placeholder="Konu, numara veya içerik…"
+              placeholder={t('Konu, numara veya içerik…')}
               value={state.search}
               onChange={(event) => state.setSearch(event.target.value)}
             />
           </div>
           <div className="w-44">
             <label htmlFor="tkt-status" className="sr-only">
-              Duruma göre filtrele
-            </label>
+              {t('Duruma göre filtrele')}</label>
             <Select
               id="tkt-status"
               value={state.filters.status ?? ''}
               onChange={(event) => state.setFilter('status', event.target.value)}
             >
-              <option value="">Tüm talepler</option>
-              <option value="active">Sadece aktif (kapalı olmayan)</option>
-              <option value="open">Açık</option>
-              <option value="customer_reply">Müşteri yanıtı</option>
-              <option value="answered">Yanıtlandı</option>
-              <option value="in_progress">İşlemde</option>
-              <option value="closed">Kapalı</option>
+              <option value="">{t('Tüm talepler')}</option>
+              <option value="active">{t('Sadece aktif (kapalı olmayan)')}</option>
+              <option value="open">{t('Açık')}</option>
+              <option value="customer_reply">{t('Müşteri yanıtı')}</option>
+              <option value="answered">{t('Yanıtlandı')}</option>
+              <option value="in_progress">{t('İşlemde')}</option>
+              <option value="closed">{t('Kapalı')}</option>
             </Select>
           </div>
           <div className="w-48">
             <label htmlFor="tkt-dept" className="sr-only">
-              Departmana göre filtrele
-            </label>
+              {t('Departmana göre filtrele')}</label>
             <Select
               id="tkt-dept"
               value={state.filters.department_id ?? ''}
               onChange={(event) => state.setFilter('department_id', event.target.value)}
             >
-              <option value="">Tüm departmanlar</option>
+              <option value="">{t('Tüm departmanlar')}</option>
               {departments?.map((department) => (
                 <option key={department.id} value={department.id}>
                   {department.name}
@@ -193,7 +191,7 @@ function TicketList() {
           onSortChange={state.setSort}
           rowKey={(row) => row.id}
           onRowClick={(row) => navigate(`/admin/tickets/${row.id}`)}
-          empty={{ title: 'Destek talebi bulunamadı' }}
+          empty={{ title: t('Destek talebi bulunamadı') }}
           dense
         />
     </>

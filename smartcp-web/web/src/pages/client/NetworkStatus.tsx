@@ -4,6 +4,7 @@ import { PageHeader } from '@/layouts/Shell'
 import { Badge, Card, EmptyState, LoadingBlock, type Tone } from '@/components/ui'
 import { fetchData } from '@/lib/api'
 import { dateTime } from '@/lib/format'
+import { t } from '@/i18n'
 
 interface NetworkIssue {
   id: number
@@ -20,15 +21,15 @@ interface NetworkIssue {
 
 const TYPES: Record<string, string> = {
   outage: 'Kesinti',
-  scheduled: 'Planlı Bakım',
-  degraded: 'Yavaşlama',
+  scheduled: t('Planlı Bakım'),
+  degraded: t('Yavaşlama'),
 }
 
 const STATUSES: Record<string, { label: string; tone: Tone }> = {
-  reported: { label: 'Bildirildi', tone: 'warning' },
-  investigating: { label: 'İnceleniyor', tone: 'warning' },
-  in_progress: { label: 'Çalışma Sürüyor', tone: 'info' },
-  resolved: { label: 'Çözüldü', tone: 'success' },
+  reported: { label: t('Bildirildi'), tone: 'warning' },
+  investigating: { label: t('İnceleniyor'), tone: 'warning' },
+  in_progress: { label: t('Çalışma Sürüyor'), tone: 'info' },
+  resolved: { label: t('Çözüldü'), tone: 'success' },
 }
 
 export default function ClientNetworkStatus() {
@@ -45,8 +46,8 @@ export default function ClientNetworkStatus() {
   return (
     <>
       <PageHeader
-        title="Ağ Durumu"
-        description="Devam eden kesintiler ve planlı bakım çalışmaları."
+        title={t('Ağ Durumu')}
+        description={t('Devam eden kesintiler ve planlı bakım çalışmaları.')}
       />
 
       {isLoading ? (
@@ -58,18 +59,17 @@ export default function ClientNetworkStatus() {
               <>
                 <CheckCircle2 className="size-6 text-[var(--success)]" />
                 <div>
-                  <p className="font-semibold">Tüm sistemler çalışıyor</p>
-                  <p className="muted-text text-sm">Bilinen bir kesinti bulunmuyor.</p>
+                  <p className="font-semibold">{t('Tüm sistemler çalışıyor')}</p>
+                  <p className="muted-text text-sm">{t('Bilinen bir kesinti bulunmuyor.')}</p>
                 </div>
               </>
             ) : (
               <>
                 <Activity className="size-6 text-[var(--warning)]" />
                 <div>
-                  <p className="font-semibold">{active.length} açık kayıt var</p>
+                  <p className="font-semibold">{active.length} {t('açık kayıt var')}</p>
                   <p className="muted-text text-sm">
-                    Ekibimiz konuyla ilgileniyor; güncellemeler aşağıda.
-                  </p>
+                    {t('Ekibimiz konuyla ilgileniyor; güncellemeler aşağıda.')}</p>
                 </div>
               </>
             )}
@@ -79,8 +79,8 @@ export default function ClientNetworkStatus() {
             <Card className="p-6">
               <EmptyState
                 icon={<Activity className="size-6" />}
-                title="Son 30 günde kayıt yok"
-                description="Geçmiş kesinti bildirimleri burada listelenir."
+                title={t('Son 30 günde kayıt yok')}
+                description={t('Geçmiş kesinti bildirimleri burada listelenir.')}
               />
             </Card>
           ) : (
@@ -92,9 +92,9 @@ export default function ClientNetworkStatus() {
                     <div>
                       <h2 className="font-semibold">{issue.title}</h2>
                       <p className="muted-text mt-0.5 text-sm">
-                        {TYPES[issue.type] ?? issue.type} · Başlangıç:{' '}
+                        {TYPES[issue.type] ?? issue.type} {t('· Başlangıç:')}{' '}
                         {dateTime(issue.start_date)}
-                        {issue.end_date ? ` · Bitiş: ${dateTime(issue.end_date)}` : ''}
+                        {issue.end_date ? t(' · Bitiş: {0}', { 0: dateTime(issue.end_date) }) : ''}
                       </p>
                     </div>
                     <Badge tone={status.tone}>{status.label}</Badge>
@@ -106,14 +106,13 @@ export default function ClientNetworkStatus() {
                   {issue.last_update && (
                     <div className="mt-3 rounded-lg bg-[var(--surface-2)] p-3">
                       <p className="text-xs font-semibold uppercase tracking-wide">
-                        Son güncelleme
-                      </p>
+                        {t('Son güncelleme')}</p>
                       <p className="mt-1 whitespace-pre-line text-sm">{issue.last_update}</p>
                     </div>
                   )}
                   {issue.affected_servers && issue.affected_servers.length > 0 && (
                     <p className="muted-text mt-3 text-xs">
-                      Etkilenen sunucular: {issue.affected_servers.join(', ')}
+                      {t('Etkilenen sunucular:')}{' '}{issue.affected_servers.join(', ')}
                     </p>
                   )}
                 </Card>

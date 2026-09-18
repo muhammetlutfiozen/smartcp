@@ -15,6 +15,7 @@ import {
   useToast,
 } from '@/components/ui'
 import { ApiError, api, fetchData } from '@/lib/api'
+import { t } from '@/i18n'
 
 interface LandingBlock {
   id: number
@@ -33,29 +34,29 @@ type SettingGroups = Record<string, Record<string, string>>
 const KINDS: { id: string; label: string; hint: string; hasIcon: boolean; hasMeta: boolean }[] = [
   {
     id: 'feature',
-    label: 'Özellik kartları',
-    hint: 'Ana sayfadaki “Neden bizi seçmelisiniz?” bölümü.',
+    label: t('Özellik kartları'),
+    hint: t('Ana sayfadaki “Neden bizi seçmelisiniz?” bölümü.'),
     hasIcon: true,
     hasMeta: false,
   },
   {
     id: 'stat',
-    label: 'Rakamlar',
-    hint: 'Hero altındaki dört rakam. Başlık rakamın kendisi, metin açıklaması.',
+    label: t('Rakamlar'),
+    hint: t('Hero altındaki dört rakam. Başlık rakamın kendisi, metin açıklaması.'),
     hasIcon: false,
     hasMeta: false,
   },
   {
     id: 'faq',
-    label: 'Sıkça sorulan sorular',
-    hint: 'Başlık soru, metin cevaptır.',
+    label: t('Sıkça sorulan sorular'),
+    hint: t('Başlık soru, metin cevaptır.'),
     hasIcon: false,
     hasMeta: false,
   },
   {
     id: 'testimonial',
-    label: 'Müşteri yorumları',
-    hint: 'Başlık alanına yorumu, “Kaynak” alanına kişi ve firmayı yazın.',
+    label: t('Müşteri yorumları'),
+    hint: t('Başlık alanına yorumu, “Kaynak” alanına kişi ve firmayı yazın.'),
     hasIcon: false,
     hasMeta: true,
   },
@@ -65,60 +66,60 @@ const KINDS: { id: string; label: string; hint: string; hasIcon: boolean; hasMet
  *  bottom so an operator edits in the order a visitor sees. */
 const COPY_FIELDS: { section: string; fields: { key: string; label: string; long?: boolean; hint?: string }[] }[] = [
   {
-    section: 'Üst bölüm (hero)',
+    section: t('Üst bölüm (hero)'),
     fields: [
-      { key: 'hero_tagline', label: 'Küçük etiket', hint: 'Başlığın üstündeki rozet. Boş bırakılırsa gizlenir.' },
-      { key: 'hero_title', label: 'Ana başlık', long: true },
-      { key: 'hero_text', label: 'Açıklama', long: true },
-      { key: 'hero_cta_label', label: 'Birincil düğme yazısı' },
-      { key: 'hero_cta_link', label: 'Birincil düğme bağlantısı', hint: 'Örn. #paketler veya /kayit' },
-      { key: 'hero_secondary_label', label: 'İkincil düğme yazısı' },
-      { key: 'hero_secondary_link', label: 'İkincil düğme bağlantısı' },
+      { key: 'hero_tagline', label: t('Küçük etiket'), hint: t('Başlığın üstündeki rozet. Boş bırakılırsa gizlenir.') },
+      { key: 'hero_title', label: t('Ana başlık'), long: true },
+      { key: 'hero_text', label: t('Açıklama'), long: true },
+      { key: 'hero_cta_label', label: t('Birincil düğme yazısı') },
+      { key: 'hero_cta_link', label: t('Birincil düğme bağlantısı'), hint: t('Örn. #paketler veya /kayit') },
+      { key: 'hero_secondary_label', label: t('İkincil düğme yazısı') },
+      { key: 'hero_secondary_link', label: t('İkincil düğme bağlantısı') },
     ],
   },
   {
-    section: 'Özellikler',
+    section: t('Özellikler'),
     fields: [
-      { key: 'features_title', label: 'Bölüm başlığı' },
-      { key: 'features_text', label: 'Bölüm açıklaması', long: true },
+      { key: 'features_title', label: t('Bölüm başlığı') },
+      { key: 'features_text', label: t('Bölüm açıklaması'), long: true },
     ],
   },
   {
     section: 'Paketler',
     fields: [
-      { key: 'plans_title', label: 'Bölüm başlığı' },
-      { key: 'plans_text', label: 'Bölüm açıklaması', long: true },
+      { key: 'plans_title', label: t('Bölüm başlığı') },
+      { key: 'plans_text', label: t('Bölüm açıklaması'), long: true },
     ],
   },
   {
-    section: 'Alan adı arama',
+    section: t('Alan adı arama'),
     fields: [
-      { key: 'domain_title', label: 'Bölüm başlığı' },
-      { key: 'domain_text', label: 'Bölüm açıklaması', long: true },
+      { key: 'domain_title', label: t('Bölüm başlığı') },
+      { key: 'domain_text', label: t('Bölüm açıklaması'), long: true },
     ],
   },
   {
-    section: 'S.S.S. ve kapanış',
+    section: t('S.S.S. ve kapanış'),
     fields: [
-      { key: 'faq_title', label: 'S.S.S. başlığı' },
-      { key: 'cta_title', label: 'Kapanış başlığı' },
-      { key: 'cta_text', label: 'Kapanış açıklaması', long: true },
-      { key: 'cta_label', label: 'Kapanış düğme yazısı' },
+      { key: 'faq_title', label: t('S.S.S. başlığı') },
+      { key: 'cta_title', label: t('Kapanış başlığı') },
+      { key: 'cta_text', label: t('Kapanış açıklaması'), long: true },
+      { key: 'cta_label', label: t('Kapanış düğme yazısı') },
     ],
   },
   {
-    section: 'Alt bilgi ve iletişim',
+    section: t('Alt bilgi ve iletişim'),
     fields: [
-      { key: 'footer_text', label: 'Alt bilgi metni', long: true },
-      { key: 'contact_phone', label: 'Telefon' },
-      { key: 'contact_address', label: 'Adres', long: true },
+      { key: 'footer_text', label: t('Alt bilgi metni'), long: true },
+      { key: 'contact_phone', label: t('Telefon') },
+      { key: 'contact_address', label: t('Adres'), long: true },
     ],
   },
   {
     section: 'Arama motoru (SEO)',
     fields: [
-      { key: 'meta_title', label: 'Sayfa başlığı', hint: 'Boşsa firma adı ve ana başlık kullanılır.' },
-      { key: 'meta_description', label: 'Açıklama etiketi', long: true },
+      { key: 'meta_title', label: t('Sayfa başlığı'), hint: t('Boşsa firma adı ve ana başlık kullanılır.') },
+      { key: 'meta_description', label: t('Açıklama etiketi'), long: true },
     ],
   },
 ]
@@ -152,35 +153,35 @@ export function SiteContentPanel() {
         Object.fromEntries(Object.entries(copy).map(([key, value]) => [`landing.${key}`, value])),
       ),
     onSuccess: () => {
-      toast.success('Sayfa metinleri kaydedildi')
+      toast.success(t('Sayfa metinleri kaydedildi'))
       void queryClient.invalidateQueries({ queryKey: ['admin', 'settings'] })
       void queryClient.invalidateQueries({ queryKey: ['landing'] })
     },
     onError: (error) =>
-      toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kaydedilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const saveBlock = useMutation({
     mutationFn: (block: Partial<LandingBlock>) => api.post('/admin/landing-blocks', block),
     onSuccess: () => {
-      toast.success('Kart kaydedildi')
+      toast.success(t('Kart kaydedildi'))
       void queryClient.invalidateQueries({ queryKey: ['admin', 'landing-blocks'] })
       void queryClient.invalidateQueries({ queryKey: ['landing'] })
       setEditing(null)
     },
     onError: (error) =>
-      toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kaydedilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const removeBlock = useMutation({
     mutationFn: (id: number) => api.delete(`/admin/landing-blocks/${id}`),
     onSuccess: () => {
-      toast.success('Kart silindi')
+      toast.success(t('Kart silindi'))
       void queryClient.invalidateQueries({ queryKey: ['admin', 'landing-blocks'] })
       void queryClient.invalidateQueries({ queryKey: ['landing'] })
     },
     onError: (error) =>
-      toast.error('Silinemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Silinemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   if (settings.isLoading || blocks.isLoading) return <LoadingBlock rows={6} />
@@ -203,14 +204,13 @@ export function SiteContentPanel() {
       <CardBody className="space-y-8">
         <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border)] p-4">
           <div>
-            <h3 className="text-sm font-semibold">Tanıtım sayfası</h3>
+            <h3 className="text-sm font-semibold">{t('Tanıtım sayfası')}</h3>
             <p className="muted-text text-sm">
-              Site kökünde ({window.location.origin}) yayımlanan halka açık sayfa.
-            </p>
+              {t('Site kökünde (')}{window.location.origin}{t(') yayımlanan halka açık sayfa.')}</p>
           </div>
           <div className="flex items-center gap-3">
             <Checkbox
-              label="Yayında"
+              label={t('Yayında')}
               checked={landingOn}
               onChange={(event) =>
                 setCopy({ ...copy, enabled: event.target.checked ? 'true' : 'false' })
@@ -223,8 +223,7 @@ export function SiteContentPanel() {
               className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 text-sm hover:bg-[var(--muted)]"
             >
               <ExternalLink className="size-4" />
-              Önizle
-            </a>
+              {t('Önizle')}</a>
           </div>
         </section>
 
@@ -269,17 +268,16 @@ export function SiteContentPanel() {
 
         <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-4">
           <Button onClick={() => saveCopy.mutate()} loading={saveCopy.isPending}>
-            <Save className="size-4" /> Metinleri kaydet
-          </Button>
+            <Save className="size-4" /> {t('Metinleri kaydet')}</Button>
           <Checkbox
-            label="Paket bölümünü göster"
+            label={t('Paket bölümünü göster')}
             checked={copy.plans_visible !== 'false'}
             onChange={(event) =>
               setCopy({ ...copy, plans_visible: event.target.checked ? 'true' : 'false' })
             }
           />
           <Checkbox
-            label="Alan adı aramayı göster"
+            label={t('Alan adı aramayı göster')}
             checked={copy.domain_search_visible !== 'false'}
             onChange={(event) =>
               setCopy({
@@ -296,7 +294,7 @@ export function SiteContentPanel() {
         <section className="border-t border-[var(--border)] pt-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-semibold">Sayfa kartları</h3>
+              <h3 className="text-sm font-semibold">{t('Sayfa kartları')}</h3>
               <p className="muted-text text-sm">{active.hint}</p>
             </div>
             <Button
@@ -313,8 +311,7 @@ export function SiteContentPanel() {
                 })
               }
             >
-              <Plus className="size-4" /> Kart ekle
-            </Button>
+              <Plus className="size-4" /> {t('Kart ekle')}</Button>
           </div>
 
           <div className="mb-4 flex flex-wrap gap-2">
@@ -335,7 +332,7 @@ export function SiteContentPanel() {
           </div>
 
           {rows.length === 0 ? (
-            <p className="muted-text text-sm">Bu bölümde kart yok.</p>
+            <p className="muted-text text-sm">{t('Bu bölümde kart yok.')}</p>
           ) : (
             <ul className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)]">
               {rows.map((block, index) => (
@@ -343,7 +340,7 @@ export function SiteContentPanel() {
                   <div className="flex flex-col">
                     <button
                       type="button"
-                      aria-label="Yukarı taşı"
+                      aria-label={t('Yukarı taşı')}
                       disabled={index === 0}
                       onClick={() => move(block, -1)}
                       className="muted-text text-xs disabled:opacity-30"
@@ -352,7 +349,7 @@ export function SiteContentPanel() {
                     </button>
                     <button
                       type="button"
-                      aria-label="Aşağı taşı"
+                      aria-label={t('Aşağı taşı')}
                       disabled={index === rows.length - 1}
                       onClick={() => move(block, 1)}
                       className="muted-text text-xs disabled:opacity-30"
@@ -365,22 +362,21 @@ export function SiteContentPanel() {
                     <p className="truncate font-medium">{block.title || '—'}</p>
                     <p className="muted-text line-clamp-1 text-sm">{block.body || block.meta}</p>
                   </div>
-                  {!block.visible && <Badge tone="neutral">Gizli</Badge>}
+                  {!block.visible && <Badge tone="neutral">{t('Gizli')}</Badge>}
                   <Button
                     variant="ghost"
                     size="sm"
-                    aria-label={block.visible ? 'Gizle' : 'Göster'}
+                    aria-label={block.visible ? t('Gizle') : t('Göster')}
                     onClick={() => saveBlock.mutate({ ...block, visible: !block.visible })}
                   >
                     {block.visible ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
                   </Button>
                   <Button variant="ghost" size="sm" onClick={() => setEditing({ ...block })}>
-                    Düzenle
-                  </Button>
+                    {t('Düzenle')}</Button>
                   <Button
                     variant="ghost"
                     size="sm"
-                    aria-label={`${block.title} kartını sil`}
+                    aria-label={t('{0} kartını sil', { 0: block.title })}
                     onClick={() => removeBlock.mutate(block.id)}
                   >
                     <Trash2 className="size-4" />
@@ -395,25 +391,23 @@ export function SiteContentPanel() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'Kartı düzenle' : 'Yeni kart'}
+        title={editing?.id ? t('Kartı düzenle') : t('Yeni kart')}
         size="lg"
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={saveBlock.isPending}
               onClick={() => editing && saveBlock.mutate(editing)}
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editing && (
           <div className="space-y-4">
-            <Field label="Bölüm" htmlFor="lb-kind">
+            <Field label={t('Bölüm')} htmlFor="lb-kind">
               <Select
                 id="lb-kind"
                 value={editing.kind ?? 'feature'}
@@ -428,7 +422,7 @@ export function SiteContentPanel() {
             </Field>
 
             <Field
-              label={editing.kind === 'stat' ? 'Rakam' : 'Başlık'}
+              label={editing.kind === 'stat' ? t('Rakam') : t('Başlık')}
               htmlFor="lb-title"
               required
             >
@@ -441,7 +435,7 @@ export function SiteContentPanel() {
 
             {editing.kind !== 'testimonial' && (
               <Field
-                label={editing.kind === 'stat' ? 'Açıklama' : 'Metin'}
+                label={editing.kind === 'stat' ? t('Açıklama') : t('Metin')}
                 htmlFor="lb-body"
               >
                 <Textarea
@@ -454,7 +448,7 @@ export function SiteContentPanel() {
             )}
 
             {editing.kind === 'testimonial' && (
-              <Field label="Kaynak" htmlFor="lb-meta" hint="Örn. Elif Kaya · Kurucu, Atölye">
+              <Field label={t('Kaynak')} htmlFor="lb-meta" hint={t('Örn. Elif Kaya · Kurucu, Atölye')}>
                 <Input
                   id="lb-meta"
                   value={editing.meta ?? ''}
@@ -465,9 +459,9 @@ export function SiteContentPanel() {
 
             {editing.kind === 'feature' && (
               <Field
-                label="Simge"
+                label={t('Simge')}
                 htmlFor="lb-icon"
-                hint="Lucide simge adı: Zap, ShieldCheck, Globe, Gauge, Headset…"
+                hint={t('Lucide simge adı: Zap, ShieldCheck, Globe, Gauge, Headset…')}
               >
                 <Input
                   id="lb-icon"
@@ -479,7 +473,7 @@ export function SiteContentPanel() {
             )}
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Sıra" htmlFor="lb-sort">
+              <Field label={t('Sıra')} htmlFor="lb-sort">
                 <Input
                   id="lb-sort"
                   type="number"
@@ -491,7 +485,7 @@ export function SiteContentPanel() {
               </Field>
               <div className="flex items-end">
                 <Checkbox
-                  label="Sayfada göster"
+                  label={t('Sayfada göster')}
                   checked={editing.visible ?? true}
                   onChange={(event) =>
                     setEditing({ ...editing, visible: event.target.checked })

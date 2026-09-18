@@ -139,6 +139,9 @@ func (h *Handler) SaveStaff(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		models.Admin
 		Password string `json:"password"`
+		// ResetTwoFactor clears a colleague's authenticator so they can enrol
+		// again after losing their phone.
+		ResetTwoFactor bool `json:"reset_two_factor"`
 	}
 	if err := httpx.Decode(r, &req); err != nil {
 		httpx.Error(w, r, err)
@@ -156,6 +159,12 @@ func (h *Handler) SaveStaff(w http.ResponseWriter, r *http.Request) {
 			admin.PasswordHash = existing.PasswordHash
 			admin.TwoFactorSecret = existing.TwoFactorSecret
 			admin.TwoFactor = existing.TwoFactor
+			if req.ResetTwoFactor {
+				admin.TwoFactor, admin.TwoFactorSecret = false, ""
+				admin.RecoveryCodes = models.StringList{}
+				h.svc.Activity.Recordf(r.Context(), "staff.two_factor_reset", "admin", admin.ID,
+					"%s için iki aşamalı doğrulama sıfırlandı", admin.Email)
+			}
 		}
 	} else if req.Password == "" {
 		httpx.Error(w, r, httpx.BadRequest("Yeni yönetici için şifre zorunludur"))

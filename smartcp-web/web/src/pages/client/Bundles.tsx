@@ -20,6 +20,7 @@ import {
 import { ApiError, api, fetchData } from '@/lib/api'
 import { money } from '@/lib/format'
 import { cycleLabel } from '@/lib/status'
+import { t } from '@/i18n'
 
 interface BundleOfferItem {
   product_name: string
@@ -68,12 +69,12 @@ export default function ClientBundles() {
         payment_method: gateway || gateways?.[0]?.module || 'banktransfer',
       }),
     onSuccess: ({ data: result }) => {
-      toast.success('Siparişiniz alındı', 'Ödeme adımına yönlendiriliyorsunuz.')
+      toast.success(t('Siparişiniz alındı'), t('Ödeme adımına yönlendiriliyorsunuz.'))
       setOrdering(null)
       navigate(`/panel/invoices/${result.invoice.id}`)
     },
     onError: (error) =>
-      toast.error('Sipariş oluşturulamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Sipariş oluşturulamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   const offers = data ?? []
@@ -81,8 +82,8 @@ export default function ClientBundles() {
   return (
     <>
       <PageHeader
-        title="Paket Teklifleri"
-        description="Birlikte alındığında indirimli fiyatlanan hizmet setleri."
+        title={t('Paket Teklifleri')}
+        description={t('Birlikte alındığında indirimli fiyatlanan hizmet setleri.')}
       />
 
       {isLoading ? (
@@ -91,8 +92,8 @@ export default function ClientBundles() {
         <Card className="p-6">
           <EmptyState
             icon={<Package className="size-6" />}
-            title="Şu anda teklif yok"
-            description="Kampanyalı paket setleri burada listelenir."
+            title={t('Şu anda teklif yok')}
+            description={t('Kampanyalı paket setleri burada listelenir.')}
           />
         </Card>
       ) : (
@@ -106,8 +107,7 @@ export default function ClientBundles() {
                   Number.parseFloat(offer.saving) > 0 && (
                     <Badge tone="success">
                       <Sparkles className="mr-1 inline size-3" />
-                      {money(offer.saving, offer.currency)} tasarruf
-                    </Badge>
+                      {money(offer.saving, offer.currency)} {t('tasarruf')}</Badge>
                   )
                 }
               />
@@ -134,7 +134,7 @@ export default function ClientBundles() {
                 </ul>
 
                 <div className="flex items-center justify-between border-t border-[var(--border)] pt-3">
-                  <span className="font-semibold">Toplam</span>
+                  <span className="font-semibold">{t('Toplam')}</span>
                   <span className="tabular text-lg font-semibold">
                     {money(offer.total, offer.currency)}
                   </span>
@@ -148,10 +148,9 @@ export default function ClientBundles() {
                       setGateway(gateways?.[0]?.module ?? '')
                     }}
                   >
-                    Bu paketi al
-                  </Button>
+                    {t('Bu paketi al')}</Button>
                 ) : (
-                  <p className="muted-text text-sm">{offer.reason || 'Şu anda satışa kapalı.'}</p>
+                  <p className="muted-text text-sm">{offer.reason || t('Şu anda satışa kapalı.')}</p>
                 )}
               </CardBody>
             </Card>
@@ -162,24 +161,22 @@ export default function ClientBundles() {
       <Modal
         open={!!ordering}
         onClose={() => setOrdering(null)}
-        title={ordering ? `${ordering.bundle.name} siparişi` : ''}
+        title={ordering ? t('{0} siparişi', { 0: ordering.bundle.name }) : ''}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setOrdering(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button loading={order.isPending} onClick={() => order.mutate()}>
-              Siparişi tamamla
-            </Button>
+              {t('Siparişi tamamla')}</Button>
           </div>
         }
       >
         {ordering && (
           <div className="space-y-4">
             <Field
-              label="Alan adı"
+              label={t('Alan adı')}
               htmlFor="bundle-domain"
-              hint="Paketteki hizmetlere bağlanacak alan adı."
+              hint={t('Paketteki hizmetlere bağlanacak alan adı.')}
             >
               <Input
                 id="bundle-domain"
@@ -188,7 +185,7 @@ export default function ClientBundles() {
                 onChange={(event) => setDomain(event.target.value)}
               />
             </Field>
-            <Field label="Ödeme yöntemi" htmlFor="bundle-gateway" required>
+            <Field label={t('Ödeme yöntemi')} htmlFor="bundle-gateway" required>
               <Select
                 id="bundle-gateway"
                 value={gateway}
@@ -202,8 +199,7 @@ export default function ClientBundles() {
               </Select>
             </Field>
             <p className="muted-text text-sm">
-              Toplam {money(ordering.total, ordering.currency)} tutarında fatura düzenlenecek.
-            </p>
+              {t('Toplam')}{' '}{money(ordering.total, ordering.currency)} {t('tutarında fatura düzenlenecek.')}</p>
           </div>
         )}
       </Modal>

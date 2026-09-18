@@ -10,6 +10,7 @@ import { useAuth } from '@/hooks/useAuth'
 import {
   Badge, Button, Card, CardBody, CardHeader, LoadingBlock, Modal, ProgressBar, buttonClass, useToast,
 } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface ServiceResponse {
   service: {
@@ -56,12 +57,12 @@ export default function AdminServiceDetail() {
     mutationFn: (payload: { action: string; reason?: string }) =>
       api.post(`/admin/services/${id}/action`, payload),
     onSuccess: () => {
-      toast.success('İşlem tamamlandı')
+      toast.success(t('İşlem tamamlandı'))
       setConfirm(null)
       void queryClient.invalidateQueries({ queryKey: ['admin', 'service', id] })
     },
     onError: (error) =>
-      toast.error('İşlem başarısız', error instanceof ApiError ? error.message : ''),
+      toast.error(t('İşlem başarısız'), error instanceof ApiError ? error.message : ''),
   })
 
   if (isLoading || !data) {
@@ -82,12 +83,11 @@ export default function AdminServiceDetail() {
   return (
     <>
       <PageHeader
-        title={service.domain || 'Hizmet'}
+        title={service.domain || t('Hizmet')}
         description={`${service.product?.name ?? ''} · ${clientName}`}
         breadcrumb={
           <Link to="/admin/services" className="hover:underline">
-            ← Hizmetler
-          </Link>
+            {t('← Hizmetler')}</Link>
         }
         actions={
           <>
@@ -100,11 +100,10 @@ export default function AdminServiceDetail() {
                 target="_blank"
                 rel="noopener"
                 className={buttonClass('outline')}
-                title="Müşterinin kontrol paneline giriş"
+                title={t('Müşterinin kontrol paneline giriş')}
               >
                 <LogIn className="size-4" />
-                Panele gir
-              </a>
+                {t('Panele gir')}</a>
             )}
           </>
         }
@@ -113,36 +112,36 @@ export default function AdminServiceDetail() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
-            <CardHeader title="Hizmet bilgileri" />
+            <CardHeader title={t('Hizmet bilgileri')} />
             <CardBody>
               <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-                <Detail label="Alan adı" value={service.domain || '—'} mono />
-                <Detail label="Kullanıcı adı" value={service.username || '—'} mono />
+                <Detail label={t('Alan adı')} value={service.domain || '—'} mono />
+                <Detail label={t('Kullanıcı adı')} value={service.username || '—'} mono />
                 <Detail
-                  label="Panel şifresi"
+                  label={t('Panel şifresi')}
                   value={showPassword ? data.password || '—' : '••••••••'}
                   mono
                   action={
                     <Button
                       variant="ghost"
                       size="icon"
-                      aria-label={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                      aria-label={showPassword ? t('Şifreyi gizle') : t('Şifreyi göster')}
                       onClick={() => setShowPassword((value) => !value)}
                     >
                       {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                     </Button>
                   }
                 />
-                <Detail label="Uzak kimlik" value={service.remote_id || '—'} mono />
-                <Detail label="Sunucu" value={service.server?.name ?? 'Atanmamış'} />
-                <Detail label="Modül" value={service.product?.module ?? '—'} />
-                <Detail label="IP adresi" value={service.dedicated_ip || '—'} mono />
-                <Detail label="Faturalama" value={cycleLabel(service.billing_cycle)} />
-                <Detail label="Tutar" value={money(service.recurring_amount, service.currency)} />
-                <Detail label="Kayıt" value={date(service.reg_date)} />
-                <Detail label="Sonraki ödeme" value={date(service.next_due_date)} />
+                <Detail label={t('Uzak kimlik')} value={service.remote_id || '—'} mono />
+                <Detail label={t('Sunucu')} value={service.server?.name ?? t('Atanmamış')} />
+                <Detail label={t('Modül')} value={service.product?.module ?? '—'} />
+                <Detail label={t('IP adresi')} value={service.dedicated_ip || '—'} mono />
+                <Detail label={t('Faturalama')} value={cycleLabel(service.billing_cycle)} />
+                <Detail label={t('Tutar')} value={money(service.recurring_amount, service.currency)} />
+                <Detail label={t('Kayıt')} value={date(service.reg_date)} />
+                <Detail label={t('Sonraki ödeme')} value={date(service.next_due_date)} />
                 {service.suspend_reason && (
-                  <Detail label="Askı sebebi" value={service.suspend_reason} wide />
+                  <Detail label={t('Askı sebebi')} value={service.suspend_reason} wide />
                 )}
               </dl>
             </CardBody>
@@ -150,7 +149,7 @@ export default function AdminServiceDetail() {
 
           {service.config_options && service.config_options.length > 0 && (
             <Card>
-              <CardHeader title="Yapılandırılabilir seçenekler" />
+              <CardHeader title={t('Yapılandırılabilir seçenekler')} />
               <CardBody>
                 <dl className="grid gap-3 sm:grid-cols-2">
                   {(service.config_options ?? []).map((option) => (
@@ -168,15 +167,15 @@ export default function AdminServiceDetail() {
 
           {(service.disk_limit_mb > 0 || service.bw_limit_mb > 0) && (
             <Card>
-              <CardHeader title="Kaynak kullanımı" />
+              <CardHeader title={t('Kaynak kullanımı')} />
               <CardBody className="grid gap-6 sm:grid-cols-2">
                 <ProgressBar
                   value={usageRatio(service.disk_usage_mb, service.disk_limit_mb)}
-                  label={`Disk: ${megabytes(service.disk_usage_mb)} / ${megabytes(service.disk_limit_mb)}`}
+                  label={t('Disk: {0} / {1}', { 0: megabytes(service.disk_usage_mb), 1: megabytes(service.disk_limit_mb) })}
                 />
                 <ProgressBar
                   value={usageRatio(service.bw_usage_mb, service.bw_limit_mb)}
-                  label={`Trafik: ${megabytes(service.bw_usage_mb)} / ${megabytes(service.bw_limit_mb)}`}
+                  label={t('Trafik: {0} / {1}', { 0: megabytes(service.bw_usage_mb), 1: megabytes(service.bw_limit_mb) })}
                 />
               </CardBody>
             </Card>
@@ -184,10 +183,10 @@ export default function AdminServiceDetail() {
         </div>
 
         <Card>
-          <CardHeader title="Modül işlemleri" description="Sunucu üzerinde çalıştırılır." />
+          <CardHeader title={t('Modül işlemleri')} description={t('Sunucu üzerinde çalıştırılır.')} />
           <CardBody className="space-y-2">
             {!mayProvision && (
-              <p className="muted-text text-sm">Bu işlemler için yetkiniz yok.</p>
+              <p className="muted-text text-sm">{t('Bu işlemler için yetkiniz yok.')}</p>
             )}
             {mayProvision && (
               <>
@@ -198,8 +197,7 @@ export default function AdminServiceDetail() {
                     onClick={() => action.mutate({ action: 'create' })}
                   >
                     <Play className="size-4" />
-                    Hizmeti oluştur
-                  </Button>
+                    {t('Hizmeti oluştur')}</Button>
                 )}
                 {service.status === 'active' && (
                   <Button
@@ -208,8 +206,7 @@ export default function AdminServiceDetail() {
                     onClick={() => setConfirm('suspend')}
                   >
                     <Pause className="size-4" />
-                    Askıya al
-                  </Button>
+                    {t('Askıya al')}</Button>
                 )}
                 {service.status === 'suspended' && (
                   <Button
@@ -219,8 +216,7 @@ export default function AdminServiceDetail() {
                     onClick={() => action.mutate({ action: 'unsuspend' })}
                   >
                     <Play className="size-4" />
-                    Askıdan çıkar
-                  </Button>
+                    {t('Askıdan çıkar')}</Button>
                 )}
                 <Button
                   variant="outline"
@@ -229,8 +225,7 @@ export default function AdminServiceDetail() {
                   onClick={() => action.mutate({ action: 'change_password' })}
                 >
                   <KeyRound className="size-4" />
-                  Şifreyi sıfırla
-                </Button>
+                  {t('Şifreyi sıfırla')}</Button>
                 <Button
                   variant="outline"
                   className="w-full justify-start"
@@ -238,8 +233,7 @@ export default function AdminServiceDetail() {
                   onClick={() => action.mutate({ action: 'change_package' })}
                 >
                   <RefreshCw className="size-4" />
-                  Paketi yeniden uygula
-                </Button>
+                  {t('Paketi yeniden uygula')}</Button>
                 {service.status !== 'terminated' && (
                   <Button
                     variant="ghost"
@@ -247,8 +241,7 @@ export default function AdminServiceDetail() {
                     onClick={() => setConfirm('terminate')}
                   >
                     <Trash2 className="size-4" />
-                    Sonlandır
-                  </Button>
+                    {t('Sonlandır')}</Button>
                 )}
               </>
             )}
@@ -259,35 +252,33 @@ export default function AdminServiceDetail() {
       <Modal
         open={!!confirm}
         onClose={() => setConfirm(null)}
-        title={confirm === 'terminate' ? 'Hizmeti sonlandır' : 'Hizmeti askıya al'}
+        title={confirm === 'terminate' ? t('Hizmeti sonlandır') : t('Hizmeti askıya al')}
         description={
           confirm === 'terminate'
-            ? 'Sunucudaki hesap ve tüm veriler kalıcı olarak silinir. Bu işlem geri alınamaz.'
-            : 'Hizmet sunucu üzerinde erişime kapatılacak.'
+            ? t('Sunucudaki hesap ve tüm veriler kalıcı olarak silinir. Bu işlem geri alınamaz.')
+            : t('Hizmet sunucu üzerinde erişime kapatılacak.')
         }
         footer={
           <>
             <Button variant="ghost" onClick={() => setConfirm(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               variant="danger"
               loading={action.isPending}
               onClick={() =>
                 action.mutate({
                   action: confirm ?? '',
-                  reason: 'Yönetici tarafından yapıldı',
+                  reason: t('Yönetici tarafından yapıldı'),
                 })
               }
             >
-              {confirm === 'terminate' ? 'Evet, sonlandır' : 'Askıya al'}
+              {confirm === 'terminate' ? t('Evet, sonlandır') : t('Askıya al')}
             </Button>
           </>
         }
       >
         <p className="text-sm">
-          <strong>{service.domain}</strong> hizmeti için bu işlemi onaylıyor musunuz?
-        </p>
+          <strong>{service.domain}</strong> {t('hizmeti için bu işlemi onaylıyor musunuz?')}</p>
       </Modal>
     </>
   )

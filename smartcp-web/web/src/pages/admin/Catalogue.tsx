@@ -19,6 +19,7 @@ import { useCollection } from '@/hooks/useCollection'
 import { ApiError, api, fetchData } from '@/lib/api'
 import { money } from '@/lib/format'
 import { cycleLabel } from '@/lib/status'
+import { t } from '@/i18n'
 
 interface Currency {
   id: number
@@ -28,12 +29,12 @@ interface Currency {
 
 /** CYCLES are the recurring terms a price row carries, in catalogue order. */
 const CYCLES: { key: keyof PriceRow; label: string }[] = [
-  { key: 'monthly', label: 'Aylık' },
-  { key: 'quarterly', label: '3 Aylık' },
-  { key: 'semiannually', label: '6 Aylık' },
-  { key: 'annually', label: 'Yıllık' },
-  { key: 'biennially', label: '2 Yıllık' },
-  { key: 'triennially', label: '3 Yıllık' },
+  { key: 'monthly', label: t('Aylık') },
+  { key: 'quarterly', label: t('3 Aylık') },
+  { key: 'semiannually', label: t('6 Aylık') },
+  { key: 'annually', label: t('Yıllık') },
+  { key: 'biennially', label: t('2 Yıllık') },
+  { key: 'triennially', label: t('3 Yıllık') },
 ]
 
 export interface PriceRow {
@@ -111,19 +112,18 @@ export function PriceMatrix({
         prices: rows,
       }),
     onSuccess: () => {
-      toast.success('Fiyatlar kaydedildi')
+      toast.success(t('Fiyatlar kaydedildi'))
       onSaved?.()
     },
     onError: (error) =>
-      toast.error('Fiyatlar kaydedilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Fiyatlar kaydedilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   if (currencies.isLoading || existing.isLoading) return <LoadingBlock />
   if ((currencies.data ?? []).length === 0) {
     return (
       <p className="muted-text text-sm">
-        Önce Ayarlar → Para birimleri bölümünden en az bir para birimi tanımlayın.
-      </p>
+        {t('Önce Ayarlar → Para birimleri bölümünden en az bir para birimi tanımlayın.')}</p>
     )
   }
 
@@ -135,14 +135,13 @@ export function PriceMatrix({
   return (
     <div className="space-y-3">
       <p className="muted-text text-sm">
-        Boş bırakmak yerine <code>-1</code> yazın: o dönem satışa kapalı olur.
-      </p>
+        {t('Boş bırakmak yerine')}{' '}<code>-1</code> {t('yazın: o dönem satışa kapalı olur.')}</p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-max text-sm">
           <thead>
             <tr className="border-b border-[var(--border)] text-left">
-              <th className="data-label py-2 pr-3">Para birimi</th>
-              <th className="data-label py-2 pr-3">Kurulum</th>
+              <th className="data-label py-2 pr-3">{t('Para birimi')}</th>
+              <th className="data-label py-2 pr-3">{t('Kurulum')}</th>
               {CYCLES.map((cycle) => (
                 <th key={cycle.key} className="data-label py-2 pr-3">
                   {cycle.label}
@@ -158,8 +157,7 @@ export function PriceMatrix({
                   <td className="py-2 pr-3 font-medium">{currency?.code ?? row.currency_id}</td>
                   <td className="py-2 pr-3">
                     <label htmlFor={`p-${row.currency_id}-setup`} className="sr-only">
-                      {currency?.code} kurulum ücreti
-                    </label>
+                      {currency?.code} {t('kurulum ücreti')}</label>
                     <Input
                       id={`p-${row.currency_id}-setup`}
                       className="w-24"
@@ -170,8 +168,7 @@ export function PriceMatrix({
                   {CYCLES.map((cycle) => (
                     <td key={cycle.key} className="py-2 pr-3">
                       <label htmlFor={`p-${row.currency_id}-${cycle.key}`} className="sr-only">
-                        {currency?.code} {cycle.label} fiyatı
-                      </label>
+                        {currency?.code} {cycle.label} {t('fiyatı')}</label>
                       <Input
                         id={`p-${row.currency_id}-${cycle.key}`}
                         className="w-24"
@@ -187,8 +184,7 @@ export function PriceMatrix({
         </table>
       </div>
       <Button size="sm" loading={save.isPending} onClick={() => save.mutate()}>
-        Fiyatları kaydet
-      </Button>
+        {t('Fiyatları kaydet')}</Button>
     </div>
   )
 }
@@ -205,21 +201,21 @@ function useChildResource<T extends { id: number }>(path: string, refresh: () =>
   const save = useMutation({
     mutationFn: (record: Partial<T>) => api.post<T>(path, record),
     onSuccess: () => {
-      toast.success('Kaydedildi')
+      toast.success(t('Kaydedildi'))
       refresh()
     },
     onError: (error: unknown) =>
-      toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kaydedilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const remove = useMutation({
     mutationFn: (id: number) => api.delete(`${path}/${id}`),
     onSuccess: () => {
-      toast.success('Silindi')
+      toast.success(t('Silindi'))
       refresh()
     },
     onError: (error: unknown) =>
-      toast.error('Silinemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Silinemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   return { save, remove }
@@ -255,11 +251,11 @@ interface OptionGroup {
 }
 
 const OPTION_TYPES: Record<string, string> = {
-  dropdown: 'Açılır liste',
-  radio: 'Seçenek düğmesi',
-  yesno: 'Evet / Hayır',
+  dropdown: t('Açılır liste'),
+  radio: t('Seçenek düğmesi'),
+  yesno: t('Evet / Hayır'),
   quantity: 'Adet',
-  text: 'Metin',
+  text: t('Metin'),
   textarea: 'Uzun metin',
 }
 
@@ -283,18 +279,16 @@ export function ConfigOptionsPanel() {
       <CardBody className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold">Yapılandırılabilir seçenekler</h3>
+            <h3 className="text-sm font-semibold">{t('Yapılandırılabilir seçenekler')}</h3>
             <p className="muted-text text-sm">
-              Sipariş formunda müşterinin seçtiği ek özellikler (RAM, disk, lisans…).
-            </p>
+              {t('Sipariş formunda müşterinin seçtiği ek özellikler (RAM, disk, lisans…).')}</p>
           </div>
           <Button size="sm" onClick={() => setEditingGroup({ name: '', description: '' })}>
-            <Plus className="size-4" /> Grup ekle
-          </Button>
+            <Plus className="size-4" /> {t('Grup ekle')}</Button>
         </div>
 
         {groups.rows.length === 0 ? (
-          <p className="muted-text text-sm">Henüz seçenek grubu yok.</p>
+          <p className="muted-text text-sm">{t('Henüz seçenek grubu yok.')}</p>
         ) : (
           <div className="space-y-4">
             {(groups.rows ?? []).map((group) => (
@@ -308,8 +302,7 @@ export function ConfigOptionsPanel() {
                     )}
                   </div>
                   <Button variant="ghost" size="sm" onClick={() => setEditingGroup({ ...group })}>
-                    Düzenle
-                  </Button>
+                    {t('Düzenle')}</Button>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -326,13 +319,12 @@ export function ConfigOptionsPanel() {
                       })
                     }
                   >
-                    <Plus className="size-4" /> Seçenek
-                  </Button>
+                    <Plus className="size-4" /> {t('Seçenek')}</Button>
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => groups.remove.mutate(group.id)}
-                    aria-label={`${group.name} grubunu sil`}
+                    aria-label={t('{0} grubunu sil', { 0: group.name })}
                   >
                     <Trash2 className="size-4" />
                   </Button>
@@ -348,8 +340,8 @@ export function ConfigOptionsPanel() {
                             </p>
                             <p className="muted-text text-xs">
                               {OPTION_TYPES[option.type] ?? option.type}
-                              {option.required && ' · zorunlu'}
-                              {option.hidden && ' · gizli'}
+                              {option.required && t(' · zorunlu')}
+                              {option.hidden && t(' · gizli')}
                             </p>
                           </div>
                           <Button
@@ -357,8 +349,7 @@ export function ConfigOptionsPanel() {
                             size="sm"
                             onClick={() => setEditingOption({ ...option })}
                           >
-                            Düzenle
-                          </Button>
+                            {t('Düzenle')}</Button>
                           <Button
                             variant="ghost"
                             size="sm"
@@ -366,13 +357,12 @@ export function ConfigOptionsPanel() {
                               setEditingValue({ option_id: option.id, name: '', sort_order: 0 })
                             }
                           >
-                            <Plus className="size-4" /> Değer
-                          </Button>
+                            <Plus className="size-4" /> {t('Değer')}</Button>
                           <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => options.remove.mutate(option.id)}
-                            aria-label={`${option.name} seçeneğini sil`}
+                            aria-label={t('{0} seçeneğini sil', { 0: option.name })}
                           >
                             <Trash2 className="size-4" />
                           </Button>
@@ -390,12 +380,11 @@ export function ConfigOptionsPanel() {
                                   onClick={() => setPricingValue(value)}
                                   className="text-[var(--primary)] hover:underline"
                                 >
-                                  fiyat
-                                </button>
+                                  {t('fiyat')}</button>
                                 <button
                                   type="button"
                                   onClick={() => values.remove.mutate(value.id)}
-                                  aria-label={`${value.name} değerini sil`}
+                                  aria-label={t('{0} değerini sil', { 0: value.name })}
                                   className="text-[var(--danger)]"
                                 >
                                   ×
@@ -415,12 +404,11 @@ export function ConfigOptionsPanel() {
       <Modal
         open={!!editingGroup}
         onClose={() => setEditingGroup(null)}
-        title={editingGroup?.id ? 'Grubu düzenle' : 'Yeni seçenek grubu'}
+        title={editingGroup?.id ? t('Grubu düzenle') : t('Yeni seçenek grubu')}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditingGroup(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={groups.save.isPending}
               onClick={() =>
@@ -428,14 +416,13 @@ export function ConfigOptionsPanel() {
                 groups.save.mutate(editingGroup, { onSuccess: () => setEditingGroup(null) })
               }
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editingGroup && (
           <div className="space-y-4">
-            <Field label="Grup adı" htmlFor="cog-name" required>
+            <Field label={t('Grup adı')} htmlFor="cog-name" required>
               <Input
                 id="cog-name"
                 value={editingGroup.name ?? ''}
@@ -444,7 +431,7 @@ export function ConfigOptionsPanel() {
                 }
               />
             </Field>
-            <Field label="Açıklama" htmlFor="cog-desc">
+            <Field label={t('Açıklama')} htmlFor="cog-desc">
               <Textarea
                 id="cog-desc"
                 rows={2}
@@ -461,12 +448,11 @@ export function ConfigOptionsPanel() {
       <Modal
         open={!!editingOption}
         onClose={() => setEditingOption(null)}
-        title={editingOption?.id ? 'Seçeneği düzenle' : 'Yeni seçenek'}
+        title={editingOption?.id ? t('Seçeneği düzenle') : t('Yeni seçenek')}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditingOption(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={options.save.isPending}
               onClick={() =>
@@ -474,15 +460,14 @@ export function ConfigOptionsPanel() {
                 options.save.mutate(editingOption, { onSuccess: () => setEditingOption(null) })
               }
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editingOption && (
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Sistem adı" htmlFor="co-name" required>
+              <Field label={t('Sistem adı')} htmlFor="co-name" required>
                 <Input
                   id="co-name"
                   value={editingOption.name ?? ''}
@@ -491,7 +476,7 @@ export function ConfigOptionsPanel() {
                   }
                 />
               </Field>
-              <Field label="Görünen ad" htmlFor="co-friendly">
+              <Field label={t('Görünen ad')} htmlFor="co-friendly">
                 <Input
                   id="co-friendly"
                   value={editingOption.friendly_name ?? ''}
@@ -500,7 +485,7 @@ export function ConfigOptionsPanel() {
                   }
                 />
               </Field>
-              <Field label="Tip" htmlFor="co-type">
+              <Field label={t('Tip')} htmlFor="co-type">
                 <Select
                   id="co-type"
                   value={editingOption.type ?? 'dropdown'}
@@ -515,7 +500,7 @@ export function ConfigOptionsPanel() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Sıra" htmlFor="co-sort">
+              <Field label={t('Sıra')} htmlFor="co-sort">
                 <Input
                   id="co-sort"
                   type="number"
@@ -525,7 +510,7 @@ export function ConfigOptionsPanel() {
                   }
                 />
               </Field>
-              <Field label="En az adet" htmlFor="co-min" hint="Yalnızca adet tipinde">
+              <Field label={t('En az adet')} htmlFor="co-min" hint={t('Yalnızca adet tipinde')}>
                 <Input
                   id="co-min"
                   type="number"
@@ -535,7 +520,7 @@ export function ConfigOptionsPanel() {
                   }
                 />
               </Field>
-              <Field label="En çok adet" htmlFor="co-max">
+              <Field label={t('En çok adet')} htmlFor="co-max">
                 <Input
                   id="co-max"
                   type="number"
@@ -548,14 +533,14 @@ export function ConfigOptionsPanel() {
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               <Checkbox
-                label="Zorunlu"
+                label={t('Zorunlu')}
                 checked={editingOption.required ?? false}
                 onChange={(event) =>
                   setEditingOption({ ...editingOption, required: event.target.checked })
                 }
               />
               <Checkbox
-                label="Sipariş formunda gizle"
+                label={t('Sipariş formunda gizle')}
                 checked={editingOption.hidden ?? false}
                 onChange={(event) =>
                   setEditingOption({ ...editingOption, hidden: event.target.checked })
@@ -569,12 +554,11 @@ export function ConfigOptionsPanel() {
       <Modal
         open={!!editingValue}
         onClose={() => setEditingValue(null)}
-        title="Seçenek değeri"
+        title={t('Seçenek değeri')}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditingValue(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={values.save.isPending}
               onClick={() =>
@@ -582,13 +566,12 @@ export function ConfigOptionsPanel() {
                 values.save.mutate(editingValue, { onSuccess: () => setEditingValue(null) })
               }
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editingValue && (
-          <Field label="Değer adı" htmlFor="cov-name" required>
+          <Field label={t('Değer adı')} htmlFor="cov-name" required>
             <Input
               id="cov-name"
               value={editingValue.name ?? ''}
@@ -601,7 +584,7 @@ export function ConfigOptionsPanel() {
       <Modal
         open={!!pricingValue}
         onClose={() => setPricingValue(null)}
-        title={pricingValue ? `${pricingValue.name} fiyatları` : ''}
+        title={pricingValue ? t('{0} fiyatları', { 0: pricingValue.name }) : ''}
         size="lg"
       >
         {pricingValue && (
@@ -647,7 +630,7 @@ export function AddonsPanel() {
   const columns: Column<Addon>[] = [
     {
       key: 'name',
-      header: 'Ek hizmet',
+      header: t('Ek hizmet'),
       render: (row) => (
         <div className="min-w-0">
           <p className="font-medium">{row.name}</p>
@@ -657,20 +640,20 @@ export function AddonsPanel() {
     },
     {
       key: 'billing_cycle',
-      header: 'Dönem',
+      header: t('Dönem'),
       render: (row) => <span className="text-sm">{cycleLabel(row.billing_cycle)}</span>,
     },
     {
       key: 'module',
-      header: 'Modül',
+      header: t('Modül'),
       render: (row) => <span className="muted-text text-sm">{row.module || '—'}</span>,
     },
     {
       key: 'show_on_order',
-      header: 'Sipariş formu',
+      header: t('Sipariş formu'),
       align: 'right',
       render: (row) =>
-        row.show_on_order ? <Badge tone="success">Görünür</Badge> : <Badge>Gizli</Badge>,
+        row.show_on_order ? <Badge tone="success">{t('Görünür')}</Badge> : <Badge>{t('Gizli')}</Badge>,
     },
     {
       key: 'actions',
@@ -686,8 +669,7 @@ export function AddonsPanel() {
               setPricing(row)
             }}
           >
-            Fiyatlar
-          </Button>
+            {t('Fiyatlar')}</Button>
           <Button
             variant="ghost"
             size="sm"
@@ -695,7 +677,7 @@ export function AddonsPanel() {
               event.stopPropagation()
               remove.mutate(row.id)
             }}
-            aria-label={`${row.name} ek hizmetini sil`}
+            aria-label={t('{0} ek hizmetini sil', { 0: row.name })}
           >
             <Trash2 className="size-4" />
           </Button>
@@ -719,8 +701,7 @@ export function AddonsPanel() {
             })
           }
         >
-          <Plus className="size-4" /> Ek hizmet
-        </Button>
+          <Plus className="size-4" /> {t('Ek hizmet')}</Button>
       </div>
 
       <DataTable
@@ -730,8 +711,8 @@ export function AddonsPanel() {
         rowKey={(row) => row.id}
         onRowClick={(row) => setEditing({ ...row })}
         empty={{
-          title: 'Ek hizmet yok',
-          description: 'Yedekleme, SSL, lisans gibi ekstraları burada tanımlayın.',
+          title: t('Ek hizmet yok'),
+          description: t('Yedekleme, SSL, lisans gibi ekstraları burada tanımlayın.'),
         }}
         dense
       />
@@ -739,33 +720,31 @@ export function AddonsPanel() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'Ek hizmeti düzenle' : 'Yeni ek hizmet'}
+        title={editing?.id ? t('Ek hizmeti düzenle') : t('Yeni ek hizmet')}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={save.isPending}
               onClick={() =>
                 editing && save.mutate(editing, { onSuccess: () => setEditing(null) })
               }
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editing && (
           <div className="space-y-4">
-            <Field label="Ad" htmlFor="ad-name" required>
+            <Field label={t('Ad')} htmlFor="ad-name" required>
               <Input
                 id="ad-name"
                 value={editing.name ?? ''}
                 onChange={(event) => setEditing({ ...editing, name: event.target.value })}
               />
             </Field>
-            <Field label="Açıklama" htmlFor="ad-desc">
+            <Field label={t('Açıklama')} htmlFor="ad-desc">
               <Textarea
                 id="ad-desc"
                 rows={2}
@@ -774,7 +753,7 @@ export function AddonsPanel() {
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Faturalama dönemi" htmlFor="ad-cycle">
+              <Field label={t('Faturalama dönemi')} htmlFor="ad-cycle">
                 <Select
                   id="ad-cycle"
                   value={editing.billing_cycle ?? 'monthly'}
@@ -789,7 +768,7 @@ export function AddonsPanel() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Modül" htmlFor="ad-module" hint="Boşsa elle sağlanır.">
+              <Field label={t('Modül')} htmlFor="ad-module" hint={t('Boşsa elle sağlanır.')}>
                 <Input
                   id="ad-module"
                   value={editing.module ?? ''}
@@ -799,19 +778,19 @@ export function AddonsPanel() {
             </div>
             <div className="grid gap-2 sm:grid-cols-3">
               <Checkbox
-                label="Vergiye tabi"
+                label={t('Vergiye tabi')}
                 checked={editing.taxed ?? true}
                 onChange={(event) => setEditing({ ...editing, taxed: event.target.checked })}
               />
               <Checkbox
-                label="Sipariş formunda göster"
+                label={t('Sipariş formunda göster')}
                 checked={editing.show_on_order ?? true}
                 onChange={(event) =>
                   setEditing({ ...editing, show_on_order: event.target.checked })
                 }
               />
               <Checkbox
-                label="Ödeme sonrası otomatik etkinleştir"
+                label={t('Ödeme sonrası otomatik etkinleştir')}
                 checked={editing.auto_activate ?? false}
                 onChange={(event) =>
                   setEditing({ ...editing, auto_activate: event.target.checked })
@@ -820,8 +799,7 @@ export function AddonsPanel() {
             </div>
             {editing.id && (
               <p className="muted-text text-sm">
-                Fiyatları listedeki “Fiyatlar” düğmesinden düzenleyin.
-              </p>
+                {t('Fiyatları listedeki “Fiyatlar” düğmesinden düzenleyin.')}</p>
             )}
           </div>
         )}
@@ -830,7 +808,7 @@ export function AddonsPanel() {
       <Modal
         open={!!pricing}
         onClose={() => setPricing(null)}
-        title={pricing ? `${pricing.name} fiyatları` : ''}
+        title={pricing ? t('{0} fiyatları', { 0: pricing.name }) : ''}
         size="lg"
       >
         {pricing && <PriceMatrix relType="addon" recordID={pricing.id} />}
@@ -861,10 +839,10 @@ interface Promotion {
 }
 
 const PROMO_TYPES: Record<string, string> = {
-  percentage: 'Yüzde indirim',
+  percentage: t('Yüzde indirim'),
   fixed: 'Sabit tutar indirimi',
-  price_override: 'Fiyatı sabitle',
-  free_setup: 'Kurulum ücretsiz',
+  price_override: t('Fiyatı sabitle'),
+  free_setup: t('Kurulum ücretsiz'),
 }
 
 export function PromotionsPanel() {
@@ -877,17 +855,17 @@ export function PromotionsPanel() {
   const columns: Column<Promotion>[] = [
     {
       key: 'code',
-      header: 'Kod',
+      header: t('Kod'),
       render: (row) => <span className="font-mono text-sm font-medium">{row.code}</span>,
     },
     {
       key: 'type',
-      header: 'Tip',
+      header: t('Tip'),
       render: (row) => <span className="text-sm">{PROMO_TYPES[row.type] ?? row.type}</span>,
     },
     {
       key: 'value',
-      header: 'Değer',
+      header: t('Değer'),
       align: 'right',
       render: (row) => (
         <span className="tabular text-sm">
@@ -897,7 +875,7 @@ export function PromotionsPanel() {
     },
     {
       key: 'uses',
-      header: 'Kullanım',
+      header: t('Kullanım'),
       align: 'right',
       render: (row) => (
         <span className="tabular text-sm">
@@ -908,14 +886,14 @@ export function PromotionsPanel() {
     },
     {
       key: 'expiration_date',
-      header: 'Bitiş',
+      header: t('Bitiş'),
       align: 'right',
       render: (row) => {
-        if (!row.expiration_date) return <span className="muted-text text-sm">Süresiz</span>
+        if (!row.expiration_date) return <span className="muted-text text-sm">{t('Süresiz')}</span>
         const expired = new Date(row.expiration_date).getTime() < Date.now()
         return (
           <Badge tone={expired ? 'danger' : 'success'}>
-            {expired ? 'Süresi doldu' : 'Aktif'}
+            {expired ? t('Süresi doldu') : t('Aktif')}
           </Badge>
         )
       },
@@ -932,7 +910,7 @@ export function PromotionsPanel() {
             event.stopPropagation()
             remove.mutate(row.id)
           }}
-          aria-label={`${row.code} promosyonunu sil`}
+          aria-label={t('{0} promosyonunu sil', { 0: row.code })}
         >
           <Trash2 className="size-4" />
         </Button>
@@ -957,8 +935,7 @@ export function PromotionsPanel() {
             })
           }
         >
-          <Plus className="size-4" /> Promosyon kodu
-        </Button>
+          <Plus className="size-4" /> {t('Promosyon kodu')}</Button>
       </div>
 
       <DataTable
@@ -973,19 +950,18 @@ export function PromotionsPanel() {
             expiration_date: row.expiration_date ? row.expiration_date.slice(0, 10) : '',
           })
         }
-        empty={{ title: 'Promosyon kodu yok' }}
+        empty={{ title: t('Promosyon kodu yok') }}
         dense
       />
 
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'Promosyonu düzenle' : 'Yeni promosyon'}
+        title={editing?.id ? t('Promosyonu düzenle') : t('Yeni promosyon')}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={save.isPending}
               onClick={() =>
@@ -1002,15 +978,14 @@ export function PromotionsPanel() {
                 )
               }
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editing && (
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Kod" htmlFor="pr-code" required>
+              <Field label={t('Kod')} htmlFor="pr-code" required>
                 <Input
                   id="pr-code"
                   className="font-mono"
@@ -1020,7 +995,7 @@ export function PromotionsPanel() {
                   }
                 />
               </Field>
-              <Field label="Tip" htmlFor="pr-type">
+              <Field label={t('Tip')} htmlFor="pr-type">
                 <Select
                   id="pr-type"
                   value={editing.type ?? 'percentage'}
@@ -1033,14 +1008,14 @@ export function PromotionsPanel() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Değer" htmlFor="pr-value">
+              <Field label={t('Değer')} htmlFor="pr-value">
                 <Input
                   id="pr-value"
                   value={editing.value ?? '0'}
                   onChange={(event) => setEditing({ ...editing, value: event.target.value })}
                 />
               </Field>
-              <Field label="Başlangıç" htmlFor="pr-start">
+              <Field label={t('Başlangıç')} htmlFor="pr-start">
                 <Input
                   id="pr-start"
                   type="date"
@@ -1048,7 +1023,7 @@ export function PromotionsPanel() {
                   onChange={(event) => setEditing({ ...editing, start_date: event.target.value })}
                 />
               </Field>
-              <Field label="Bitiş" htmlFor="pr-end">
+              <Field label={t('Bitiş')} htmlFor="pr-end">
                 <Input
                   id="pr-end"
                   type="date"
@@ -1058,7 +1033,7 @@ export function PromotionsPanel() {
                   }
                 />
               </Field>
-              <Field label="Azami kullanım" htmlFor="pr-max" hint="0 = sınırsız">
+              <Field label={t('Azami kullanım')} htmlFor="pr-max" hint={t('0 = sınırsız')}>
                 <Input
                   id="pr-max"
                   type="number"
@@ -1071,33 +1046,33 @@ export function PromotionsPanel() {
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               <Checkbox
-                label="Yeni kayıtlarda geçerli"
+                label={t('Yeni kayıtlarda geçerli')}
                 checked={editing.new_signups ?? true}
                 onChange={(event) =>
                   setEditing({ ...editing, new_signups: event.target.checked })
                 }
               />
               <Checkbox
-                label="Mevcut müşterilerde geçerli"
+                label={t('Mevcut müşterilerde geçerli')}
                 checked={editing.existing_clients ?? false}
                 onChange={(event) =>
                   setEditing({ ...editing, existing_clients: event.target.checked })
                 }
               />
               <Checkbox
-                label="Yenilemelerde de uygulansın"
+                label={t('Yenilemelerde de uygulansın')}
                 checked={editing.recurring ?? false}
                 onChange={(event) => setEditing({ ...editing, recurring: event.target.checked })}
               />
               <Checkbox
-                label="Müşteri başına bir kez"
+                label={t('Müşteri başına bir kez')}
                 checked={editing.once_per_client ?? false}
                 onChange={(event) =>
                   setEditing({ ...editing, once_per_client: event.target.checked })
                 }
               />
             </div>
-            <Field label="Not" htmlFor="pr-notes">
+            <Field label={t('Not')} htmlFor="pr-notes">
               <Textarea
                 id="pr-notes"
                 rows={2}
@@ -1163,38 +1138,38 @@ export function TLDsPanel() {
         markup_percent: importForm.markup_percent,
       }),
     onSuccess: ({ data }) => {
-      toast.success('Fiyat listesi aktarıldı', `${data.imported} uzantı güncellendi.`)
+      toast.success(t('Fiyat listesi aktarıldı'), t('{0} uzantı güncellendi.', { 0: data.imported }))
       setImportOpen(false)
       invalidate()
     },
     onError: (error) =>
-      toast.error('Aktarılamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Aktarılamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   const columns: Column<TLD>[] = [
     {
       key: 'extension',
-      header: 'Uzantı',
+      header: t('Uzantı'),
       render: (row) => <span className="font-mono text-sm font-medium">{row.extension}</span>,
     },
     {
       key: 'registrar',
-      header: 'Kayıt firması',
+      header: t('Kayıt firması'),
       render: (row) => <span className="text-sm">{row.registrar || '—'}</span>,
     },
     {
       key: 'group',
-      header: 'Grup',
+      header: t('Grup'),
       render: (row) => <span className="muted-text text-sm">{row.group || '—'}</span>,
     },
     {
       key: 'ops',
-      header: 'İzinler',
+      header: t('İzinler'),
       render: (row) => (
         <div className="flex gap-1">
-          {row.allow_register && <Badge tone="success">Kayıt</Badge>}
-          {row.allow_transfer && <Badge tone="info">Transfer</Badge>}
-          {row.allow_renew && <Badge tone="neutral">Yenileme</Badge>}
+          {row.allow_register && <Badge tone="success">{t('Kayıt')}</Badge>}
+          {row.allow_transfer && <Badge tone="info">{t('Transfer')}</Badge>}
+          {row.allow_renew && <Badge tone="neutral">{t('Yenileme')}</Badge>}
         </div>
       ),
     },
@@ -1212,8 +1187,7 @@ export function TLDsPanel() {
               setPricing(row)
             }}
           >
-            Fiyatlar
-          </Button>
+            {t('Fiyatlar')}</Button>
           <Button
             variant="ghost"
             size="sm"
@@ -1221,7 +1195,7 @@ export function TLDsPanel() {
               event.stopPropagation()
               remove.mutate(row.id)
             }}
-            aria-label={`${row.extension} uzantısını sil`}
+            aria-label={t('{0} uzantısını sil', { 0: row.extension })}
           >
             <Trash2 className="size-4" />
           </Button>
@@ -1234,8 +1208,7 @@ export function TLDsPanel() {
     <>
       <div className="flex flex-wrap justify-end gap-2 border-b border-[var(--border)] p-4">
         <Button variant="secondary" size="sm" onClick={() => setImportOpen(true)}>
-          <DownloadCloud className="size-4" /> Kayıt firmasından fiyat aktar
-        </Button>
+          <DownloadCloud className="size-4" /> {t('Kayıt firmasından fiyat aktar')}</Button>
         <Button
           size="sm"
           onClick={() =>
@@ -1249,8 +1222,7 @@ export function TLDsPanel() {
             })
           }
         >
-          <Plus className="size-4" /> Uzantı ekle
-        </Button>
+          <Plus className="size-4" /> {t('Uzantı ekle')}</Button>
       </div>
 
       <DataTable
@@ -1260,8 +1232,8 @@ export function TLDsPanel() {
         rowKey={(row) => row.id}
         onRowClick={(row) => setEditing({ ...row })}
         empty={{
-          title: 'Alan adı uzantısı yok',
-          description: 'Satmak istediğiniz uzantıları ekleyin veya firmadan aktarın.',
+          title: t('Alan adı uzantısı yok'),
+          description: t('Satmak istediğiniz uzantıları ekleyin veya firmadan aktarın.'),
         }}
         dense
       />
@@ -1269,27 +1241,25 @@ export function TLDsPanel() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? `${editing.extension} ayarları` : 'Yeni uzantı'}
+        title={editing?.id ? t('{0} ayarları', { 0: editing.extension }) : t('Yeni uzantı')}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={save.isPending}
               onClick={() =>
                 editing && save.mutate(editing, { onSuccess: () => setEditing(null) })
               }
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editing && (
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Uzantı" htmlFor="tld-ext" required hint="Nokta ile: .com.tr">
+              <Field label={t('Uzantı')} htmlFor="tld-ext" required hint={t('Nokta ile: .com.tr')}>
                 <Input
                   id="tld-ext"
                   className="font-mono"
@@ -1297,13 +1267,13 @@ export function TLDsPanel() {
                   onChange={(event) => setEditing({ ...editing, extension: event.target.value })}
                 />
               </Field>
-              <Field label="Kayıt firması" htmlFor="tld-registrar">
+              <Field label={t('Kayıt firması')} htmlFor="tld-registrar">
                 <Select
                   id="tld-registrar"
                   value={editing.registrar ?? ''}
                   onChange={(event) => setEditing({ ...editing, registrar: event.target.value })}
                 >
-                  <option value="">Elle yönetilir</option>
+                  <option value="">{t('Elle yönetilir')}</option>
                   {(registrars ?? []).map((module) => (
                     <option key={module.name} value={module.name}>
                       {module.display_name}
@@ -1311,14 +1281,14 @@ export function TLDsPanel() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Grup" htmlFor="tld-group" hint="Örn. populer, tr, genel">
+              <Field label={t('Grup')} htmlFor="tld-group" hint={t('Örn. populer, tr, genel')}>
                 <Input
                   id="tld-group"
                   value={editing.group ?? ''}
                   onChange={(event) => setEditing({ ...editing, group: event.target.value })}
                 />
               </Field>
-              <Field label="Sıra" htmlFor="tld-sort">
+              <Field label={t('Sıra')} htmlFor="tld-sort">
                 <Input
                   id="tld-sort"
                   type="number"
@@ -1331,35 +1301,35 @@ export function TLDsPanel() {
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               <Checkbox
-                label="Kayda açık"
+                label={t('Kayda açık')}
                 checked={editing.allow_register ?? true}
                 onChange={(event) =>
                   setEditing({ ...editing, allow_register: event.target.checked })
                 }
               />
               <Checkbox
-                label="Transfere açık"
+                label={t('Transfere açık')}
                 checked={editing.allow_transfer ?? true}
                 onChange={(event) =>
                   setEditing({ ...editing, allow_transfer: event.target.checked })
                 }
               />
               <Checkbox
-                label="Yenilemeye açık"
+                label={t('Yenilemeye açık')}
                 checked={editing.allow_renew ?? true}
                 onChange={(event) =>
                   setEditing({ ...editing, allow_renew: event.target.checked })
                 }
               />
               <Checkbox
-                label="Gizlilik koruması sunulur"
+                label={t('Gizlilik koruması sunulur')}
                 checked={editing.id_protection ?? false}
                 onChange={(event) =>
                   setEditing({ ...editing, id_protection: event.target.checked })
                 }
               />
               <Checkbox
-                label="DNS yönetimi sunulur"
+                label={t('DNS yönetimi sunulur')}
                 checked={editing.dns_management ?? false}
                 onChange={(event) =>
                   setEditing({ ...editing, dns_management: event.target.checked })
@@ -1373,7 +1343,7 @@ export function TLDsPanel() {
       <Modal
         open={!!pricing}
         onClose={() => setPricing(null)}
-        title={pricing ? `${pricing.extension} fiyatları` : ''}
+        title={pricing ? t('{0} fiyatları', { 0: pricing.extension }) : ''}
         size="lg"
       >
         {pricing && (
@@ -1391,25 +1361,23 @@ export function TLDsPanel() {
       <Modal
         open={importOpen}
         onClose={() => setImportOpen(false)}
-        title="Kayıt firmasından fiyat aktar"
-        description="Firmanın toptan listesi çekilir, üzerine kâr marjı eklenir."
+        title={t('Kayıt firmasından fiyat aktar')}
+        description={t('Firmanın toptan listesi çekilir, üzerine kâr marjı eklenir.')}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setImportOpen(false)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={importPricing.isPending}
               disabled={!importForm.registrar}
               onClick={() => importPricing.mutate()}
             >
-              Aktar
-            </Button>
+              {t('Aktar')}</Button>
           </div>
         }
       >
         <div className="space-y-4">
-          <Field label="Kayıt firması" htmlFor="imp-registrar" required>
+          <Field label={t('Kayıt firması')} htmlFor="imp-registrar" required>
             <Select
               id="imp-registrar"
               value={importForm.registrar}
@@ -1417,7 +1385,7 @@ export function TLDsPanel() {
                 setImportForm({ ...importForm, registrar: event.target.value })
               }
             >
-              <option value="">Seçiniz…</option>
+              <option value="">{t('Seçiniz…')}</option>
               {(registrars ?? []).map((module) => (
                 <option key={module.name} value={module.name}>
                   {module.display_name}
@@ -1425,7 +1393,7 @@ export function TLDsPanel() {
               ))}
             </Select>
           </Field>
-          <Field label="Kâr marjı (%)" htmlFor="imp-markup">
+          <Field label={t('Kâr marjı (%)')} htmlFor="imp-markup">
             <Input
               id="imp-markup"
               value={importForm.markup_percent}
@@ -1466,11 +1434,11 @@ function TLDPriceEditor({
   const save = useMutation({
     mutationFn: () => api.post(`/admin/tlds/${tld.id}/prices`, { prices: rows }),
     onSuccess: () => {
-      toast.success('Fiyatlar kaydedildi')
+      toast.success(t('Fiyatlar kaydedildi'))
       onSaved()
     },
     onError: (error) =>
-      toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kaydedilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const set = (index: number, key: keyof TLDPrice, value: string | number) =>
@@ -1479,17 +1447,16 @@ function TLDPriceEditor({
   return (
     <div className="space-y-3">
       <p className="muted-text text-sm">
-        <code>-1</code> yazılan işlem o uzantı için satışa kapalıdır.
-      </p>
+        <code>-1</code> {t('yazılan işlem o uzantı için satışa kapalıdır.')}</p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-max text-sm">
           <thead>
             <tr className="border-b border-[var(--border)] text-left">
-              <th className="data-label py-2 pr-3">Para birimi</th>
-              <th className="data-label py-2 pr-3">Yıl</th>
-              <th className="data-label py-2 pr-3">Kayıt</th>
-              <th className="data-label py-2 pr-3">Transfer</th>
-              <th className="data-label py-2 pr-3">Yenileme</th>
+              <th className="data-label py-2 pr-3">{t('Para birimi')}</th>
+              <th className="data-label py-2 pr-3">{t('Yıl')}</th>
+              <th className="data-label py-2 pr-3">{t('Kayıt')}</th>
+              <th className="data-label py-2 pr-3">{t('Transfer')}</th>
+              <th className="data-label py-2 pr-3">{t('Yenileme')}</th>
               <th />
             </tr>
           </thead>
@@ -1498,8 +1465,7 @@ function TLDPriceEditor({
               <tr key={`${row.currency_id}-${row.years}-${index}`} className="border-b border-[var(--border)]">
                 <td className="py-2 pr-3">
                   <label htmlFor={`tp-cur-${index}`} className="sr-only">
-                    {index + 1}. satır para birimi
-                  </label>
+                    {index + 1}{t('. satır para birimi')}</label>
                   <Select
                     id={`tp-cur-${index}`}
                     className="w-28"
@@ -1515,8 +1481,7 @@ function TLDPriceEditor({
                 </td>
                 <td className="py-2 pr-3">
                   <label htmlFor={`tp-yr-${index}`} className="sr-only">
-                    {index + 1}. satır yıl
-                  </label>
+                    {index + 1}{t('. satır yıl')}</label>
                   <Input
                     id={`tp-yr-${index}`}
                     className="w-16"
@@ -1529,7 +1494,7 @@ function TLDPriceEditor({
                 {(['register', 'transfer', 'renew'] as const).map((key) => (
                   <td key={key} className="py-2 pr-3">
                     <label htmlFor={`tp-${key}-${index}`} className="sr-only">
-                      {index + 1}. satır {key}
+                      {index + 1}{t('. satır')}{' '}{key}
                     </label>
                     <Input
                       id={`tp-${key}-${index}`}
@@ -1544,7 +1509,7 @@ function TLDPriceEditor({
                     variant="ghost"
                     size="sm"
                     onClick={() => setRows(rows.filter((_, i) => i !== index))}
-                    aria-label={`${index + 1}. fiyat satırını sil`}
+                    aria-label={t('{0}. fiyat satırını sil', { 0: index + 1 })}
                   >
                     <Trash2 className="size-4" />
                   </Button>
@@ -1571,11 +1536,9 @@ function TLDPriceEditor({
             ])
           }
         >
-          <Plus className="size-4" /> Satır ekle
-        </Button>
+          <Plus className="size-4" /> {t('Satır ekle')}</Button>
         <Button size="sm" loading={save.isPending} onClick={() => save.mutate()}>
-          Kaydet
-        </Button>
+          {t('Kaydet')}</Button>
       </div>
     </div>
   )

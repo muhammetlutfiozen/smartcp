@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Paperclip } from 'lucide-react'
 import { ApiError, download } from '@/lib/api'
 import { useToast } from '@/components/ui'
+import { t } from '@/i18n'
 
 export interface Attachment {
   id: number
@@ -37,7 +38,7 @@ export function AttachmentList({
     try {
       await download(`/${scope === 'admin' ? 'admin' : 'client'}/files/${file.id}`)
     } catch (error) {
-      toast.error('Dosya indirilemedi', error instanceof ApiError ? error.message : '')
+      toast.error(t('Dosya indirilemedi'), error instanceof ApiError ? error.message : '')
     } finally {
       setBusy(0)
     }

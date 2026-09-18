@@ -20,6 +20,7 @@ import { ApiError, api, fetchData } from '@/lib/api'
 import { useAuth } from '@/hooks/useAuth'
 import { date, dateTime, money } from '@/lib/format'
 import { cycleLabel, status } from '@/lib/status'
+import { t } from '@/i18n'
 
 interface OrderItem {
   id: number
@@ -60,11 +61,11 @@ interface Order {
 }
 
 const ITEM_TYPES: Record<string, string> = {
-  product: 'Ürün',
+  product: t('Ürün'),
   addon: 'Ek hizmet',
-  domain_register: 'Alan adı kaydı',
-  domain_transfer: 'Alan adı transferi',
-  domain_renew: 'Alan adı yenileme',
+  domain_register: t('Alan adı kaydı'),
+  domain_transfer: t('Alan adı transferi'),
+  domain_renew: t('Alan adı yenileme'),
 }
 
 export default function AdminOrderDetail() {
@@ -86,14 +87,14 @@ export default function AdminOrderDetail() {
     mutationFn: (action: string) =>
       api.post(`/admin/orders/${id}/action`, { action, reason, provision }),
     onSuccess: () => {
-      toast.success('Sipariş güncellendi')
+      toast.success(t('Sipariş güncellendi'))
       void queryClient.invalidateQueries({ queryKey: ['admin', 'order', id] })
       void queryClient.invalidateQueries({ queryKey: ['admin-orders'] })
       setConfirm(null)
       setReason('')
     },
     onError: (error) =>
-      toast.error('İşlem başarısız', error instanceof ApiError ? error.message : ''),
+      toast.error(t('İşlem başarısız'), error instanceof ApiError ? error.message : ''),
   })
 
   if (isLoading || !order) {
@@ -113,7 +114,7 @@ export default function AdminOrderDetail() {
   return (
     <>
       <PageHeader
-        title={`Sipariş ${order.number}`}
+        title={t('Sipariş {0}', { 0: order.number })}
         description={
           <Link to={`/admin/clients/${order.client_id}`} className="hover:underline">
             {clientName || order.client?.email}
@@ -121,8 +122,7 @@ export default function AdminOrderDetail() {
         }
         breadcrumb={
           <Link to="/admin/orders" className="hover:underline">
-            ← Siparişler
-          </Link>
+            {t('← Siparişler')}</Link>
         }
         actions={<Badge tone={info.tone}>{info.label}</Badge>}
       />
@@ -130,17 +130,17 @@ export default function AdminOrderDetail() {
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader
-            title="Sipariş kalemleri"
+            title={t('Sipariş kalemleri')}
             description={`${dateTime(order.date)} · ${order.payment_method}`}
           />
           <div className="overflow-x-auto">
             <table className="w-full min-w-max text-sm">
               <thead>
                 <tr className="border-b border-[var(--border)]">
-                  <th className="data-label px-5 py-2.5 text-left">Açıklama</th>
-                  <th className="data-label px-5 py-2.5 text-left">Tür</th>
-                  <th className="data-label px-5 py-2.5 text-left">Dönem</th>
-                  <th className="data-label px-5 py-2.5 text-right">Tutar</th>
+                  <th className="data-label px-5 py-2.5 text-left">{t('Açıklama')}</th>
+                  <th className="data-label px-5 py-2.5 text-left">{t('Tür')}</th>
+                  <th className="data-label px-5 py-2.5 text-left">{t('Dönem')}</th>
+                  <th className="data-label px-5 py-2.5 text-right">{t('Tutar')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -153,7 +153,7 @@ export default function AdminOrderDetail() {
                           to={`/admin/services/${item.service_id}`}
                           className="text-xs text-[var(--primary)] hover:underline"
                         >
-                          Hizmet #{item.service_id}
+                          {t('Hizmet #')}{item.service_id}
                         </Link>
                       )}
                       {item.domain_id > 0 && (
@@ -161,7 +161,7 @@ export default function AdminOrderDetail() {
                           to={`/admin/domains/${item.domain_id}`}
                           className="text-xs text-[var(--primary)] hover:underline"
                         >
-                          Alan adı #{item.domain_id}
+                          {t('Alan adı #')}{item.domain_id}
                         </Link>
                       )}
                     </td>
@@ -169,14 +169,13 @@ export default function AdminOrderDetail() {
                       {ITEM_TYPES[item.type] ?? item.type}
                     </td>
                     <td className="muted-text px-5 py-3 text-xs">
-                      {item.billing_cycle ? cycleLabel(item.billing_cycle) : `${item.years} yıl`}
+                      {item.billing_cycle ? cycleLabel(item.billing_cycle) : t('{0} yıl', { 0: item.years })}
                     </td>
                     <td className="tabular px-5 py-3 text-right">
                       {money(item.amount, order.currency)}
                       {Number.parseFloat(item.setup_fee) > 0 && (
                         <span className="muted-text block text-xs">
-                          + {money(item.setup_fee, order.currency)} kurulum
-                        </span>
+                          + {money(item.setup_fee, order.currency)} {t('kurulum')}</span>
                       )}
                     </td>
                   </tr>
@@ -190,13 +189,13 @@ export default function AdminOrderDetail() {
               {Number.parseFloat(order.discount) > 0 && (
                 <div className="flex justify-between">
                   <dt className="muted-text">
-                    İndirim{order.promo_code && ` (${order.promo_code})`}
+                    {t('İndirim')}{order.promo_code && ` (${order.promo_code})`}
                   </dt>
                   <dd className="tabular">− {money(order.discount, order.currency)}</dd>
                 </div>
               )}
               <div className="flex justify-between border-t border-[var(--border)] pt-1 font-semibold">
-                <dt>Sipariş tutarı</dt>
+                <dt>{t('Sipariş tutarı')}</dt>
                 <dd className="tabular">{money(order.amount, order.currency)}</dd>
               </div>
             </dl>
@@ -205,7 +204,7 @@ export default function AdminOrderDetail() {
 
         <div className="space-y-6">
           <Card>
-            <CardHeader title="İşlemler" />
+            <CardHeader title={t('İşlemler')} />
             <CardBody className="space-y-2">
               {order.invoice_id > 0 && (
                 <Link
@@ -213,8 +212,7 @@ export default function AdminOrderDetail() {
                   className="flex w-full items-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm hover:bg-[var(--muted)]"
                 >
                   <Receipt className="size-4" />
-                  Faturayı görüntüle
-                </Link>
+                  {t('Faturayı görüntüle')}</Link>
               )}
 
               {can('orders.manage') && pending && (
@@ -223,55 +221,51 @@ export default function AdminOrderDetail() {
                     className="w-full justify-start"
                     onClick={() => setConfirm('accept')}
                   >
-                    <Check className="size-4" /> Siparişi onayla
-                  </Button>
+                    <Check className="size-4" /> {t('Siparişi onayla')}</Button>
                   <Button
                     variant="outline"
                     className="w-full justify-start"
                     onClick={() => setConfirm('cancel')}
                   >
-                    <Ban className="size-4" /> İptal et
-                  </Button>
+                    <Ban className="size-4" /> {t('İptal et')}</Button>
                   <Button
                     variant="outline"
                     className="w-full justify-start"
                     onClick={() => setConfirm('fraud')}
                   >
-                    <ShieldAlert className="size-4" /> Dolandırıcılık işaretle
-                  </Button>
+                    <ShieldAlert className="size-4" /> {t('Dolandırıcılık işaretle')}</Button>
                 </>
               )}
               {!pending && (
                 <p className="muted-text text-sm">
-                  Bu sipariş {info.label.toLocaleLowerCase('tr')} durumunda; işlem yapılamaz.
-                </p>
+                  {t('Bu sipariş')}{' '}{info.label.toLocaleLowerCase('tr')} {t('durumunda; işlem yapılamaz.')}</p>
               )}
             </CardBody>
           </Card>
 
           <Card>
-            <CardHeader title="Sipariş bilgileri" />
+            <CardHeader title={t('Sipariş bilgileri')} />
             <CardBody>
               <dl className="space-y-2 text-sm">
-                <Row label="Tarih" value={date(order.date)} />
-                <Row label="Ödeme yöntemi" value={order.payment_method || '—'} />
-                <Row label="IP adresi" value={order.ip_address || '—'} />
+                <Row label={t('Tarih')} value={date(order.date)} />
+                <Row label={t('Ödeme yöntemi')} value={order.payment_method || '—'} />
+                <Row label={t('IP adresi')} value={order.ip_address || '—'} />
                 {order.fraud_module && (
                   <Row
-                    label="Risk puanı"
+                    label={t('Risk puanı')}
                     value={`${order.fraud_score} (${order.fraud_module})`}
                   />
                 )}
               </dl>
               {order.notes && (
                 <div className="mt-3 rounded-lg bg-[var(--surface-2)] p-3">
-                  <p className="data-label mb-1">Müşteri notu</p>
+                  <p className="data-label mb-1">{t('Müşteri notu')}</p>
                   <p className="whitespace-pre-line text-sm">{order.notes}</p>
                 </div>
               )}
               {order.admin_notes && (
                 <div className="mt-3 rounded-lg bg-[var(--surface-2)] p-3">
-                  <p className="data-label mb-1">Dahili not</p>
+                  <p className="data-label mb-1">{t('Dahili not')}</p>
                   <p className="whitespace-pre-line text-sm">{order.admin_notes}</p>
                 </div>
               )}
@@ -285,40 +279,39 @@ export default function AdminOrderDetail() {
         onClose={() => setConfirm(null)}
         title={
           confirm === 'accept'
-            ? 'Siparişi onayla'
+            ? t('Siparişi onayla')
             : confirm === 'cancel'
-              ? 'Siparişi iptal et'
-              : 'Dolandırıcılık olarak işaretle'
+              ? t('Siparişi iptal et')
+              : t('Dolandırıcılık olarak işaretle')
         }
         description={
           confirm === 'accept'
-            ? 'Hizmetler oluşturulur; sağlama seçiliyse sunucuya kurulum komutu gönderilir.'
+            ? t('Hizmetler oluşturulur; sağlama seçiliyse sunucuya kurulum komutu gönderilir.')
             : undefined
         }
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setConfirm(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               variant={confirm === 'accept' ? 'primary' : 'danger'}
               loading={act.isPending}
               onClick={() => confirm && act.mutate(confirm)}
             >
-              {confirm === 'accept' ? 'Onayla' : confirm === 'cancel' ? 'İptal et' : 'İşaretle'}
+              {confirm === 'accept' ? t('Onayla') : confirm === 'cancel' ? t('İptal et') : t('İşaretle')}
             </Button>
           </div>
         }
       >
         {confirm === 'accept' ? (
           <Checkbox
-            label="Sunucu modülüyle otomatik kurulum yap"
-            description="Kapalıysa hizmetler beklemede kalır ve elle kurulur."
+            label={t('Sunucu modülüyle otomatik kurulum yap')}
+            description={t('Kapalıysa hizmetler beklemede kalır ve elle kurulur.')}
             checked={provision}
             onChange={(event) => setProvision(event.target.checked)}
           />
         ) : (
-          <Field label="Gerekçe" htmlFor="order-reason">
+          <Field label={t('Gerekçe')} htmlFor="order-reason">
             <Textarea
               id="order-reason"
               rows={3}

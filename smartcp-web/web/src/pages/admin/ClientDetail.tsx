@@ -12,6 +12,7 @@ import {
   Badge, Button, Card, CardBody, CardHeader, Field, Input, LoadingBlock,
   Modal, Tabs, Textarea, useToast,
 } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface ClientDetailData {
   client: {
@@ -45,7 +46,7 @@ export default function AdminClientDetail() {
   const toast = useToast()
   const queryClient = useQueryClient()
   const { can } = useAuth()
-  const [tab, setTab] = useTabParam('ozet')
+  const [tab, setTab] = useTabParam('summary')
   const [creditOpen, setCreditOpen] = useState(false)
   const [noteOpen, setNoteOpen] = useState(false)
   const [passwordOpen, setPasswordOpen] = useState(false)
@@ -61,29 +62,29 @@ export default function AdminClientDetail() {
     mutationFn: () => api.post<{ client_url: string }>(`/admin/clients/${id}/login-as`),
     onSuccess: ({ data: result }) => window.open(result.client_url, '_blank', 'noopener'),
     onError: (error) =>
-      toast.error('Giriş yapılamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Giriş yapılamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   const resetPassword = useMutation({
     mutationFn: () =>
       api.post(`/admin/clients/${id}/password`, { password: newPassword }),
     onSuccess: () => {
-      toast.success('Şifre değiştirildi', 'Müşterinin açık oturumları kapatıldı.')
+      toast.success(t('Şifre değiştirildi'), t('Müşterinin açık oturumları kapatıldı.'))
       setPasswordOpen(false)
       setNewPassword('')
     },
     onError: (error) =>
-      toast.error('Şifre değiştirilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Şifre değiştirilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const deleteNote = useMutation({
     mutationFn: (noteID: number) => api.delete(`/admin/clients/${id}/notes/${noteID}`),
     onSuccess: () => {
-      toast.success('Not silindi')
+      toast.success(t('Not silindi'))
       void queryClient.invalidateQueries({ queryKey: ['admin', 'client', id] })
     },
     onError: (error) =>
-      toast.error('Not silinemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Not silinemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   if (isLoading || !data) {
@@ -105,8 +106,7 @@ export default function AdminClientDetail() {
         description={`${client.client_number} · ${client.email}`}
         breadcrumb={
           <Link to="/admin/clients" className="hover:underline">
-            ← Müşteriler
-          </Link>
+            {t('← Müşteriler')}</Link>
         }
         actions={
           <>
@@ -116,20 +116,17 @@ export default function AdminClientDetail() {
             {can('clients.login_as') && (
               <Button variant="outline" onClick={() => loginAs.mutate()} loading={loginAs.isPending}>
                 <LogIn className="size-4" />
-                Müşteri olarak giriş
-              </Button>
+                {t('Müşteri olarak giriş')}</Button>
             )}
             {can('clients.edit') && (
               <Button variant="outline" onClick={() => setPasswordOpen(true)}>
                 <KeyRound className="size-4" />
-                Şifre değiştir
-              </Button>
+                {t('Şifre değiştir')}</Button>
             )}
             {can('clients.manage_credit') && (
               <Button onClick={() => setCreditOpen(true)}>
                 <Wallet className="size-4" />
-                Bakiye ekle
-              </Button>
+                {t('Bakiye ekle')}</Button>
             )}
           </>
         }
@@ -149,13 +146,13 @@ export default function AdminClientDetail() {
                 </div>
               </div>
               <dl className="space-y-3 border-t border-[var(--border)] pt-4">
-                <Row label="Telefon" value={client.phone_number || '—'} />
-                <Row label="Adres" value={`${client.address1}, ${client.city}`} />
-                <Row label="Ülke" value={client.country} />
-                <Row label="Vergi no" value={client.tax_id || '—'} />
-                <Row label="Kayıt tarihi" value={date(client.created_at)} />
+                <Row label={t('Telefon')} value={client.phone_number || '—'} />
+                <Row label={t('Adres')} value={`${client.address1}, ${client.city}`} />
+                <Row label={t('Ülke')} value={client.country} />
+                <Row label={t('Vergi no')} value={client.tax_id || '—'} />
+                <Row label={t('Kayıt tarihi')} value={date(client.created_at)} />
                 <Row
-                  label="Bakiye"
+                  label={t('Bakiye')}
                   value={money(client.credit, client.currency)}
                   emphasis={Number(client.credit) > 0}
                 />
@@ -165,17 +162,16 @@ export default function AdminClientDetail() {
 
           <Card>
             <CardHeader
-              title="Notlar"
+              title={t('Notlar')}
               action={
                 <Button variant="ghost" size="sm" onClick={() => setNoteOpen(true)}>
                   <StickyNote className="size-4" />
-                  Ekle
-                </Button>
+                  {t('Ekle')}</Button>
               }
             />
             {data.notes.length === 0 ? (
               <CardBody>
-                <p className="muted-text text-sm">Not yok.</p>
+                <p className="muted-text text-sm">{t('Not yok.')}</p>
               </CardBody>
             ) : (
               <ul className="divide-y divide-[var(--border)]">
@@ -190,7 +186,7 @@ export default function AdminClientDetail() {
                         variant="ghost"
                         size="sm"
                         onClick={() => deleteNote.mutate(note.id)}
-                        aria-label="Notu sil"
+                        aria-label={t('Notu sil')}
                       >
                         <Trash2 className="size-4" />
                       </Button>
@@ -205,23 +201,23 @@ export default function AdminClientDetail() {
         <Card>
           <Tabs
             tabs={[
-              { id: 'ozet', label: 'Özet' },
-              { id: 'services', label: 'Hizmetler', badge: summary.active_services },
-              { id: 'domains', label: 'Alan adları', badge: summary.active_domains },
-              { id: 'invoices', label: 'Faturalar', badge: summary.unpaid_invoices },
-              { id: 'talepler', label: 'Talepler', badge: summary.open_tickets },
+              { id: 'summary', label: t('Özet') },
+              { id: 'services', label: t('Hizmetler'), badge: summary.active_services },
+              { id: 'domains', label: t('Alan adları'), badge: summary.active_domains },
+              { id: 'invoices', label: t('Faturalar'), badge: summary.unpaid_invoices },
+              { id: 'tickets', label: t('Talepler'), badge: summary.open_tickets },
             ]}
             active={tab}
             onChange={setTab}
           />
 
-          {tab === 'ozet' && (
+          {tab === 'summary' && (
             <CardBody className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <SummaryTile label="Aktif hizmet" value={summary.active_services} />
-              <SummaryTile label="Alan adı" value={summary.active_domains} />
-              <SummaryTile label="Ödenmemiş fatura" value={summary.unpaid_invoices} />
+              <SummaryTile label={t('Aktif hizmet')} value={summary.active_services} />
+              <SummaryTile label={t('Alan adı')} value={summary.active_domains} />
+              <SummaryTile label={t('Ödenmemiş fatura')} value={summary.unpaid_invoices} />
               <SummaryTile
-                label="Bekleyen tutar"
+                label={t('Bekleyen tutar')}
                 value={money(summary.unpaid_total, client.currency)}
               />
             </CardBody>
@@ -237,7 +233,7 @@ export default function AdminClientDetail() {
                 meta: date(service.next_due_date),
                 badge: status('service', service.status),
               }))}
-              empty="Hizmet yok"
+              empty={t('Hizmet yok')}
             />
           )}
 
@@ -251,7 +247,7 @@ export default function AdminClientDetail() {
                 meta: date(domain.expiry_date),
                 badge: status('domain', domain.status),
               }))}
-              empty="Alan adı yok"
+              empty={t('Alan adı yok')}
             />
           )}
 
@@ -265,11 +261,11 @@ export default function AdminClientDetail() {
                 meta: money(invoice.total, invoice.currency),
                 badge: status('invoice', invoice.status),
               }))}
-              empty="Fatura yok"
+              empty={t('Fatura yok')}
             />
           )}
 
-          {tab === 'talepler' && (
+          {tab === 'tickets' && (
             <ItemList
               items={(data.tickets ?? []).map((ticket) => ({
                 id: ticket.id,
@@ -279,7 +275,7 @@ export default function AdminClientDetail() {
                 meta: date(ticket.last_reply),
                 badge: status('ticket', ticket.status),
               }))}
-              empty="Destek talebi yok"
+              empty={t('Destek talebi yok')}
             />
           )}
         </Card>
@@ -300,24 +296,22 @@ export default function AdminClientDetail() {
       <Modal
         open={passwordOpen}
         onClose={() => setPasswordOpen(false)}
-        title="Müşteri şifresini değiştir"
-        description="Yeni şifreyi müşteriye güvenli bir kanaldan iletin; sistem e-posta göndermez."
+        title={t('Müşteri şifresini değiştir')}
+        description={t('Yeni şifreyi müşteriye güvenli bir kanaldan iletin; sistem e-posta göndermez.')}
         footer={
           <>
             <Button variant="ghost" onClick={() => setPasswordOpen(false)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={resetPassword.isPending}
               disabled={newPassword.length < 8}
               onClick={() => resetPassword.mutate()}
             >
-              Değiştir
-            </Button>
+              {t('Değiştir')}</Button>
           </>
         }
       >
-        <Field label="Yeni şifre" htmlFor="client-password" required hint="En az 8 karakter.">
+        <Field label={t('Yeni şifre')} htmlFor="client-password" required hint={t('En az 8 karakter.')}>
           <Input
             id="client-password"
             type="text"
@@ -409,35 +403,33 @@ function CreditModal({
   const mutation = useMutation({
     mutationFn: () => api.post(`/admin/clients/${clientId}/credit`, { amount, description }),
     onSuccess: () => {
-      toast.success('Bakiye güncellendi')
+      toast.success(t('Bakiye güncellendi'))
       setAmount('')
       setDescription('')
       onClose()
       onDone()
     },
     onError: (error) =>
-      toast.error('İşlem başarısız', error instanceof ApiError ? error.message : ''),
+      toast.error(t('İşlem başarısız'), error instanceof ApiError ? error.message : ''),
   })
 
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title="Bakiye hareketi"
-      description="Negatif değer girerek bakiye düşebilirsiniz."
+      title={t('Bakiye hareketi')}
+      description={t('Negatif değer girerek bakiye düşebilirsiniz.')}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Vazgeç
-          </Button>
+            {t('Vazgeç')}</Button>
           <Button onClick={() => mutation.mutate()} loading={mutation.isPending} disabled={!amount || !description}>
-            Uygula
-          </Button>
+            {t('Uygula')}</Button>
         </>
       }
     >
       <div className="space-y-4">
-        <Field label="Tutar" htmlFor="credit-amount" required>
+        <Field label={t('Tutar')} htmlFor="credit-amount" required>
           <Input
             id="credit-amount"
             inputMode="decimal"
@@ -446,11 +438,11 @@ function CreditModal({
             onChange={(event) => setAmount(event.target.value)}
           />
         </Field>
-        <Field label="Açıklama" htmlFor="credit-desc" required>
+        <Field label={t('Açıklama')} htmlFor="credit-desc" required>
           <Input
             id="credit-desc"
             value={description}
-            placeholder="Kampanya bakiyesi"
+            placeholder={t('Kampanya bakiyesi')}
             onChange={(event) => setDescription(event.target.value)}
           />
         </Field>
@@ -473,7 +465,7 @@ function NoteModal({
   const mutation = useMutation({
     mutationFn: () => api.post(`/admin/clients/${clientId}/notes`, { note, sticky: false }),
     onSuccess: () => {
-      toast.success('Not eklendi')
+      toast.success(t('Not eklendi'))
       setNote('')
       onClose()
       onDone()
@@ -484,20 +476,18 @@ function NoteModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Müşteri notu"
-      description="Notlar sadece personel tarafından görülür."
+      title={t('Müşteri notu')}
+      description={t('Notlar sadece personel tarafından görülür.')}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Vazgeç
-          </Button>
+            {t('Vazgeç')}</Button>
           <Button onClick={() => mutation.mutate()} loading={mutation.isPending} disabled={note.length < 2}>
-            Kaydet
-          </Button>
+            {t('Kaydet')}</Button>
         </>
       }
     >
-      <Field label="Not" htmlFor="note" required>
+      <Field label={t('Not')} htmlFor="note" required>
         <Textarea id="note" rows={5} value={note} onChange={(event) => setNote(event.target.value)} />
       </Field>
     </Modal>

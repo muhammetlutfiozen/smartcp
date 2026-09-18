@@ -21,6 +21,7 @@ import {
 } from '@/components/ui'
 import { ApiError, api, fetchData } from '@/lib/api'
 import { dateTime } from '@/lib/format'
+import { t, applyAccountLocale } from '@/i18n'
 
 interface AdminProfile {
   admin: {
@@ -56,27 +57,27 @@ interface TwoFactorSetup {
 }
 
 export default function AdminProfile() {
-  const [tab, setTab] = useTabParam('profil')
+  const [tab, setTab] = useTabParam('profile')
 
   return (
     <>
       <PageHeader
-        title="Profilim"
-        description="Kendi hesabınızın bilgileri, şifresi ve oturumları."
+        title={t('Profilim')}
+        description={t('Kendi hesabınızın bilgileri, şifresi ve oturumları.')}
       />
       <Card>
         <Tabs
           tabs={[
-            { id: 'profil', label: 'Profil' },
-            { id: 'security', label: 'Güvenlik' },
-            { id: 'oturumlar', label: 'Oturumlar' },
+            { id: 'profile', label: t('Profil') },
+            { id: 'security', label: t('Güvenlik') },
+            { id: 'sessions', label: t('Oturumlar') },
           ]}
           active={tab}
           onChange={setTab}
         />
-        {tab === 'profil' && <ProfileForm />}
+        {tab === 'profile' && <ProfileForm />}
         {tab === 'security' && <SecurityPanel />}
-        {tab === 'oturumlar' && <SessionsPanel />}
+        {tab === 'sessions' && <SessionsPanel />}
       </Card>
     </>
   )
@@ -108,11 +109,12 @@ function ProfileForm() {
         ticket_notifications: form?.ticket_notifications ?? true,
       }),
     onSuccess: () => {
-      toast.success('Profiliniz güncellendi')
+      toast.success(t('Profiliniz güncellendi'))
+      applyAccountLocale(form?.language)
       queryClient.invalidateQueries({ queryKey: ['admin', 'profile'] })
     },
     onError: (error) =>
-      toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kaydedilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   if (isLoading || !form) return <LoadingBlock />
@@ -129,50 +131,49 @@ function ProfileForm() {
         {data?.admin.role?.name && <Badge tone="brand">{data.admin.role.name}</Badge>}
         {form.last_login_at && (
           <span className="muted-text text-sm">
-            Son giriş: {dateTime(form.last_login_at)} · {form.last_login_ip}
+            {t('Son giriş:')}{' '}{dateTime(form.last_login_at)} · {form.last_login_ip}
           </span>
         )}
       </div>
 
       <div className="grid max-w-2xl gap-4 sm:grid-cols-2">
-        <Field label="Ad" htmlFor="a-first" required>
+        <Field label={t('Ad')} htmlFor="a-first" required>
           <Input id="a-first" value={form.first_name} onChange={set('first_name')} />
         </Field>
-        <Field label="Soyad" htmlFor="a-last" required>
+        <Field label={t('Soyad')} htmlFor="a-last" required>
           <Input id="a-last" value={form.last_name} onChange={set('last_name')} />
         </Field>
-        <Field label="E-posta" htmlFor="a-mail" required className="sm:col-span-2">
+        <Field label={t('E-posta')} htmlFor="a-mail" required className="sm:col-span-2">
           <Input id="a-mail" type="email" value={form.email} onChange={set('email')} />
         </Field>
-        <Field label="Dil" htmlFor="a-lang">
+        <Field label={t('Dil')} htmlFor="a-lang">
           <Select id="a-lang" value={form.language} onChange={set('language')}>
-            <option value="tr">Türkçe</option>
+            <option value="tr">{t('Türkçe')}</option>
             <option value="en">English</option>
           </Select>
         </Field>
-        <Field label="Saat dilimi" htmlFor="a-tz" hint="Örn. Europe/Istanbul">
+        <Field label={t('Saat dilimi')} htmlFor="a-tz" hint={t('Örn. Europe/Istanbul')}>
           <Input id="a-tz" value={form.timezone} onChange={set('timezone')} />
         </Field>
         <Field
-          label="Destek imzası"
+          label={t('Destek imzası')}
           htmlFor="a-sign"
           className="sm:col-span-2"
-          hint="Yanıtlarınızın altına eklenir."
+          hint={t('Yanıtlarınızın altına eklenir.')}
         >
           <Textarea id="a-sign" rows={3} value={form.signature} onChange={set('signature')} />
         </Field>
       </div>
 
       <Checkbox
-        label="Yeni destek talebi ve yanıtlarında e-posta gönder"
+        label={t('Yeni destek talebi ve yanıtlarında e-posta gönder')}
         checked={form.ticket_notifications}
         onChange={(event) => setForm({ ...form, ticket_notifications: event.target.checked })}
       />
 
       <div>
         <Button onClick={() => save.mutate()} loading={save.isPending}>
-          <Save className="size-4" /> Kaydet
-        </Button>
+          <Save className="size-4" /> {t('Kaydet')}</Button>
       </div>
     </CardBody>
   )
@@ -201,42 +202,42 @@ function SecurityPanel() {
         confirm_password: passwords.confirm,
       }),
     onSuccess: () => {
-      toast.success('Şifreniz güncellendi', 'Diğer oturumlarınız kapatıldı.')
+      toast.success(t('Şifreniz güncellendi'), t('Diğer oturumlarınız kapatıldı.'))
       setPasswords({ current: '', next: '', confirm: '' })
     },
     onError: (error) =>
-      toast.error('Şifre değiştirilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Şifre değiştirilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const start2FA = useMutation({
     mutationFn: () => api.post<TwoFactorSetup>('/admin/profile/2fa/setup'),
     onSuccess: ({ data: result }) => setSetup(result),
     onError: (error) =>
-      toast.error('Kurulum başlatılamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kurulum başlatılamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   const confirm2FA = useMutation({
     mutationFn: () => api.post('/admin/profile/2fa/confirm', { code }),
     onSuccess: () => {
-      toast.success('İki adımlı doğrulama etkinleştirildi')
+      toast.success(t('İki adımlı doğrulama etkinleştirildi'))
       queryClient.invalidateQueries({ queryKey: ['admin', 'profile'] })
       setSetup(null)
       setCode('')
     },
     onError: (error) =>
-      toast.error('Kod doğrulanamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kod doğrulanamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   const disable2FA = useMutation({
     mutationFn: () => api.post('/admin/profile/2fa/disable', { password: disablePassword }),
     onSuccess: () => {
-      toast.success('İki adımlı doğrulama kapatıldı')
+      toast.success(t('İki adımlı doğrulama kapatıldı'))
       queryClient.invalidateQueries({ queryKey: ['admin', 'profile'] })
       setDisableOpen(false)
       setDisablePassword('')
     },
     onError: (error) =>
-      toast.error('Kapatılamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kapatılamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   return (
@@ -244,13 +245,12 @@ function SecurityPanel() {
       <CardBody className="space-y-8">
         <section className="space-y-4">
           <div>
-            <h3 className="text-sm font-semibold">Şifre değiştir</h3>
+            <h3 className="text-sm font-semibold">{t('Şifre değiştir')}</h3>
             <p className="muted-text text-sm">
-              Şifre değişikliği diğer tüm oturumlarınızı kapatır.
-            </p>
+              {t('Şifre değişikliği diğer tüm oturumlarınızı kapatır.')}</p>
           </div>
           <div className="grid max-w-lg gap-4">
-            <Field label="Mevcut şifre" htmlFor="ap-current" required>
+            <Field label={t('Mevcut şifre')} htmlFor="ap-current" required>
               <Input
                 id="ap-current"
                 type="password"
@@ -259,7 +259,7 @@ function SecurityPanel() {
                 onChange={(event) => setPasswords({ ...passwords, current: event.target.value })}
               />
             </Field>
-            <Field label="Yeni şifre" htmlFor="ap-next" required hint="En az 8 karakter.">
+            <Field label={t('Yeni şifre')} htmlFor="ap-next" required hint={t('En az 8 karakter.')}>
               <Input
                 id="ap-next"
                 type="password"
@@ -268,7 +268,7 @@ function SecurityPanel() {
                 onChange={(event) => setPasswords({ ...passwords, next: event.target.value })}
               />
             </Field>
-            <Field label="Yeni şifre (tekrar)" htmlFor="ap-confirm" required>
+            <Field label={t('Yeni şifre (tekrar)')} htmlFor="ap-confirm" required>
               <Input
                 id="ap-confirm"
                 type="password"
@@ -283,34 +283,30 @@ function SecurityPanel() {
                 loading={changePassword.isPending}
                 disabled={!passwords.current || passwords.next.length < 8}
               >
-                Şifreyi güncelle
-              </Button>
+                {t('Şifreyi güncelle')}</Button>
             </div>
           </div>
         </section>
 
         <section className="space-y-3 border-t border-[var(--border)] pt-6">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-semibold">İki adımlı doğrulama</h3>
+            <h3 className="text-sm font-semibold">{t('İki adımlı doğrulama')}</h3>
             <Badge tone={twoFactorOn ? 'success' : 'warning'}>
-              {twoFactorOn ? 'Etkin' : 'Kapalı'}
+              {twoFactorOn ? t('Etkin') : t('Kapalı')}
             </Badge>
           </div>
           <p className="muted-text text-sm">
-            Yönetim hesapları için iki adımlı doğrulama şiddetle önerilir.
-          </p>
+            {t('Yönetim hesapları için iki adımlı doğrulama şiddetle önerilir.')}</p>
           {twoFactorOn ? (
             <Button variant="danger" onClick={() => setDisableOpen(true)}>
-              <ShieldOff className="size-4" /> Kapat
-            </Button>
+              <ShieldOff className="size-4" /> {t('Kapat')}</Button>
           ) : (
             <Button
               variant="outline"
               onClick={() => start2FA.mutate()}
               loading={start2FA.isPending}
             >
-              <ShieldCheck className="size-4" /> Kur
-            </Button>
+              <ShieldCheck className="size-4" /> {t('Kur')}</Button>
           )}
         </section>
       </CardBody>
@@ -318,20 +314,18 @@ function SecurityPanel() {
       <Modal
         open={!!setup}
         onClose={() => setSetup(null)}
-        title="İki adımlı doğrulama kurulumu"
-        description="QR kodu doğrulama uygulamanızla tarayın."
+        title={t('İki adımlı doğrulama kurulumu')}
+        description={t('QR kodu doğrulama uygulamanızla tarayın.')}
         footer={
           <>
             <Button variant="ghost" onClick={() => setSetup(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               onClick={() => confirm2FA.mutate()}
               loading={confirm2FA.isPending}
               disabled={code.length < 6}
             >
-              Etkinleştir
-            </Button>
+              {t('Etkinleştir')}</Button>
           </>
         }
       >
@@ -340,25 +334,24 @@ function SecurityPanel() {
             <div className="flex justify-center">
               <img
                 src={setup.qr_code}
-                alt="İki adımlı doğrulama QR kodu"
+                alt={t('İki adımlı doğrulama QR kodu')}
                 className="size-48 rounded-lg border border-[var(--border)] bg-white p-2"
               />
             </div>
-            <Field label="Manuel kurulum anahtarı" htmlFor="ap-secret">
+            <Field label={t('Manuel kurulum anahtarı')} htmlFor="ap-secret">
               <Input id="ap-secret" readOnly value={setup.secret} className="font-mono" />
             </Field>
             <div>
-              <p className="data-label mb-2">Kurtarma kodları</p>
+              <p className="data-label mb-2">{t('Kurtarma kodları')}</p>
               <p className="muted-text mb-2 text-xs">
-                Her kod yalnızca bir kez kullanılabilir. Güvenli bir yere kaydedin.
-              </p>
+                {t('Her kod yalnızca bir kez kullanılabilir. Güvenli bir yere kaydedin.')}</p>
               <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-[var(--muted)] p-3 font-mono text-xs">
                 {(setup.recovery_codes ?? []).map((recovery) => (
                   <span key={recovery}>{recovery}</span>
                 ))}
               </div>
             </div>
-            <Field label="Uygulamadaki 6 haneli kod" htmlFor="ap-totp" required>
+            <Field label={t('Uygulamadaki 6 haneli kod')} htmlFor="ap-totp" required>
               <Input
                 id="ap-totp"
                 inputMode="numeric"
@@ -375,25 +368,23 @@ function SecurityPanel() {
       <Modal
         open={disableOpen}
         onClose={() => setDisableOpen(false)}
-        title="İki adımlı doğrulamayı kapat"
-        description="Onaylamak için hesap şifrenizi girin."
+        title={t('İki adımlı doğrulamayı kapat')}
+        description={t('Onaylamak için hesap şifrenizi girin.')}
         footer={
           <>
             <Button variant="ghost" onClick={() => setDisableOpen(false)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               variant="danger"
               loading={disable2FA.isPending}
               disabled={!disablePassword}
               onClick={() => disable2FA.mutate()}
             >
-              Kapat
-            </Button>
+              {t('Kapat')}</Button>
           </>
         }
       >
-        <Field label="Hesap şifresi" htmlFor="ap-disable" required>
+        <Field label={t('Hesap şifresi')} htmlFor="ap-disable" required>
           <Input
             id="ap-disable"
             type="password"
@@ -419,11 +410,11 @@ function SessionsPanel() {
   const revoke = useMutation({
     mutationFn: () => api.delete('/admin/profile/sessions'),
     onSuccess: () => {
-      toast.success('Tüm oturumlar kapatıldı', 'Bu cihazda yeniden giriş yapmanız gerekebilir.')
+      toast.success(t('Tüm oturumlar kapatıldı'), t('Bu cihazda yeniden giriş yapmanız gerekebilir.'))
       queryClient.invalidateQueries({ queryKey: ['admin', 'sessions'] })
     },
     onError: (error) =>
-      toast.error('Oturumlar kapatılamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Oturumlar kapatılamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   const sessions = data ?? []
@@ -432,19 +423,18 @@ function SessionsPanel() {
   return (
     <>
       <CardHeader
-        title="Etkin oturumlar"
-        description="Hesabınıza bağlı, süresi dolmamış oturum anahtarları."
+        title={t('Etkin oturumlar')}
+        description={t('Hesabınıza bağlı, süresi dolmamış oturum anahtarları.')}
         action={
           sessions.length > 0 && (
             <Button variant="danger" size="sm" loading={revoke.isPending} onClick={() => revoke.mutate()}>
-              <LogOut className="size-4" /> Tümünü kapat
-            </Button>
+              <LogOut className="size-4" /> {t('Tümünü kapat')}</Button>
           )
         }
       />
       {sessions.length === 0 ? (
         <CardBody>
-          <p className="muted-text text-sm">Etkin oturum bulunmuyor.</p>
+          <p className="muted-text text-sm">{t('Etkin oturum bulunmuyor.')}</p>
         </CardBody>
       ) : (
         <ul className="divide-y divide-[var(--border)]">
@@ -453,14 +443,14 @@ function SessionsPanel() {
               <Monitor className="muted-text size-4 shrink-0" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">
-                  {session.user_agent || 'Bilinmeyen istemci'}
+                  {session.user_agent || t('Bilinmeyen istemci')}
                 </p>
                 <p className="muted-text text-sm">
-                  {session.ip_address || 'IP yok'} · Başlangıç {dateTime(session.created_at)}
+                  {session.ip_address || t('IP yok')} {t('· Başlangıç')}{' '}{dateTime(session.created_at)}
                 </p>
               </div>
               <span className="muted-text tabular text-xs">
-                Bitiş {dateTime(session.expires_at)}
+                {t('Bitiş')}{' '}{dateTime(session.expires_at)}
               </span>
             </li>
           ))}

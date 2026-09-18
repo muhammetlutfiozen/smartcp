@@ -11,6 +11,7 @@ import {
   Badge, Button, Card, CardBody, Checkbox, EmptyState, Field, Input, LoadingBlock,
   Modal, Select, Textarea, useToast,
 } from '@/components/ui'
+import { t } from '@/i18n'
 
 /** AddonPage mirrors the AddonPageView the API returns. */
 export interface AddonPage {
@@ -57,15 +58,15 @@ export default function AdminAddons() {
   if (!pages || pages.length === 0) {
     return (
       <>
-        <PageHeader title="Eklentiler" description="Etkin eklenti modülü yok." />
+        <PageHeader title={t('Eklentiler')} description={t('Etkin eklenti modülü yok.')} />
         <Card>
           <EmptyState
             icon={<Puzzle className="size-6" />}
-            title="Henüz etkin eklenti yok"
-            description="Modüller sayfasındaki Eklentiler sekmesinden bir eklentiyi yapılandırıp etkinleştirin; ekranı burada görünür."
+            title={t('Henüz etkin eklenti yok')}
+            description={t('Modüller sayfasındaki Eklentiler sekmesinden bir eklentiyi yapılandırıp etkinleştirin; ekranı burada görünür.')}
             action={
               <Link to="/admin/modules">
-                <Button variant="outline">Modüllere git</Button>
+                <Button variant="outline">{t('Modüllere git')}</Button>
               </Link>
             }
           />
@@ -86,8 +87,8 @@ export default function AdminAddons() {
         <Card>
           <EmptyState
             icon={ICONS[page.icon] ?? <Puzzle className="size-6" />}
-            title="Bu eklentinin özel ekranı yok"
-            description={`${page.display_name} işlemleri API üzerinden çağrılabilir.`}
+            title={t('Bu eklentinin özel ekranı yok')}
+            description={t('{0} işlemleri API üzerinden çağrılabilir.', { 0: page.display_name })}
           />
         </Card>
       )}
@@ -122,9 +123,9 @@ const LICENSE_TONES: Record<string, 'success' | 'warning' | 'danger' | 'neutral'
 
 const LICENSE_LABELS: Record<string, string> = {
   active: 'Aktif',
-  suspended: 'Askıda',
-  expired: 'Süresi doldu',
-  cancelled: 'İptal',
+  suspended: t('Askıda'),
+  expired: t('Süresi doldu'),
+  cancelled: t('İptal'),
 }
 
 function LicensesPanel({ module }: { module: string }) {
@@ -146,11 +147,11 @@ function LicensesPanel({ module }: { module: string }) {
     mutationFn: ({ name, payload }: { name: string; payload: Record<string, unknown> }) =>
       action(module, name, payload),
     onSuccess: () => {
-      toast.success('Lisans güncellendi')
+      toast.success(t('Lisans güncellendi'))
       invalidate()
     },
     onError: (error) =>
-      toast.error('İşlem başarısız', error instanceof ApiError ? error.message : ''),
+      toast.error(t('İşlem başarısız'), error instanceof ApiError ? error.message : ''),
   })
 
   return (
@@ -158,25 +159,24 @@ function LicensesPanel({ module }: { module: string }) {
       <Card>
         <CardBody className="space-y-4">
           <div className="flex flex-wrap items-end gap-3">
-            <Field label="Ara" className="min-w-48 flex-1">
+            <Field label={t('Ara')} className="min-w-48 flex-1">
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Anahtar, ürün veya alan adı"
+                placeholder={t('Anahtar, ürün veya alan adı')}
               />
             </Field>
-            <Field label="Durum" className="w-44">
+            <Field label={t('Durum')} className="w-44">
               <Select value={status} onChange={(event) => setStatus(event.target.value)}>
-                <option value="">Tümü</option>
-                <option value="active">Aktif</option>
-                <option value="suspended">Askıda</option>
-                <option value="expired">Süresi doldu</option>
-                <option value="cancelled">İptal</option>
+                <option value="">{t('Tümü')}</option>
+                <option value="active">{t('Aktif')}</option>
+                <option value="suspended">{t('Askıda')}</option>
+                <option value="expired">{t('Süresi doldu')}</option>
+                <option value="cancelled">{t('İptal')}</option>
               </Select>
             </Field>
             <Button onClick={() => setCreating(true)}>
-              <Plus className="size-4" /> Lisans üret
-            </Button>
+              <Plus className="size-4" /> {t('Lisans üret')}</Button>
           </div>
 
           {isLoading ? (
@@ -184,21 +184,21 @@ function LicensesPanel({ module }: { module: string }) {
           ) : (data ?? []).length === 0 ? (
             <EmptyState
               icon={<Key className="size-6" />}
-              title="Lisans yok"
-              description="Bir ürün için lisans anahtarı üretin; müşteri yazılımı /api/v1/license/check ucundan doğrulayabilir."
+              title={t('Lisans yok')}
+              description={t('Bir ürün için lisans anahtarı üretin; müşteri yazılımı /api/v1/license/check ucundan doğrulayabilir.')}
             />
           ) : (
             <div className="overflow-x-auto rounded-lg border border-[var(--border)]">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-[var(--border)] bg-[var(--surface-2)] text-left">
-                    <th className="data-label px-3 py-2">Anahtar</th>
-                    <th className="data-label px-3 py-2">Ürün</th>
-                    <th className="data-label px-3 py-2">Alan adları</th>
-                    <th className="data-label px-3 py-2">Geçerlilik</th>
-                    <th className="data-label px-3 py-2">Kontrol</th>
-                    <th className="data-label px-3 py-2">Durum</th>
-                    <th className="data-label px-3 py-2 text-right">İşlem</th>
+                    <th className="data-label px-3 py-2">{t('Anahtar')}</th>
+                    <th className="data-label px-3 py-2">{t('Ürün')}</th>
+                    <th className="data-label px-3 py-2">{t('Alan adları')}</th>
+                    <th className="data-label px-3 py-2">{t('Geçerlilik')}</th>
+                    <th className="data-label px-3 py-2">{t('Kontrol')}</th>
+                    <th className="data-label px-3 py-2">{t('Durum')}</th>
+                    <th className="data-label px-3 py-2 text-right">{t('İşlem')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -212,8 +212,8 @@ function LicensesPanel({ module }: { module: string }) {
                       <td className="px-3 py-2 text-xs">{formatDate(license.valid_until)}</td>
                       <td className="muted-text px-3 py-2 text-xs">
                         {license.check_count > 0
-                          ? `${license.check_count} kez · ${formatDate(license.last_check)}`
-                          : 'hiç'}
+                          ? t('{0} kez · {1}', { 0: license.check_count, 1: formatDate(license.last_check) })
+                          : t('hiç')}
                       </td>
                       <td className="px-3 py-2">
                         <Badge tone={LICENSE_TONES[license.status] ?? 'neutral'} dot>
@@ -226,7 +226,7 @@ function LicensesPanel({ module }: { module: string }) {
                             <Button
                               variant="ghost"
                               size="sm"
-                              title="Askıya al"
+                              title={t('Askıya al')}
                               onClick={() =>
                                 mutate.mutate({ name: 'suspend', payload: { key: license.key } })
                               }
@@ -237,7 +237,7 @@ function LicensesPanel({ module }: { module: string }) {
                             <Button
                               variant="ghost"
                               size="sm"
-                              title="Yeniden aç"
+                              title={t('Yeniden aç')}
                               onClick={() =>
                                 mutate.mutate({ name: 'unsuspend', payload: { key: license.key } })
                               }
@@ -248,7 +248,7 @@ function LicensesPanel({ module }: { module: string }) {
                           <Button
                             variant="ghost"
                             size="sm"
-                            title="Yeniden yayınla (alan adı kilidini sıfırlar)"
+                            title={t('Yeniden yayınla (alan adı kilidini sıfırlar)')}
                             onClick={() =>
                               mutate.mutate({ name: 'reissue', payload: { key: license.key } })
                             }
@@ -258,7 +258,7 @@ function LicensesPanel({ module }: { module: string }) {
                           <Button
                             variant="ghost"
                             size="sm"
-                            title="İptal et"
+                            title={t('İptal et')}
                             onClick={() =>
                               mutate.mutate({ name: 'cancel', payload: { key: license.key } })
                             }
@@ -268,9 +268,9 @@ function LicensesPanel({ module }: { module: string }) {
                           <Button
                             variant="ghost"
                             size="sm"
-                            title="Sil"
+                            title={t('Sil')}
                             onClick={() => {
-                              if (confirm(`${license.key} kalıcı olarak silinsin mi?`)) {
+                              if (confirm(t('{0} kalıcı olarak silinsin mi?', { 0: license.key }))) {
                                 mutate.mutate({ name: 'delete', payload: { key: license.key } })
                               }
                             }}
@@ -287,9 +287,10 @@ function LicensesPanel({ module }: { module: string }) {
           )}
 
           <p className="muted-text text-xs">
-            Müşteri yazılımı <code>POST /api/v1/license/check</code> ucuna{' '}
-            <code>{'{ "key": "…", "domain": "…" }'}</code> gönderir. İlk doğrulama anahtarı çağıran
-            alan adına bağlar.
+            {t('Müşteri yazılımı {0} ucuna {1} gönderir. İlk doğrulama anahtarı çağıran alan adına bağlar.', {
+              0: 'POST /api/v1/license/check',
+              1: '{ "key": "…", "domain": "…" }',
+            })}
           </p>
         </CardBody>
       </Card>
@@ -328,45 +329,45 @@ function IssueLicenseModal({
         notes: form.notes,
       }),
     onSuccess: (license) => {
-      toast.success('Lisans üretildi', license.key)
+      toast.success(t('Lisans üretildi'), license.key)
       setForm({ product: '', client_id: '', service_id: '', domains: '', valid_until: '', notes: '' })
       onSaved()
       onClose()
     },
     onError: (error) =>
-      toast.error('Üretilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Üretilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title="Lisans üret"
-      description="Anahtar üretildikten sonra müşteriye iletilir; ilk doğrulamada alan adına bağlanır."
+      title={t('Lisans üret')}
+      description={t('Anahtar üretildikten sonra müşteriye iletilir; ilk doğrulamada alan adına bağlanır.')}
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>Vazgeç</Button>
-          <Button loading={issue.isPending} onClick={() => issue.mutate()}>Üret</Button>
+          <Button variant="outline" onClick={onClose}>{t('Vazgeç')}</Button>
+          <Button loading={issue.isPending} onClick={() => issue.mutate()}>{t('Üret')}</Button>
         </>
       }
     >
       <div className="space-y-3">
-        <Field label="Ürün" required>
+        <Field label={t('Ürün')} required>
           <Input
             value={form.product}
             onChange={(event) => setForm({ ...form, product: event.target.value })}
-            placeholder="Panel Pro"
+            placeholder={t('Panel Pro')}
           />
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Müşteri no">
+          <Field label={t('Müşteri no')}>
             <Input
               type="number"
               value={form.client_id}
               onChange={(event) => setForm({ ...form, client_id: event.target.value })}
             />
           </Field>
-          <Field label="Hizmet no">
+          <Field label={t('Hizmet no')}>
             <Input
               type="number"
               value={form.service_id}
@@ -374,21 +375,21 @@ function IssueLicenseModal({
             />
           </Field>
         </div>
-        <Field label="Alan adları" hint="Boş bırakılırsa ilk doğrulamada bağlanır.">
+        <Field label={t('Alan adları')} hint={t('Boş bırakılırsa ilk doğrulamada bağlanır.')}>
           <Input
             value={form.domains}
             onChange={(event) => setForm({ ...form, domains: event.target.value })}
-            placeholder="musteri.com, test.musteri.com"
+            placeholder={t('musteri.com, test.musteri.com')}
           />
         </Field>
-        <Field label="Geçerlilik bitişi" hint="Boş bırakılırsa modüldeki varsayılan süre uygulanır.">
+        <Field label={t('Geçerlilik bitişi')} hint={t('Boş bırakılırsa modüldeki varsayılan süre uygulanır.')}>
           <Input
             type="date"
             value={form.valid_until}
             onChange={(event) => setForm({ ...form, valid_until: event.target.value })}
           />
         </Field>
-        <Field label="Not">
+        <Field label={t('Not')}>
           <Textarea
             rows={2}
             value={form.notes}
@@ -433,11 +434,11 @@ interface Project {
 }
 
 const PROJECT_STATUSES: { id: string; label: string; tone: 'neutral' | 'info' | 'warning' | 'success' | 'danger' }[] = [
-  { id: 'open', label: 'Açık', tone: 'neutral' },
-  { id: 'in_progress', label: 'Devam ediyor', tone: 'info' },
-  { id: 'blocked', label: 'Beklemede', tone: 'warning' },
-  { id: 'completed', label: 'Tamamlandı', tone: 'success' },
-  { id: 'cancelled', label: 'İptal', tone: 'danger' },
+  { id: 'open', label: t('Açık'), tone: 'neutral' },
+  { id: 'in_progress', label: t('Devam ediyor'), tone: 'info' },
+  { id: 'blocked', label: t('Beklemede'), tone: 'warning' },
+  { id: 'completed', label: t('Tamamlandı'), tone: 'success' },
+  { id: 'cancelled', label: t('İptal'), tone: 'danger' },
 ]
 
 function ProjectsPanel({ module }: { module: string }) {
@@ -460,7 +461,7 @@ function ProjectsPanel({ module }: { module: string }) {
       action(module, name, payload),
     onSuccess: () => invalidate(),
     onError: (error) =>
-      toast.error('İşlem başarısız', error instanceof ApiError ? error.message : ''),
+      toast.error(t('İşlem başarısız'), error instanceof ApiError ? error.message : ''),
   })
 
   const projects = data ?? []
@@ -471,17 +472,16 @@ function ProjectsPanel({ module }: { module: string }) {
       <Card>
         <CardBody className="space-y-4">
           <div className="flex flex-wrap items-end gap-3">
-            <Field label="Durum" className="w-52">
+            <Field label={t('Durum')} className="w-52">
               <Select value={status} onChange={(event) => setStatus(event.target.value)}>
-                <option value="">Tümü</option>
+                <option value="">{t('Tümü')}</option>
                 {PROJECT_STATUSES.map((item) => (
                   <option key={item.id} value={item.id}>{item.label}</option>
                 ))}
               </Select>
             </Field>
             <Button onClick={() => setCreating(true)}>
-              <Plus className="size-4" /> Proje aç
-            </Button>
+              <Plus className="size-4" /> {t('Proje aç')}</Button>
           </div>
 
           {isLoading ? (
@@ -489,8 +489,8 @@ function ProjectsPanel({ module }: { module: string }) {
           ) : projects.length === 0 ? (
             <EmptyState
               icon={<Kanban className="size-6" />}
-              title="Proje yok"
-              description="Müşteri işlerini görevlere bölün, faturalanabilir saatleri işleyin ve tamamlandığında faturalandırın."
+              title={t('Proje yok')}
+              description={t('Müşteri işlerini görevlere bölün, faturalanabilir saatleri işleyin ve tamamlandığında faturalandırın.')}
             />
           ) : (
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -509,9 +509,9 @@ function ProjectsPanel({ module }: { module: string }) {
                     </div>
                     <p className="muted-text mt-1 font-mono text-xs">{project.id}</p>
                     <div className="muted-text mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                      <span>{project.totals.done_tasks}/{project.totals.tasks} görev</span>
-                      <span>{project.totals.hours.toFixed(1)} saat</span>
-                      <span>{project.totals.billable_hours.toFixed(1)} saat faturalanabilir</span>
+                      <span>{project.totals.done_tasks}/{project.totals.tasks} {t('görev')}</span>
+                      <span>{project.totals.hours.toFixed(1)} {t('saat')}</span>
+                      <span>{project.totals.billable_hours.toFixed(1)} {t('saat faturalanabilir')}</span>
                     </div>
                     {project.invoice_number && (
                       <p className="mt-2 flex items-center gap-1 text-xs text-[var(--success)]">
@@ -564,42 +564,42 @@ function NewProjectModal({
         notes: form.notes,
       }),
     onSuccess: () => {
-      toast.success('Proje açıldı')
+      toast.success(t('Proje açıldı'))
       setForm({ title: '', client_id: '', hourly_rate: '', due_date: '', notes: '' })
       onSaved()
       onClose()
     },
-    onError: (error) => toast.error('Açılamadı', error instanceof ApiError ? error.message : ''),
+    onError: (error) => toast.error(t('Açılamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title="Proje aç"
+      title={t('Proje aç')}
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>Vazgeç</Button>
-          <Button loading={create.isPending} onClick={() => create.mutate()}>Aç</Button>
+          <Button variant="outline" onClick={onClose}>{t('Vazgeç')}</Button>
+          <Button loading={create.isPending} onClick={() => create.mutate()}>{t('Aç')}</Button>
         </>
       }
     >
       <div className="space-y-3">
-        <Field label="Başlık" required>
+        <Field label={t('Başlık')} required>
           <Input
             value={form.title}
             onChange={(event) => setForm({ ...form, title: event.target.value })}
           />
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Müşteri no" hint="Faturalandırma için gerekir.">
+          <Field label={t('Müşteri no')} hint={t('Faturalandırma için gerekir.')}>
             <Input
               type="number"
               value={form.client_id}
               onChange={(event) => setForm({ ...form, client_id: event.target.value })}
             />
           </Field>
-          <Field label="Saatlik ücret" hint="Boşsa modül varsayılanı kullanılır.">
+          <Field label={t('Saatlik ücret')} hint={t('Boşsa modül varsayılanı kullanılır.')}>
             <Input
               type="number"
               value={form.hourly_rate}
@@ -607,14 +607,14 @@ function NewProjectModal({
             />
           </Field>
         </div>
-        <Field label="Termin">
+        <Field label={t('Termin')}>
           <Input
             type="date"
             value={form.due_date}
             onChange={(event) => setForm({ ...form, due_date: event.target.value })}
           />
         </Field>
-        <Field label="Not">
+        <Field label={t('Not')}>
           <Textarea
             rows={2}
             value={form.notes}
@@ -644,24 +644,23 @@ function ProjectModal({
       onClose={onClose}
       size="lg"
       title={project.title}
-      description={`${project.totals.hours.toFixed(1)} saat · ${project.totals.billable_hours.toFixed(1)} saat faturalanabilir`}
+      description={t('{0} saat · {1} saat faturalanabilir', { 0: project.totals.hours.toFixed(1), 1: project.totals.billable_hours.toFixed(1) })}
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>Kapat</Button>
+          <Button variant="outline" onClick={onClose}>{t('Kapat')}</Button>
           {!project.invoice_id && (
             <Button
               variant="outline"
               loading={busy}
               onClick={() => onAction('invoice', { id: project.id })}
             >
-              <Receipt className="size-4" /> Faturalandır
-            </Button>
+              <Receipt className="size-4" /> {t('Faturalandır')}</Button>
           )}
         </>
       }
     >
       <div className="space-y-4">
-        <Field label="Durum">
+        <Field label={t('Durum')}>
           <Select
             value={project.status}
             onChange={(event) => onAction('update', { id: project.id, status: event.target.value })}
@@ -674,14 +673,14 @@ function ProjectModal({
 
         {project.invoice_number && (
           <p className="text-sm text-[var(--success)]">
-            Faturalandırıldı: {project.invoice_number}
+            {t('Faturalandırıldı:')}{' '}{project.invoice_number}
           </p>
         )}
 
         <div className="space-y-2">
-          <h4 className="data-label">Görevler</h4>
+          <h4 className="data-label">{t('Görevler')}</h4>
           {(project.tasks ?? []).length === 0 && (
-            <p className="muted-text text-sm">Henüz görev yok.</p>
+            <p className="muted-text text-sm">{t('Henüz görev yok.')}</p>
           )}
           {(project.tasks ?? []).map((item) => (
             <div
@@ -690,7 +689,7 @@ function ProjectModal({
             >
               <button
                 type="button"
-                title={item.done ? 'Geri al' : 'Tamamlandı işaretle'}
+                title={item.done ? t('Geri al') : t('Tamamlandı işaretle')}
                 onClick={() => onAction('toggle_task', { project_id: project.id, task_id: item.id })}
               >
                 {item.done ? (
@@ -702,12 +701,12 @@ function ProjectModal({
               <span className={item.done ? 'muted-text flex-1 line-through' : 'flex-1'}>
                 {item.title}
               </span>
-              <span className="muted-text text-xs">{item.hours.toFixed(1)} sa</span>
-              {item.billable && <Badge tone="info">faturalanabilir</Badge>}
+              <span className="muted-text text-xs">{item.hours.toFixed(1)} {t('sa')}</span>
+              {item.billable && <Badge tone="info">{t('faturalanabilir')}</Badge>}
               <Button
                 variant="ghost"
                 size="sm"
-                title="Görevi sil"
+                title={t('Görevi sil')}
                 onClick={() => onAction('delete_task', { project_id: project.id, task_id: item.id })}
               >
                 <Trash2 className="size-4" />
@@ -717,14 +716,14 @@ function ProjectModal({
         </div>
 
         <div className="flex flex-wrap items-end gap-2 border-t border-[var(--border)] pt-3">
-          <Field label="Yeni görev" className="min-w-40 flex-1">
+          <Field label={t('Yeni görev')} className="min-w-40 flex-1">
             <Input
               value={task.title}
               onChange={(event) => setTask({ ...task, title: event.target.value })}
-              placeholder="Görev başlığı"
+              placeholder={t('Görev başlığı')}
             />
           </Field>
-          <Field label="Saat" className="w-24">
+          <Field label={t('Saat')} className="w-24">
             <Input
               type="number"
               step="0.25"
@@ -733,7 +732,7 @@ function ProjectModal({
             />
           </Field>
           <Checkbox
-            label="Faturalanabilir"
+            label={t('Faturalanabilir')}
             checked={task.billable}
             onChange={(event) => setTask({ ...task, billable: event.target.checked })}
           />
@@ -749,8 +748,7 @@ function ProjectModal({
               setTask({ title: '', hours: '', billable: true })
             }}
           >
-            <Plus className="size-4" /> Ekle
-          </Button>
+            <Plus className="size-4" /> {t('Ekle')}</Button>
         </div>
       </div>
     </Modal>
@@ -792,18 +790,18 @@ function ReportsPanel({ module }: { module: string }) {
   const run = useMutation({
     mutationFn: () => action<Report>(module, 'run'),
     onSuccess: (report) => {
-      toast.success('Rapor gönderildi', (report.recipients ?? []).join(', '))
+      toast.success(t('Rapor gönderildi'), (report.recipients ?? []).join(', '))
       invalidate()
     },
     onError: (error) =>
-      toast.error('Gönderilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Gönderilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const runPreview = useMutation({
     mutationFn: () => action<Report>(module, 'preview'),
     onSuccess: (report) => setPreview(report),
     onError: (error) =>
-      toast.error('Önizlenemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Önizlenemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const remove = useMutation({
@@ -817,15 +815,12 @@ function ReportsPanel({ module }: { module: string }) {
         <CardBody className="space-y-4">
           <div className="flex flex-wrap gap-2">
             <Button loading={runPreview.isPending} variant="outline" onClick={() => runPreview.mutate()}>
-              <Eye className="size-4" /> Önizle
-            </Button>
+              <Eye className="size-4" /> {t('Önizle')}</Button>
             <Button loading={run.isPending} onClick={() => run.mutate()}>
-              <Send className="size-4" /> Şimdi gönder
-            </Button>
+              <Send className="size-4" /> {t('Şimdi gönder')}</Button>
           </div>
           <p className="muted-text text-sm">
-            Raporlar <code>addons.cron</code> otomasyon görevinde, modülde seçilen sıklıkta üretilir.
-            Alıcılar ve içerik Modüller → Eklentiler sayfasından ayarlanır.
+            {t('Raporlar {0} otomasyon görevinde, modülde seçilen sıklıkta üretilir. Alıcılar ve içerik Modüller → Eklentiler sayfasından ayarlanır.', { 0: 'addons.cron' })}
           </p>
 
           {isLoading ? (
@@ -833,8 +828,8 @@ function ReportsPanel({ module }: { module: string }) {
           ) : (data ?? []).length === 0 ? (
             <EmptyState
               icon={<FileBarChart className="size-6" />}
-              title="Henüz rapor üretilmedi"
-              description="Önizleyerek içeriği görebilir, hazır olduğunuzda gönderebilirsiniz."
+              title={t('Henüz rapor üretilmedi')}
+              description={t('Önizleyerek içeriği görebilir, hazır olduğunuzda gönderebilirsiniz.')}
             />
           ) : (
             <div className="space-y-2">
@@ -844,7 +839,7 @@ function ReportsPanel({ module }: { module: string }) {
                   className="flex flex-wrap items-center gap-3 rounded-lg border border-[var(--border)] px-3 py-2"
                 >
                   <Badge tone={report.delivered ? 'success' : 'danger'} dot>
-                    {report.delivered ? 'Gönderildi' : 'Başarısız'}
+                    {report.delivered ? t('Gönderildi') : t('Başarısız')}
                   </Badge>
                   <span className="text-sm">{formatDate(report.generated_at)}</span>
                   <span className="muted-text text-xs">
@@ -872,11 +867,11 @@ function ReportsPanel({ module }: { module: string }) {
       <Modal
         open={preview !== null}
         onClose={() => setPreview(null)}
-        title="Rapor özeti"
+        title={t('Rapor özeti')}
         description={
           preview ? `${formatDate(preview.from)} – ${formatDate(preview.to)}` : undefined
         }
-        footer={<Button variant="outline" onClick={() => setPreview(null)}>Kapat</Button>}
+        footer={<Button variant="outline" onClick={() => setPreview(null)}>{t('Kapat')}</Button>}
       >
         <div className="space-y-1">
           {(preview?.summary ?? []).map((figure) => (

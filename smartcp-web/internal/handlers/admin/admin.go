@@ -68,6 +68,40 @@ func (h *Handler) ActivityLog(w http.ResponseWriter, r *http.Request) {
 	httpx.List(w, out, httpx.NewMeta(page, total))
 }
 
+// LoginLog returns client and staff sign-in attempts (WHMCS Client Activity
+// and Admin Log).
+func (h *Handler) LoginLog(w http.ResponseWriter, r *http.Request) {
+	page := httpx.ParsePage(r)
+	q := h.svc.DB.WithContext(r.Context()).Model(&models.LoginAttempt{})
+
+	if page.Search != "" {
+		term := httpx.LikeTerm(page.Search)
+		q = q.Where("identity LIKE ? OR ip_address LIKE ?", term, term)
+	}
+	if scope := page.Filter("scope"); scope != "" {
+		q = q.Where("scope = ?", scope)
+	}
+	switch page.Filter("success") {
+	case "true":
+		q = q.Where("success = ?", true)
+	case "false":
+		q = q.Where("success = ?", false)
+	}
+
+	var total int64
+	if err := q.Count(&total).Error; err != nil {
+		httpx.Error(w, r, httpx.FromDB(err))
+		return
+	}
+	var out []models.LoginAttempt
+	if err := q.Order("date desc").Limit(page.Limit()).Offset(page.Offset()).
+		Find(&out).Error; err != nil {
+		httpx.Error(w, r, httpx.FromDB(err))
+		return
+	}
+	httpx.List(w, out, httpx.NewMeta(page, total))
+}
+
 // ModuleLog returns the remote module call log, which is where provisioning
 // and payment failures are diagnosed.
 func (h *Handler) ModuleLog(w http.ResponseWriter, r *http.Request) {

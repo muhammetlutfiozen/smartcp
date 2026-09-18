@@ -68,7 +68,7 @@ export function AdminLayout() {
           children: [
             { to: '/admin/clients', label: t('Müşteri Göster/Ara'), end: true },
             { to: '/admin/users', label: t('Kullanıcıları Yönet') },
-            { to: '/admin/clients/new', label: t('Yeni Müşteri Ekle'), permission: 'clients.edit' },
+            { to: '/admin/clients/new', label: t('Yeni Müşteri Ekle'), permission: 'clients.create' },
             {
               to: '/admin/services', label: t('Ürün/Hizmetler'), permission: 'services.view',
               children: [
@@ -164,7 +164,7 @@ export function AdminLayout() {
             { to: '/admin/products?tab=tlds', label: t('Kayıt TLD Sync'), permission: 'products.view' },
             { to: '/admin/tools?tab=mass-mail', label: t('E-posta Kampanyaları'), permission: 'tools.mass_mail' },
             { to: '/admin/tools/link-tracking', label: t('Link İzleme') },
-            { to: '/admin/calendar', label: t('Takvim') },
+            { to: '/admin/calendar?tab=calendar', label: t('Takvim') },
             { to: '/admin/calendar?tab=todos', label: t('Yapılacaklar Listesi') },
             { to: '/admin/tools/whois', label: t('WHOIS Sorgulama') },
             { to: '/admin/tools/dns-resolver', label: t('Alan Adı Çözücü') },
@@ -234,7 +234,7 @@ export function AdminLayout() {
     <Shell
       sections={sections}
       brandHref="/admin"
-      brandLabel="Smart CP"
+      brandLabel={t('Smart CP')}
       headerActions={
         <div className="flex w-full items-center gap-2">
         <form
@@ -248,13 +248,12 @@ export function AdminLayout() {
         >
           <Search className="muted-text pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
           <label htmlFor="admin-search" className="sr-only">
-            Müşteri, hizmet, fatura veya talep ara
-          </label>
+            {t('Müşteri, hizmet, fatura veya talep ara')}</label>
           <Input
             id="admin-search"
             name="q"
             type="search"
-            placeholder="Ara… (müşteri, alan adı, fatura no)"
+            placeholder={t('Ara… (müşteri, alan adı, fatura no)')}
             className="h-9 pl-9"
           />
         </form>

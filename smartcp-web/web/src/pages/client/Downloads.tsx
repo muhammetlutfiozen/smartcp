@@ -5,6 +5,7 @@ import { Badge, Button, Card, EmptyState, Input, LoadingBlock, useToast } from '
 import { Pagination } from '@/components/DataTable'
 import { useList, useListState } from '@/hooks/useList'
 import { ApiError, api, download } from '@/lib/api'
+import { t } from '@/i18n'
 
 interface DownloadItem {
   id: number
@@ -38,7 +39,7 @@ export default function ClientDownloads() {
         await download(`/client/downloads/${item.id}`)
       }
     } catch (error) {
-      toast.error('İndirilemedi', error instanceof ApiError ? error.message : '')
+      toast.error(t('İndirilemedi'), error instanceof ApiError ? error.message : '')
     } finally {
       setBusy(0)
     }
@@ -46,12 +47,11 @@ export default function ClientDownloads() {
 
   return (
     <>
-      <PageHeader title="İndirmeler" description="Yazılım, kılavuz ve yapılandırma dosyaları." />
+      <PageHeader title={t('İndirmeler')} description={t('Yazılım, kılavuz ve yapılandırma dosyaları.')} />
 
       <Card className="mb-4 p-4">
         <label htmlFor="dl-search" className="mb-1.5 block text-sm font-medium">
-          Dosyalarda ara
-        </label>
+          {t('Dosyalarda ara')}</label>
         <div className="relative">
           <Search className="muted-text pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2" />
           <Input
@@ -59,7 +59,7 @@ export default function ClientDownloads() {
             className="pl-9"
             value={state.search}
             onChange={(event) => state.setSearch(event.target.value)}
-            placeholder="Dosya adı veya açıklama…"
+            placeholder={t('Dosya adı veya açıklama…')}
           />
         </div>
       </Card>
@@ -70,8 +70,8 @@ export default function ClientDownloads() {
         <Card className="p-6">
           <EmptyState
             icon={<FileDown className="size-6" />}
-            title="İndirilebilir dosya yok"
-            description="Hesabınıza tanımlı bir dosya bulunmuyor."
+            title={t('İndirilebilir dosya yok')}
+            description={t('Hesabınıza tanımlı bir dosya bulunmuyor.')}
           />
         </Card>
       ) : (
@@ -81,15 +81,14 @@ export default function ClientDownloads() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-semibold">{item.title}</h3>
-                  {item.clients_only && <Badge tone="info">Müşterilere özel</Badge>}
+                  {item.clients_only && <Badge tone="info">{t('Müşterilere özel')}</Badge>}
                 </div>
                 {item.description && (
                   <p className="muted-text mt-1 text-sm">{item.description}</p>
                 )}
                 <p className="muted-text mt-1 text-xs">
-                  {item.type === 'link' ? 'Harici bağlantı' : fileSize(item.size)} ·{' '}
-                  {item.download_count} indirme
-                </p>
+                  {item.type === 'link' ? t('Harici bağlantı') : fileSize(item.size)} ·{' '}
+                  {item.download_count} {t('indirme')}</p>
               </div>
               <Button
                 variant="secondary"
@@ -99,12 +98,10 @@ export default function ClientDownloads() {
               >
                 {item.type === 'link' ? (
                   <>
-                    <ExternalLink className="size-4" /> Aç
-                  </>
+                    <ExternalLink className="size-4" /> {t('Aç')}</>
                 ) : (
                   <>
-                    <DownloadIcon className="size-4" /> İndir
-                  </>
+                    <DownloadIcon className="size-4" /> {t('İndir')}</>
                 )}
               </Button>
             </Card>

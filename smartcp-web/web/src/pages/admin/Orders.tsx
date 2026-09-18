@@ -5,6 +5,7 @@ import { useList, useListState } from '@/hooks/useList'
 import { Badge, Card, Select } from '@/components/ui'
 import { date, money } from '@/lib/format'
 import { status } from '@/lib/status'
+import { t } from '@/i18n'
 
 interface Order {
   id: number
@@ -29,7 +30,7 @@ export default function AdminOrders() {
   const columns: Column<Order>[] = [
     {
       key: 'number',
-      header: 'Sipariş',
+      header: t('Sipariş'),
       render: (row) => (
         <div className="min-w-0">
           <p className="font-mono text-sm">{row.number}</p>
@@ -41,18 +42,18 @@ export default function AdminOrders() {
     },
     {
       key: 'date',
-      header: 'Tarih',
+      header: t('Tarih'),
       sortable: true,
       render: (row) => <span className="tabular text-sm">{date(row.date)}</span>,
     },
     {
       key: 'payment_method',
-      header: 'Ödeme',
+      header: t('Ödeme'),
       render: (row) => <span className="muted-text text-sm">{row.payment_method || '—'}</span>,
     },
     {
       key: 'fraud',
-      header: 'Risk',
+      header: t('Risk'),
       align: 'center',
       render: (row) =>
         row.fraud_score > 0 ? (
@@ -65,7 +66,7 @@ export default function AdminOrders() {
     },
     {
       key: 'amount',
-      header: 'Tutar',
+      header: t('Tutar'),
       sortable: true,
       align: 'right',
       render: (row) => (
@@ -74,7 +75,7 @@ export default function AdminOrders() {
     },
     {
       key: 'status',
-      header: 'Durum',
+      header: t('Durum'),
       sortable: true,
       align: 'right',
       render: (row) => {
@@ -90,24 +91,23 @@ export default function AdminOrders() {
 
   return (
     <>
-      <PageHeader title="Siparişler" description="Gelen tüm siparişler." />
+      <PageHeader title={t('Siparişler')} description={t('Gelen tüm siparişler.')} />
 
       <Card>
         <div className="flex flex-wrap gap-3 border-b border-[var(--border)] p-4">
           <div className="w-48">
             <label htmlFor="order-status" className="sr-only">
-              Duruma göre filtrele
-            </label>
+              {t('Duruma göre filtrele')}</label>
             <Select
               id="order-status"
               value={state.filters.status ?? ''}
               onChange={(event) => state.setFilter('status', event.target.value)}
             >
-              <option value="">Tüm siparişler</option>
-              <option value="pending">Bekleyenler</option>
-              <option value="active">Aktif</option>
-              <option value="fraud">Dolandırıcılık</option>
-              <option value="cancelled">İptal</option>
+              <option value="">{t('Tüm siparişler')}</option>
+              <option value="pending">{t('Bekleyenler')}</option>
+              <option value="active">{t('Aktif')}</option>
+              <option value="fraud">{t('Dolandırıcılık')}</option>
+              <option value="cancelled">{t('İptal')}</option>
             </Select>
           </div>
         </div>
@@ -122,7 +122,7 @@ export default function AdminOrders() {
           onSortChange={state.setSort}
           rowKey={(row) => row.id}
           onRowClick={(row) => navigate(`/admin/orders/${row.id}`)}
-          empty={{ title: 'Sipariş bulunamadı' }}
+          empty={{ title: t('Sipariş bulunamadı') }}
         />
       </Card>
 

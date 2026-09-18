@@ -1,4 +1,5 @@
 import type { Tone } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface StatusInfo {
   label: string
@@ -8,74 +9,74 @@ interface StatusInfo {
 const fallback: StatusInfo = { label: '—', tone: 'neutral' }
 
 const serviceStatuses: Record<string, StatusInfo> = {
-  pending: { label: 'Beklemede', tone: 'warning' },
-  active: { label: 'Aktif', tone: 'success' },
-  suspended: { label: 'Askıda', tone: 'warning' },
-  terminated: { label: 'Sonlandırıldı', tone: 'danger' },
-  cancelled: { label: 'İptal Edildi', tone: 'neutral' },
-  fraud: { label: 'Dolandırıcılık', tone: 'danger' },
-  completed: { label: 'Tamamlandı', tone: 'info' },
+  pending: { label: t('Beklemede'), tone: 'warning' },
+  active: { label: t('Aktif'), tone: 'success' },
+  suspended: { label: t('Askıda'), tone: 'warning' },
+  terminated: { label: t('Sonlandırıldı'), tone: 'danger' },
+  cancelled: { label: t('İptal Edildi'), tone: 'neutral' },
+  fraud: { label: t('Dolandırıcılık'), tone: 'danger' },
+  completed: { label: t('Tamamlandı'), tone: 'info' },
 }
 
 const invoiceStatuses: Record<string, StatusInfo> = {
-  draft: { label: 'Taslak', tone: 'neutral' },
-  unpaid: { label: 'Ödenmedi', tone: 'warning' },
-  paid: { label: 'Ödendi', tone: 'success' },
-  cancelled: { label: 'İptal', tone: 'neutral' },
-  refunded: { label: 'İade Edildi', tone: 'info' },
-  collections: { label: 'Tahsilatta', tone: 'danger' },
-  payment_pending: { label: 'Ödeme Bekleniyor', tone: 'warning' },
+  draft: { label: t('Taslak'), tone: 'neutral' },
+  unpaid: { label: t('Ödenmedi'), tone: 'warning' },
+  paid: { label: t('Ödendi'), tone: 'success' },
+  cancelled: { label: t('İptal'), tone: 'neutral' },
+  refunded: { label: t('İade Edildi'), tone: 'info' },
+  collections: { label: t('Tahsilatta'), tone: 'danger' },
+  payment_pending: { label: t('Ödeme Bekleniyor'), tone: 'warning' },
 }
 
 const domainStatuses: Record<string, StatusInfo> = {
-  pending: { label: 'Beklemede', tone: 'warning' },
-  pending_transfer: { label: 'Transfer Sürüyor', tone: 'info' },
-  active: { label: 'Aktif', tone: 'success' },
-  expired: { label: 'Süresi Doldu', tone: 'danger' },
-  cancelled: { label: 'İptal', tone: 'neutral' },
-  fraud: { label: 'Dolandırıcılık', tone: 'danger' },
-  transferred_away: { label: 'Transfer Edildi', tone: 'neutral' },
-  grace: { label: 'Ek Süre', tone: 'warning' },
-  redemption: { label: 'Kurtarma', tone: 'danger' },
+  pending: { label: t('Beklemede'), tone: 'warning' },
+  pending_transfer: { label: t('Transfer Sürüyor'), tone: 'info' },
+  active: { label: t('Aktif'), tone: 'success' },
+  expired: { label: t('Süresi Doldu'), tone: 'danger' },
+  cancelled: { label: t('İptal'), tone: 'neutral' },
+  fraud: { label: t('Dolandırıcılık'), tone: 'danger' },
+  transferred_away: { label: t('Transfer Edildi'), tone: 'neutral' },
+  grace: { label: t('Ek Süre'), tone: 'warning' },
+  redemption: { label: t('Kurtarma'), tone: 'danger' },
 }
 
 const orderStatuses: Record<string, StatusInfo> = {
-  pending: { label: 'Beklemede', tone: 'warning' },
-  active: { label: 'Aktif', tone: 'success' },
-  fraud: { label: 'Dolandırıcılık', tone: 'danger' },
-  cancelled: { label: 'İptal', tone: 'neutral' },
+  pending: { label: t('Beklemede'), tone: 'warning' },
+  active: { label: t('Aktif'), tone: 'success' },
+  fraud: { label: t('Dolandırıcılık'), tone: 'danger' },
+  cancelled: { label: t('İptal'), tone: 'neutral' },
 }
 
 const ticketStatuses: Record<string, StatusInfo> = {
-  open: { label: 'Açık', tone: 'warning' },
-  answered: { label: 'Yanıtlandı', tone: 'success' },
-  customer_reply: { label: 'Müşteri Yanıtı', tone: 'danger' },
-  on_hold: { label: 'Beklemede', tone: 'neutral' },
-  in_progress: { label: 'İşlemde', tone: 'info' },
-  closed: { label: 'Kapalı', tone: 'neutral' },
+  open: { label: t('Açık'), tone: 'warning' },
+  answered: { label: t('Yanıtlandı'), tone: 'success' },
+  customer_reply: { label: t('Müşteri Yanıtı'), tone: 'danger' },
+  on_hold: { label: t('Beklemede'), tone: 'neutral' },
+  in_progress: { label: t('İşlemde'), tone: 'info' },
+  closed: { label: t('Kapalı'), tone: 'neutral' },
 }
 
 const priorities: Record<string, StatusInfo> = {
-  low: { label: 'Düşük', tone: 'neutral' },
-  medium: { label: 'Orta', tone: 'warning' },
-  high: { label: 'Yüksek', tone: 'danger' },
+  low: { label: t('Düşük'), tone: 'neutral' },
+  medium: { label: t('Orta'), tone: 'warning' },
+  high: { label: t('Yüksek'), tone: 'danger' },
 }
 
 const clientStatuses: Record<string, StatusInfo> = {
-  active: { label: 'Aktif', tone: 'success' },
-  inactive: { label: 'Pasif', tone: 'neutral' },
-  closed: { label: 'Kapalı', tone: 'danger' },
+  active: { label: t('Aktif'), tone: 'success' },
+  inactive: { label: t('Pasif'), tone: 'neutral' },
+  closed: { label: t('Kapalı'), tone: 'danger' },
 }
 
 const billingCycles: Record<string, string> = {
   onetime: 'Tek Seferlik',
-  monthly: 'Aylık',
-  quarterly: '3 Aylık',
-  semiannually: '6 Aylık',
-  annually: 'Yıllık',
-  biennially: '2 Yıllık',
-  triennially: '3 Yıllık',
-  free: 'Ücretsiz',
+  monthly: t('Aylık'),
+  quarterly: t('3 Aylık'),
+  semiannually: t('6 Aylık'),
+  annually: t('Yıllık'),
+  biennially: t('2 Yıllık'),
+  triennially: t('3 Yıllık'),
+  free: t('Ücretsiz'),
 }
 
 const maps = {

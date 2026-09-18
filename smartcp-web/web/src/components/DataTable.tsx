@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, ArrowUpDown, Inbox } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import type { PageMeta } from '@/lib/api'
 import { Button, EmptyState, Skeleton } from './ui'
+import { t } from '@/i18n'
 
 export interface Column<T> {
   /** key doubles as the sort column sent to the API. */
@@ -72,7 +73,7 @@ export function DataTable<T>({
     return (
       <EmptyState
         icon={<Inbox className="size-5" />}
-        title={empty?.title ?? 'Kayıt bulunamadı'}
+        title={empty?.title ?? t('Kayıt bulunamadı')}
         description={empty?.description}
         action={empty?.action}
       />
@@ -99,7 +100,7 @@ export function DataTable<T>({
                     <button
                       onClick={() => toggleSort(column.key)}
                       className="inline-flex items-center gap-1 hover:text-[var(--fg)]"
-                      aria-label={`${String(column.header)} sütununa göre sırala`}
+                      aria-label={t('{0} sütununa göre sırala', { 0: String(column.header) })}
                     >
                       {column.header}
                       <ArrowUpDown
@@ -174,22 +175,20 @@ export function Pagination({
   return (
     <nav
       className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] px-4 py-3"
-      aria-label="Sayfalama"
+      aria-label={t('Sayfalama')}
     >
       <p className="muted-text tabular text-sm">
-        {from}–{to} / {meta.total} kayıt
-      </p>
+        {from}–{to} / {meta.total} {t('kayıt')}</p>
       <div className="flex items-center gap-1">
         <Button
           variant="outline"
           size="sm"
           disabled={meta.page <= 1}
           onClick={() => onChange(meta.page - 1)}
-          aria-label="Önceki sayfa"
+          aria-label={t('Önceki sayfa')}
         >
           <ChevronLeft className="size-4" />
-          Önceki
-        </Button>
+          {t('Önceki')}</Button>
         <span className="tabular px-3 text-sm">
           {meta.page} / {meta.total_pages}
         </span>
@@ -198,10 +197,9 @@ export function Pagination({
           size="sm"
           disabled={meta.page >= meta.total_pages}
           onClick={() => onChange(meta.page + 1)}
-          aria-label="Sonraki sayfa"
+          aria-label={t('Sonraki sayfa')}
         >
-          Sonraki
-          <ChevronRight className="size-4" />
+          {t('Sonraki')}<ChevronRight className="size-4" />
         </Button>
       </div>
     </nav>

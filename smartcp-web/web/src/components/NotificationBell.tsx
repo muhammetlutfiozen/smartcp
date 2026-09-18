@@ -6,6 +6,7 @@ import { api, fetchData } from '@/lib/api'
 import { relative } from '@/lib/format'
 import { Button } from '@/components/ui'
 import { cn } from '@/lib/cn'
+import { t } from '@/i18n'
 
 interface Notification {
   id: number
@@ -63,7 +64,7 @@ export function NotificationBell({ scope = 'admin' }: { scope?: 'admin' | 'clien
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label={
-          items.length > 0 ? `Bildirimler — ${items.length} okunmamış` : 'Bildirimler'
+          items.length > 0 ? t('Bildirimler — {0} okunmamış', { 0: items.length }) : t('Bildirimler')
         }
       >
         <Bell className="size-4" />
@@ -77,7 +78,7 @@ export function NotificationBell({ scope = 'admin' }: { scope?: 'admin' | 'clien
       {open && (
         <div className="absolute right-0 z-30 mt-2 w-80 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-lg">
           <div className="flex items-center justify-between border-b border-[var(--border)] px-3 py-2">
-            <span className="text-sm font-semibold">Bildirimler</span>
+            <span className="text-sm font-semibold">{t('Bildirimler')}</span>
             {items.length > 0 && (
               <button
                 type="button"
@@ -85,13 +86,12 @@ export function NotificationBell({ scope = 'admin' }: { scope?: 'admin' | 'clien
                 className="flex items-center gap-1 text-xs text-[var(--primary)] hover:underline"
               >
                 <CheckCheck className="size-3.5" />
-                Tümünü okundu işaretle
-              </button>
+                {t('Tümünü okundu işaretle')}</button>
             )}
           </div>
 
           {items.length === 0 ? (
-            <p className="muted-text px-3 py-6 text-center text-sm">Okunmamış bildirim yok.</p>
+            <p className="muted-text px-3 py-6 text-center text-sm">{t('Okunmamış bildirim yok.')}</p>
           ) : (
             <ul className="max-h-96 divide-y divide-[var(--border)] overflow-y-auto">
               {items.map((notification) => {

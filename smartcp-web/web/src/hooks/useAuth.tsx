@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { api, tokens, ApiError } from '@/lib/api'
+import { applyAccountLocale } from '@/i18n'
 
 export interface Actor {
   scope: 'client' | 'admin' | 'api'
@@ -70,9 +71,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return
     }
     try {
-      const { data } = await api.get<{ actor: Actor; client?: ClientAccount }>('/me')
+      const { data } = await api.get<{ actor: Actor; client?: ClientAccount; language?: string }>('/me')
       setActor(data.actor)
       setClient(data.client ?? null)
+      // The account's saved language wins over the browser guess; a change
+      // here reloads the page, so it only happens when they actually differ.
+      applyAccountLocale(data.language)
     } catch (error) {
       // An invalid or revoked token must not leave a half-signed-in UI.
       if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {

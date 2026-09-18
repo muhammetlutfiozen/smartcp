@@ -11,6 +11,7 @@ import {
   Badge, Button, Card, CardBody, CardHeader, Checkbox, Field, Input, LoadingBlock,
   Modal, useToast,
 } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface Invoice {
   id: number
@@ -68,66 +69,66 @@ export default function AdminInvoiceDetail() {
         type: 'item',
       }),
     onSuccess: () => {
-      toast.success('Kalem eklendi', 'Fatura toplamı yeniden hesaplandı.')
+      toast.success(t('Kalem eklendi'), t('Fatura toplamı yeniden hesaplandı.'))
       setItemOpen(false)
       setItemForm({ description: '', quantity: 1, unit_amount: '0', taxed: true })
       void invalidate()
     },
     onError: (error) =>
-      toast.error('Kalem eklenemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kalem eklenemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const deleteItem = useMutation({
     mutationFn: (itemID: number) => api.delete(`/admin/invoices/${id}/items/${itemID}`),
     onSuccess: () => {
-      toast.success('Kalem silindi')
+      toast.success(t('Kalem silindi'))
       void invalidate()
     },
     onError: (error) =>
-      toast.error('Kalem silinemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kalem silinemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   async function savePDF() {
     try {
       await download(`/admin/invoices/${id}/pdf`)
     } catch (error) {
-      toast.error('PDF alınamadı', error instanceof ApiError ? error.message : '')
+      toast.error(t('PDF alınamadı'), error instanceof ApiError ? error.message : '')
     }
   }
 
   const capture = useMutation({
     mutationFn: () => api.post(`/admin/invoices/${id}/capture`),
     onSuccess: () => {
-      toast.success('Tahsilat denendi')
+      toast.success(t('Tahsilat denendi'))
       void invalidate()
     },
     onError: (error) =>
-      toast.error('Tahsilat başarısız', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Tahsilat başarısız'), error instanceof ApiError ? error.message : ''),
   })
 
   const applyCredit = useMutation({
     mutationFn: () => api.post(`/admin/invoices/${id}/credit`),
     onSuccess: () => {
-      toast.success('Bakiye uygulandı')
+      toast.success(t('Bakiye uygulandı'))
       void invalidate()
     },
     onError: (error) =>
-      toast.error('Uygulanamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Uygulanamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   const sendEmail = useMutation({
     mutationFn: () => api.post(`/admin/invoices/${id}/email`),
-    onSuccess: () => toast.success('Fatura e-postası gönderildi'),
+    onSuccess: () => toast.success(t('Fatura e-postası gönderildi')),
   })
 
   const cancel = useMutation({
     mutationFn: () => api.post(`/admin/invoices/${id}/cancel`),
     onSuccess: () => {
-      toast.success('Fatura iptal edildi')
+      toast.success(t('Fatura iptal edildi'))
       void invalidate()
     },
     onError: (error) =>
-      toast.error('İptal edilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('İptal edilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   if (isLoading || !invoice) {
@@ -158,16 +159,14 @@ export default function AdminInvoiceDetail() {
         }
         breadcrumb={
           <Link to="/admin/invoices" className="hover:underline">
-            ← Faturalar
-          </Link>
+            {t('← Faturalar')}</Link>
         }
         actions={
           <>
             <Badge tone={info.tone}>{info.label}</Badge>
             <Button variant="outline" size="sm" onClick={savePDF}>
               <Download className="size-4" />
-              PDF indir
-            </Button>
+              {t('PDF indir')}</Button>
           </>
         }
       />
@@ -175,13 +174,12 @@ export default function AdminInvoiceDetail() {
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader
-            title="Fatura kalemleri"
-            description={`Düzenlenme ${date(invoice.invoice_date)} · Vade ${date(invoice.due_date)}`}
+            title={t('Fatura kalemleri')}
+            description={t('Düzenlenme {0} · Vade {1}', { 0: date(invoice.invoice_date), 1: date(invoice.due_date) })}
             action={
               editable && (
                 <Button variant="secondary" size="sm" onClick={() => setItemOpen(true)}>
-                  <Plus className="size-4" /> Kalem ekle
-                </Button>
+                  <Plus className="size-4" /> {t('Kalem ekle')}</Button>
               )
             }
           />
@@ -189,9 +187,9 @@ export default function AdminInvoiceDetail() {
             <table className="w-full min-w-max text-sm">
               <thead>
                 <tr className="border-b border-[var(--border)]">
-                  <th className="data-label px-5 py-2.5 text-left">Açıklama</th>
-                  <th className="data-label px-5 py-2.5 text-left">Tür</th>
-                  <th className="data-label px-5 py-2.5 text-right">Tutar</th>
+                  <th className="data-label px-5 py-2.5 text-left">{t('Açıklama')}</th>
+                  <th className="data-label px-5 py-2.5 text-left">{t('Tür')}</th>
+                  <th className="data-label px-5 py-2.5 text-right">{t('Tutar')}</th>
                   {editable && <th className="w-12" />}
                 </tr>
               </thead>
@@ -209,7 +207,7 @@ export default function AdminInvoiceDetail() {
                           variant="ghost"
                           size="sm"
                           onClick={() => deleteItem.mutate(item.id)}
-                          aria-label={`${item.description} kalemini sil`}
+                          aria-label={t('{0} kalemini sil', { 0: item.description })}
                         >
                           <Trash2 className="size-4" />
                         </Button>
@@ -221,37 +219,36 @@ export default function AdminInvoiceDetail() {
             </table>
           </div>
           <div className="space-y-2 border-t border-[var(--border)] px-5 py-4">
-            <Row label="Ara toplam" value={money(invoice.subtotal, invoice.currency)} />
+            <Row label={t('Ara toplam')} value={money(invoice.subtotal, invoice.currency)} />
             {Number(invoice.tax) > 0 && (
               <Row
-                label={`KDV (%${Number(invoice.tax_rate).toFixed(0)})`}
+                label={t('KDV (%{0})', { 0: Number(invoice.tax_rate).toFixed(0) })}
                 value={money(invoice.tax, invoice.currency)}
               />
             )}
             {Number(invoice.credit) > 0 && (
-              <Row label="Kullanılan bakiye" value={`− ${money(invoice.credit, invoice.currency)}`} />
+              <Row label={t('Kullanılan bakiye')} value={`− ${money(invoice.credit, invoice.currency)}`} />
             )}
             <div className="flex justify-between border-t border-[var(--border)] pt-2 font-semibold">
-              <span>Toplam</span>
+              <span>{t('Toplam')}</span>
               <span className="tabular">{money(invoice.total, invoice.currency)}</span>
             </div>
-            <Row label="Ödenen" value={money(invoice.amount_paid, invoice.currency)} />
+            <Row label={t('Ödenen')} value={money(invoice.amount_paid, invoice.currency)} />
             {balance > 0 && (
-              <Row label="Kalan" value={money(balance, invoice.currency)} emphasis />
+              <Row label={t('Kalan')} value={money(balance, invoice.currency)} emphasis />
             )}
           </div>
         </Card>
 
         <div className="space-y-6">
           <Card>
-            <CardHeader title="İşlemler" />
+            <CardHeader title={t('İşlemler')} />
             <CardBody className="space-y-2">
               {can('invoices.capture') && invoice.status === 'unpaid' && (
                 <>
                   <Button className="w-full justify-start" onClick={() => setPayOpen(true)}>
                     <Wallet className="size-4" />
-                    Ödeme kaydet
-                  </Button>
+                    {t('Ödeme kaydet')}</Button>
                   <Button
                     variant="outline"
                     className="w-full justify-start"
@@ -259,8 +256,7 @@ export default function AdminInvoiceDetail() {
                     onClick={() => capture.mutate()}
                   >
                     <CreditCard className="size-4" />
-                    Kayıtlı karttan çek
-                  </Button>
+                    {t('Kayıtlı karttan çek')}</Button>
                   <Button
                     variant="outline"
                     className="w-full justify-start"
@@ -268,8 +264,7 @@ export default function AdminInvoiceDetail() {
                     onClick={() => applyCredit.mutate()}
                   >
                     <Wallet className="size-4" />
-                    Bakiyeyi uygula
-                  </Button>
+                    {t('Bakiyeyi uygula')}</Button>
                 </>
               )}
               <Button
@@ -279,8 +274,7 @@ export default function AdminInvoiceDetail() {
                 onClick={() => sendEmail.mutate()}
               >
                 <Mail className="size-4" />
-                E-posta gönder
-              </Button>
+                {t('E-posta gönder')}</Button>
               {can('invoices.edit') && invoice.status === 'unpaid' && (
                 <Button
                   variant="ghost"
@@ -289,17 +283,16 @@ export default function AdminInvoiceDetail() {
                   onClick={() => cancel.mutate()}
                 >
                   <XCircle className="size-4" />
-                  Faturayı iptal et
-                </Button>
+                  {t('Faturayı iptal et')}</Button>
               )}
             </CardBody>
           </Card>
 
           <Card>
-            <CardHeader title="Ödeme işlemleri" />
+            <CardHeader title={t('Ödeme işlemleri')} />
             {(invoice.transactions ?? []).length === 0 ? (
               <CardBody>
-                <p className="muted-text text-sm">Henüz ödeme yok.</p>
+                <p className="muted-text text-sm">{t('Henüz ödeme yok.')}</p>
               </CardBody>
             ) : (
               <ul className="divide-y divide-[var(--border)]">
@@ -316,10 +309,9 @@ export default function AdminInvoiceDetail() {
                           onClick={() => setRefundOf(transaction.id)}
                         >
                           <Undo2 className="size-3.5" />
-                          İade
-                        </Button>
+                          {t('İade')}</Button>
                       )}
-                      {transaction.refunded && <Badge tone="info">İade edildi</Badge>}
+                      {transaction.refunded && <Badge tone="info">{t('İade edildi')}</Badge>}
                     </div>
                     <p className="muted-text text-xs">
                       {date(transaction.date)} · {transaction.gateway}
@@ -354,25 +346,23 @@ export default function AdminInvoiceDetail() {
       <Modal
         open={itemOpen}
         onClose={() => setItemOpen(false)}
-        title="Fatura kalemi ekle"
-        description="Kalem eklendiğinde vergi ve toplam yeniden hesaplanır."
+        title={t('Fatura kalemi ekle')}
+        description={t('Kalem eklendiğinde vergi ve toplam yeniden hesaplanır.')}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setItemOpen(false)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={saveItem.isPending}
               disabled={!itemForm.description.trim()}
               onClick={() => saveItem.mutate()}
             >
-              Ekle
-            </Button>
+              {t('Ekle')}</Button>
           </div>
         }
       >
         <div className="space-y-4">
-          <Field label="Açıklama" htmlFor="ii-desc" required>
+          <Field label={t('Açıklama')} htmlFor="ii-desc" required>
             <Input
               id="ii-desc"
               value={itemForm.description}
@@ -382,7 +372,7 @@ export default function AdminInvoiceDetail() {
             />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Adet" htmlFor="ii-qty">
+            <Field label={t('Adet')} htmlFor="ii-qty">
               <Input
                 id="ii-qty"
                 type="number"
@@ -393,7 +383,7 @@ export default function AdminInvoiceDetail() {
                 }
               />
             </Field>
-            <Field label="Birim tutar" htmlFor="ii-amount">
+            <Field label={t('Birim tutar')} htmlFor="ii-amount">
               <Input
                 id="ii-amount"
                 value={itemForm.unit_amount}
@@ -404,7 +394,7 @@ export default function AdminInvoiceDetail() {
             </Field>
           </div>
           <Checkbox
-            label="Vergiye tabi"
+            label={t('Vergiye tabi')}
             checked={itemForm.taxed}
             onChange={(event) => setItemForm({ ...itemForm, taxed: event.target.checked })}
           />
@@ -449,33 +439,31 @@ function PaymentModal({
         transaction_id: reference,
       }),
     onSuccess: () => {
-      toast.success('Ödeme kaydedildi')
+      toast.success(t('Ödeme kaydedildi'))
       onClose()
       onDone()
     },
     onError: (error) =>
-      toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kaydedilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title="Ödeme kaydet"
-      description={`Kalan tutar: ${money(balance, currency)}`}
+      title={t('Ödeme kaydet')}
+      description={t('Kalan tutar: {0}', { 0: money(balance, currency) })}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Vazgeç
-          </Button>
+            {t('Vazgeç')}</Button>
           <Button onClick={() => mutation.mutate()} loading={mutation.isPending}>
-            Kaydet
-          </Button>
+            {t('Kaydet')}</Button>
         </>
       }
     >
       <div className="space-y-4">
-        <Field label="Tutar" htmlFor="pay-amount" required>
+        <Field label={t('Tutar')} htmlFor="pay-amount" required>
           <Input
             id="pay-amount"
             inputMode="decimal"
@@ -483,14 +471,14 @@ function PaymentModal({
             onChange={(event) => setAmount(event.target.value)}
           />
         </Field>
-        <Field label="Ödeme yöntemi" htmlFor="pay-gateway" required>
+        <Field label={t('Ödeme yöntemi')} htmlFor="pay-gateway" required>
           <Input
             id="pay-gateway"
             value={gateway}
             onChange={(event) => setGateway(event.target.value)}
           />
         </Field>
-        <Field label="Referans / dekont no" htmlFor="pay-ref">
+        <Field label={t('Referans / dekont no')} htmlFor="pay-ref">
           <Input
             id="pay-ref"
             value={reference}
@@ -523,38 +511,36 @@ function RefundModal({
         to_credit: toCredit,
       }),
     onSuccess: () => {
-      toast.success('İade işlendi')
+      toast.success(t('İade işlendi'))
       onClose()
       onDone()
     },
     onError: (error) =>
-      toast.error('İade başarısız', error instanceof ApiError ? error.message : ''),
+      toast.error(t('İade başarısız'), error instanceof ApiError ? error.message : ''),
   })
 
   return (
     <Modal
       open={!!transactionId}
       onClose={onClose}
-      title="İade işlemi"
-      description={`Para birimi: ${currency}`}
+      title={t('İade işlemi')}
+      description={t('Para birimi: {0}', { 0: currency })}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Vazgeç
-          </Button>
+            {t('Vazgeç')}</Button>
           <Button
             variant="danger"
             onClick={() => mutation.mutate()}
             loading={mutation.isPending}
             disabled={reason.length < 3}
           >
-            İade et
-          </Button>
+            {t('İade et')}</Button>
         </>
       }
     >
       <div className="space-y-4">
-        <Field label="Tutar" htmlFor="refund-amount" hint="Boş bırakırsanız tamamı iade edilir.">
+        <Field label={t('Tutar')} htmlFor="refund-amount" hint={t('Boş bırakırsanız tamamı iade edilir.')}>
           <Input
             id="refund-amount"
             inputMode="decimal"
@@ -562,7 +548,7 @@ function RefundModal({
             onChange={(event) => setAmount(event.target.value)}
           />
         </Field>
-        <Field label="İade sebebi" htmlFor="refund-reason" required>
+        <Field label={t('İade sebebi')} htmlFor="refund-reason" required>
           <Input
             id="refund-reason"
             value={reason}
@@ -576,8 +562,7 @@ function RefundModal({
             checked={toCredit}
             onChange={(event) => setToCredit(event.target.checked)}
           />
-          Müşteri bakiyesine iade et (ödeme sağlayıcısına gitmez)
-        </label>
+          {t('Müşteri bakiyesine iade et (ödeme sağlayıcısına gitmez)')}</label>
       </div>
     </Modal>
   )

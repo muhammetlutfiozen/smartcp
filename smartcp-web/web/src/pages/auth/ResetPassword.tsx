@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthShell } from './AuthShell'
 import { api, ApiError } from '@/lib/api'
 import { Button, Field, Input, useToast } from '@/components/ui'
+import { t } from '@/i18n'
 
 export function ResetPassword() {
   const [params] = useSearchParams()
@@ -18,33 +19,32 @@ export function ResetPassword() {
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (password !== confirm) {
-      setError('Şifreler eşleşmiyor')
+      setError(t('Şifreler eşleşmiyor'))
       return
     }
     setError('')
     setLoading(true)
     try {
       await api.post('/auth/reset-password', { token, password }, { anonymous: true })
-      toast.success('Şifreniz güncellendi', 'Yeni şifrenizle giriş yapabilirsiniz.')
+      toast.success(t('Şifreniz güncellendi'), t('Yeni şifrenizle giriş yapabilirsiniz.'))
       navigate('/login', { replace: true })
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : 'Şifre güncellenemedi')
+      setError(caught instanceof ApiError ? caught.message : t('Şifre güncellenemedi'))
       setLoading(false)
     }
   }
 
   if (!token) {
     return (
-      <AuthShell title="Geçersiz bağlantı" description="Sıfırlama bağlantısı eksik veya hatalı.">
+      <AuthShell title={t('Geçersiz bağlantı')} description={t('Sıfırlama bağlantısı eksik veya hatalı.')}>
         <Link to="/forgot-password" className="font-medium text-[var(--primary)] hover:underline">
-          Yeni bağlantı isteyin
-        </Link>
+          {t('Yeni bağlantı isteyin')}</Link>
       </AuthShell>
     )
   }
 
   return (
-    <AuthShell title="Yeni şifre belirleyin" description="Hesabınız için yeni bir şifre seçin.">
+    <AuthShell title={t('Yeni şifre belirleyin')} description={t('Hesabınız için yeni bir şifre seçin.')}>
       <form onSubmit={submit} className="space-y-4" noValidate>
         {error && (
           <div
@@ -54,7 +54,7 @@ export function ResetPassword() {
             {error}
           </div>
         )}
-        <Field label="Yeni şifre" htmlFor="password" required hint="En az 8 karakter.">
+        <Field label={t('Yeni şifre')} htmlFor="password" required hint={t('En az 8 karakter.')}>
           <Input
             id="password"
             type="password"
@@ -66,7 +66,7 @@ export function ResetPassword() {
             onChange={(event) => setPassword(event.target.value)}
           />
         </Field>
-        <Field label="Yeni şifre (tekrar)" htmlFor="confirm" required>
+        <Field label={t('Yeni şifre (tekrar)')} htmlFor="confirm" required>
           <Input
             id="confirm"
             type="password"
@@ -78,8 +78,7 @@ export function ResetPassword() {
           />
         </Field>
         <Button type="submit" loading={loading} className="w-full justify-center" size="lg">
-          Şifreyi güncelle
-        </Button>
+          {t('Şifreyi güncelle')}</Button>
       </form>
     </AuthShell>
   )

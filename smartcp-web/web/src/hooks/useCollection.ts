@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, api } from '@/lib/api'
 import { useToast } from '@/components/ui'
+import { t } from '@/i18n'
 
 /** useCollection wires one admin CRUD collection to its endpoint. The admin API
  *  is uniform: GET lists, POST saves (create or update by id) and DELETE /:id
@@ -25,21 +26,21 @@ export function useCollection<T extends { id: number }>(
   const save = useMutation({
     mutationFn: (record: Partial<T>) => api.post<T>(path, record),
     onSuccess: () => {
-      toast.success('Kaydedildi')
+      toast.success(t('Kaydedildi'))
       invalidate()
     },
     onError: (error) =>
-      toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kaydedilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const remove = useMutation({
     mutationFn: (id: number) => api.delete(`${path}/${id}`),
     onSuccess: () => {
-      toast.success('Silindi')
+      toast.success(t('Silindi'))
       invalidate()
     },
     onError: (error) =>
-      toast.error('Silinemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Silinemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   return { list, save, remove, rows: list.data ?? [], loading: list.isLoading, invalidate }

@@ -4,6 +4,7 @@ import { DataTable, type Column } from '@/components/DataTable'
 import { useList, useListState } from '@/hooks/useList'
 import { Badge, Card, Input } from '@/components/ui'
 import { dateTime, money } from '@/lib/format'
+import { t } from '@/i18n'
 
 interface Transaction {
   id: number
@@ -31,25 +32,25 @@ export default function AdminTransactions() {
   const columns: Column<Transaction>[] = [
     {
       key: 'date',
-      header: 'Tarih',
+      header: t('Tarih'),
       sortable: true,
       render: (row) => <span className="tabular text-sm">{dateTime(row.date)}</span>,
     },
     {
       key: 'gateway',
-      header: 'Yöntem',
+      header: t('Yöntem'),
       render: (row) => <span className="text-sm">{row.gateway || '—'}</span>,
     },
     {
       key: 'transaction_id',
-      header: 'Referans',
+      header: t('Referans'),
       render: (row) => (
         <span className="muted-text font-mono text-xs">{row.transaction_id || '—'}</span>
       ),
     },
     {
       key: 'invoice',
-      header: 'Fatura',
+      header: t('Fatura'),
       render: (row) =>
         row.invoice_id > 0 ? (
           <Link
@@ -65,13 +66,13 @@ export default function AdminTransactions() {
     },
     {
       key: 'fees',
-      header: 'Komisyon',
+      header: t('Komisyon'),
       align: 'right',
       render: (row) => <span className="tabular muted-text text-sm">{money(row.fees, row.currency)}</span>,
     },
     {
       key: 'amount',
-      header: 'Tutar',
+      header: t('Tutar'),
       sortable: true,
       align: 'right',
       render: (row) => (
@@ -82,22 +83,21 @@ export default function AdminTransactions() {
       key: 'refunded',
       header: '',
       align: 'right',
-      render: (row) => (row.refunded ? <Badge tone="info">İade</Badge> : null),
+      render: (row) => (row.refunded ? <Badge tone="info">{t('İade')}</Badge> : null),
     },
   ]
 
   return (
     <>
-      <PageHeader title="Ödeme İşlemleri" description="Tüm tahsilat ve iade hareketleri." />
+      <PageHeader title={t('Ödeme İşlemleri')} description={t('Tüm tahsilat ve iade hareketleri.')} />
       <Card>
         <div className="border-b border-[var(--border)] p-4">
           <label htmlFor="txn-search" className="sr-only">
-            İşlem ara
-          </label>
+            {t('İşlem ara')}</label>
           <Input
             id="txn-search"
             type="search"
-            placeholder="Referans veya açıklama…"
+            placeholder={t('Referans veya açıklama…')}
             value={state.search}
             onChange={(event) => state.setSearch(event.target.value)}
           />
@@ -111,7 +111,7 @@ export default function AdminTransactions() {
           sort={state.sort}
           onSortChange={state.setSort}
           rowKey={(row) => row.id}
-          empty={{ title: 'İşlem yok' }}
+          empty={{ title: t('İşlem yok') }}
           dense
         />
       </Card>

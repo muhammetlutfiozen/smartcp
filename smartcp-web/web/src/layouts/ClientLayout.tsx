@@ -14,6 +14,7 @@ import { fetchData } from '@/lib/api'
 import { useAuth } from '@/hooks/useAuth'
 import { money } from '@/lib/format'
 import { Badge } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface Summary {
   summary: {
@@ -38,38 +39,38 @@ export function ClientLayout() {
   const sections: NavSection[] = [
     {
       items: [
-        { to: '/panel', label: 'Genel Bakış', icon: <LayoutDashboard className="size-4" />, end: true },
-        { to: '/panel/services', label: 'Hizmetlerim', icon: <Server className="size-4" /> },
-        { to: '/panel/domains', label: 'Alan Adlarım', icon: <Globe className="size-4" /> },
+        { to: '/panel', label: t('Genel Bakış'), icon: <LayoutDashboard className="size-4" />, end: true },
+        { to: '/panel/services', label: t('Hizmetlerim'), icon: <Server className="size-4" /> },
+        { to: '/panel/domains', label: t('Alan Adlarım'), icon: <Globe className="size-4" /> },
       ],
     },
     {
-      title: 'Finans',
+      title: t('Finans'),
       items: [
-        { to: '/panel/invoices', label: 'Faturalarım', icon: <Receipt className="size-4" />, badge: summary?.unpaid_invoices },
-        { to: '/panel/quotes', label: 'Tekliflerim', icon: <FileText className="size-4" /> },
-        { to: '/panel/billing', label: 'Ödeme Geçmişi', icon: <Wallet className="size-4" /> },
-        { to: '/panel/payment-methods', label: 'Ödeme Yöntemleri', icon: <CreditCard className="size-4" /> },
-        { to: '/panel/affiliate', label: 'Ortaklık Programı', icon: <Handshake className="size-4" /> },
+        { to: '/panel/invoices', label: t('Faturalarım'), icon: <Receipt className="size-4" />, badge: summary?.unpaid_invoices },
+        { to: '/panel/quotes', label: t('Tekliflerim'), icon: <FileText className="size-4" /> },
+        { to: '/panel/billing', label: t('Ödeme Geçmişi'), icon: <Wallet className="size-4" /> },
+        { to: '/panel/payment-methods', label: t('Ödeme Yöntemleri'), icon: <CreditCard className="size-4" /> },
+        { to: '/panel/affiliate', label: t('Ortaklık Programı'), icon: <Handshake className="size-4" /> },
       ],
     },
     {
-      title: 'Destek',
+      title: t('Destek'),
       items: [
-        { to: '/panel/tickets', label: 'Destek Taleplerim', icon: <LifeBuoy className="size-4" />, badge: summary?.open_tickets },
-        { to: '/panel/knowledgebase', label: 'Bilgi Bankası', icon: <BookOpen className="size-4" /> },
-        { to: '/panel/announcements', label: 'Duyurular', icon: <Megaphone className="size-4" /> },
-        { to: '/panel/network-status', label: 'Ağ Durumu', icon: <Activity className="size-4" /> },
-        { to: '/panel/downloads', label: 'İndirmeler', icon: <FileDown className="size-4" /> },
-        { to: '/panel/emails', label: 'E-posta Geçmişi', icon: <Mail className="size-4" /> },
+        { to: '/panel/tickets', label: t('Destek Taleplerim'), icon: <LifeBuoy className="size-4" />, badge: summary?.open_tickets },
+        { to: '/panel/knowledgebase', label: t('Bilgi Bankası'), icon: <BookOpen className="size-4" /> },
+        { to: '/panel/announcements', label: t('Duyurular'), icon: <Megaphone className="size-4" /> },
+        { to: '/panel/network-status', label: t('Ağ Durumu'), icon: <Activity className="size-4" /> },
+        { to: '/panel/downloads', label: t('İndirmeler'), icon: <FileDown className="size-4" /> },
+        { to: '/panel/emails', label: t('E-posta Geçmişi'), icon: <Mail className="size-4" /> },
       ],
     },
     {
-      title: 'Hesap',
+      title: t('Hesap'),
       items: [
-        { to: '/panel/store', label: 'Yeni Sipariş', icon: <ShoppingBag className="size-4" /> },
-        { to: '/panel/bundles', label: 'Paket Teklifleri', icon: <Package className="size-4" /> },
-        { to: '/panel/profile', label: 'Hesap Ayarları', icon: <User className="size-4" /> },
+        { to: '/panel/store', label: t('Yeni Sipariş'), icon: <ShoppingBag className="size-4" /> },
+        { to: '/panel/bundles', label: t('Paket Teklifleri'), icon: <Package className="size-4" /> },
+        { to: '/panel/profile', label: t('Hesap Ayarları'), icon: <User className="size-4" /> },
       ],
     },
   ]
@@ -78,12 +79,12 @@ export function ClientLayout() {
     <Shell
       sections={sections}
       brandHref="/panel"
-      brandLabel="Smart CP"
+      brandLabel={t('Smart CP')}
       headerActions={
         <div className="flex w-full items-center justify-between gap-2">
           {client ? (
             <div className="flex items-center gap-2">
-              <span className="muted-text hidden text-sm sm:inline">Bakiye</span>
+              <span className="muted-text hidden text-sm sm:inline">{t('Bakiye')}</span>
               <Badge tone={Number(client.credit) > 0 ? 'success' : 'neutral'}>
                 {money(client.credit, client.currency)}
               </Badge>
@@ -115,7 +116,7 @@ function CartLink() {
     <Link
       to="/panel/cart"
       className="relative flex size-9 items-center justify-center rounded-lg transition-colors hover:bg-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
-      aria-label={`Sepet — ${count} kalem`}
+      aria-label={t('Sepet — {0} kalem', { 0: count })}
     >
       <ShoppingCart className="size-4" />
       <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-[var(--accent)] text-[10px] font-semibold text-white">

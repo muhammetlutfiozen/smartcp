@@ -4,6 +4,7 @@ import { CheckCircle2, XCircle } from 'lucide-react'
 import { AuthShell } from './AuthShell'
 import { api, ApiError } from '@/lib/api'
 import { Spinner } from '@/components/ui'
+import { t } from '@/i18n'
 
 export function VerifyEmail() {
   const [params] = useSearchParams()
@@ -15,7 +16,7 @@ export function VerifyEmail() {
   useEffect(() => {
     if (!token) {
       setState('error')
-      setMessage('Doğrulama bağlantısı eksik.')
+      setMessage(t('Doğrulama bağlantısı eksik.'))
       return
     }
     // A verification token is single use, so React's development double-mount
@@ -28,27 +29,26 @@ export function VerifyEmail() {
       .then(() => setState('ok'))
       .catch((caught) => {
         setState('error')
-        setMessage(caught instanceof ApiError ? caught.message : 'Doğrulama başarısız')
+        setMessage(caught instanceof ApiError ? caught.message : t('Doğrulama başarısız'))
       })
   }, [token])
 
   return (
-    <AuthShell title="E-posta doğrulama">
+    <AuthShell title={t('E-posta doğrulama')}>
       {state === 'pending' && (
         <div className="flex items-center gap-3">
           <Spinner />
-          <p className="muted-text text-sm">Doğrulanıyor…</p>
+          <p className="muted-text text-sm">{t('Doğrulanıyor…')}</p>
         </div>
       )}
       {state === 'ok' && (
         <div className="space-y-4">
           <div className="flex items-center gap-3 rounded-lg bg-[var(--success-bg)] p-4">
             <CheckCircle2 className="size-5 text-[var(--success)]" />
-            <p className="text-sm font-medium">E-posta adresiniz doğrulandı.</p>
+            <p className="text-sm font-medium">{t('E-posta adresiniz doğrulandı.')}</p>
           </div>
           <Link to="/login" className="font-medium text-[var(--primary)] hover:underline">
-            Giriş yapın →
-          </Link>
+            {t('Giriş yapın →')}</Link>
         </div>
       )}
       {state === 'error' && (
@@ -58,8 +58,7 @@ export function VerifyEmail() {
             <p className="text-sm">{message}</p>
           </div>
           <Link to="/login" className="font-medium text-[var(--primary)] hover:underline">
-            ← Giriş ekranına dön
-          </Link>
+            {t('← Giriş ekranına dön')}</Link>
         </div>
       )}
     </AuthShell>

@@ -14,6 +14,7 @@ import {
 } from '@/components/ui'
 import { useList, useListState } from '@/hooks/useList'
 import { api, fetchData } from '@/lib/api'
+import { t } from '@/i18n'
 
 interface Article {
   id: number
@@ -62,25 +63,24 @@ export default function ClientKnowledgebase() {
     try {
       await api.post(`/support/knowledgebase/${open.id}/rate`, { useful })
       setRated(true)
-      toast.success('Teşekkürler', 'Geri bildiriminiz kaydedildi.')
+      toast.success(t('Teşekkürler'), t('Geri bildiriminiz kaydedildi.'))
     } catch {
-      toast.error('Geri bildirim gönderilemedi')
+      toast.error(t('Geri bildirim gönderilemedi'))
     }
   }
 
   return (
     <>
       <PageHeader
-        title="Bilgi Bankası"
-        description="Sık sorulan sorular ve kurulum rehberleri."
+        title={t('Bilgi Bankası')}
+        description={t('Sık sorulan sorular ve kurulum rehberleri.')}
       />
 
       <Card className="mb-4 p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1">
             <label htmlFor="kb-search" className="mb-1.5 block text-sm font-medium">
-              Makalelerde ara
-            </label>
+              {t('Makalelerde ara')}</label>
             <div className="relative">
               <Search className="muted-text pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2" />
               <Input
@@ -88,7 +88,7 @@ export default function ClientKnowledgebase() {
                 className="pl-9"
                 value={state.search}
                 onChange={(event) => state.setSearch(event.target.value)}
-                placeholder="Örneğin: e-posta hesabı oluşturma…"
+                placeholder={t('Örneğin: e-posta hesabı oluşturma…')}
               />
             </div>
           </div>
@@ -101,8 +101,7 @@ export default function ClientKnowledgebase() {
               onClick={() => state.setFilter('category_id', '')}
               className={chipClass(activeCategory === '')}
             >
-              Tümü
-            </button>
+              {t('Tümü')}</button>
             {categories.data?.map((category) => (
               <button
                 key={category.id}
@@ -123,8 +122,8 @@ export default function ClientKnowledgebase() {
         <Card className="p-6">
           <EmptyState
             icon={<BookOpen className="size-6" />}
-            title="Makale bulunamadı"
-            description="Aradığınızı bulamadıysanız destek talebi açabilirsiniz."
+            title={t('Makale bulunamadı')}
+            description={t('Aradığınızı bulamadıysanız destek talebi açabilirsiniz.')}
           />
         </Card>
       ) : (
@@ -136,10 +135,9 @@ export default function ClientKnowledgebase() {
                 {stripHTML(article.text).slice(0, 180)}
               </p>
               <div className="mt-3 flex items-center justify-between">
-                <span className="muted-text text-xs">{article.views} görüntülenme</span>
+                <span className="muted-text text-xs">{article.views} {t('görüntülenme')}</span>
                 <Button variant="ghost" size="sm" onClick={() => show(article)}>
-                  Oku
-                </Button>
+                  {t('Oku')}</Button>
               </div>
             </Card>
           ))}
@@ -167,23 +165,21 @@ export default function ClientKnowledgebase() {
               className="h-[55vh] w-full rounded-lg border border-[var(--border)] bg-white"
             />
             <div className="flex items-center gap-3 border-t border-[var(--border)] pt-3">
-              <span className="text-sm font-medium">Bu makale yardımcı oldu mu?</span>
+              <span className="text-sm font-medium">{t('Bu makale yardımcı oldu mu?')}</span>
               <Button
                 variant="secondary"
                 size="sm"
                 disabled={rated}
                 onClick={() => rate(true)}
               >
-                <ThumbsUp className="size-4" /> Evet
-              </Button>
+                <ThumbsUp className="size-4" /> {t('Evet')}</Button>
               <Button
                 variant="secondary"
                 size="sm"
                 disabled={rated}
                 onClick={() => rate(false)}
               >
-                <ThumbsDown className="size-4" /> Hayır
-              </Button>
+                <ThumbsDown className="size-4" /> {t('Hayır')}</Button>
             </div>
           </div>
         )}

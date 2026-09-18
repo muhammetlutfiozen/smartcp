@@ -8,6 +8,7 @@ import { cycleLabel, status } from '@/lib/status'
 import {
   Badge, Button, Card, CardBody, CardHeader, LoadingBlock, Modal, useToast,
 } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface UpgradeQuote {
   service_id: number
@@ -80,13 +81,13 @@ export function UpgradePanel({ serviceID, active }: { serviceID: string; active:
         billing_cycle: option.new_cycle,
       }),
     onSuccess: ({ data: result }) => {
-      toast.success('Paket değişikliği alındı', 'Ödeme sonrası uygulanacak.')
+      toast.success(t('Paket değişikliği alındı'), t('Ödeme sonrası uygulanacak.'))
       queryClient.invalidateQueries({ queryKey: ['client', 'service', serviceID] })
       setChosen(null)
       if (result?.invoice?.id) navigate(`/panel/invoices/${result.invoice.id}`)
     },
     onError: (error) =>
-      toast.error('Değişiklik yapılamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Değişiklik yapılamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   const options = data ?? []
@@ -96,8 +97,8 @@ export function UpgradePanel({ serviceID, active }: { serviceID: string; active:
     <>
       <Card>
         <CardHeader
-          title="Paket değiştir"
-          description="Kalan sürenin kullanılmayan kısmı yeni pakete mahsup edilir."
+          title={t('Paket değiştir')}
+          description={t('Kalan sürenin kullanılmayan kısmı yeni pakete mahsup edilir.')}
         />
         <ul className="divide-y divide-[var(--border)]">
           {options.map((option) => (
@@ -110,15 +111,14 @@ export function UpgradePanel({ serviceID, active }: { serviceID: string; active:
                 <p className="muted-text text-sm">
                   {cycleLabel(option.new_cycle)} ·{' '}
                   {money(option.new_term_charge, option.currency)}
-                  {option.is_downgrade && ' · düşürme'}
+                  {option.is_downgrade && t(' · düşürme')}
                 </p>
               </div>
               <span className="tabular text-sm font-semibold">
                 {money(option.amount_due, option.currency)}
               </span>
               <Button variant="secondary" size="sm" onClick={() => setChosen(option)}>
-                <ArrowUpDown className="size-4" /> Seç
-              </Button>
+                <ArrowUpDown className="size-4" /> {t('Seç')}</Button>
             </li>
           ))}
         </ul>
@@ -127,20 +127,18 @@ export function UpgradePanel({ serviceID, active }: { serviceID: string; active:
       <Modal
         open={!!chosen}
         onClose={() => setChosen(null)}
-        title="Paket değişikliğini onaylayın"
+        title={t('Paket değişikliğini onaylayın')}
         footer={
           chosen && (
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setChosen(null)}>
-                Vazgeç
-              </Button>
+                {t('Vazgeç')}</Button>
               <Button
                 loading={apply.isPending}
                 disabled={quote.isLoading}
                 onClick={() => apply.mutate(chosen)}
               >
-                Onayla ve faturalandır
-              </Button>
+                {t('Onayla ve faturalandır')}</Button>
             </div>
           )
         }
@@ -153,33 +151,33 @@ export function UpgradePanel({ serviceID, active }: { serviceID: string; active:
               const priced = quote.data ?? chosen
               return (
                 <dl className="space-y-2 text-sm">
-                  <Line label="Mevcut paket" value={priced.current_product} />
-                  <Line label="Yeni paket" value={priced.new_product} />
-                  <Line label="Yeni dönem" value={cycleLabel(priced.new_cycle)} />
+                  <Line label={t('Mevcut paket')} value={priced.current_product} />
+                  <Line label={t('Yeni paket')} value={priced.new_product} />
+                  <Line label={t('Yeni dönem')} value={cycleLabel(priced.new_cycle)} />
                   <Line
-                    label="Kalan süre"
-                    value={`${priced.days_remaining} / ${priced.days_in_term} gün`}
+                    label={t('Kalan süre')}
+                    value={t('{0} / {1} gün', { 0: priced.days_remaining, 1: priced.days_in_term })}
                   />
                   <Line
-                    label="Kullanılmayan süre alacağı"
+                    label={t('Kullanılmayan süre alacağı')}
                     value={`− ${money(priced.unused_credit, priced.currency)}`}
                   />
                   <Line
-                    label="Yeni dönem ücreti"
+                    label={t('Yeni dönem ücreti')}
                     value={money(priced.new_term_charge, priced.currency)}
                   />
                   {Number.parseFloat(priced.setup_fee) > 0 && (
                     <Line
-                      label="Kurulum ücreti"
+                      label={t('Kurulum ücreti')}
                       value={money(priced.setup_fee, priced.currency)}
                     />
                   )}
                   <div className="flex justify-between border-t border-[var(--border)] pt-2 font-semibold">
-                    <dt>Ödenecek tutar</dt>
+                    <dt>{t('Ödenecek tutar')}</dt>
                     <dd className="tabular">{money(priced.amount_due, priced.currency)}</dd>
                   </div>
                   <p className="muted-text pt-1 text-xs">
-                    Sonraki ödeme tarihi: {date(priced.next_due_date)}
+                    {t('Sonraki ödeme tarihi:')}{' '}{date(priced.next_due_date)}
                   </p>
                 </dl>
               )
@@ -212,23 +210,23 @@ export function AddonPanel({ serviceID, active }: { serviceID: string; active: b
         payment_method: 'banktransfer',
       }),
     onSuccess: ({ data: result }) => {
-      toast.success('Ek hizmet siparişi alındı', 'Ödeme sonrası etkinleşecek.')
+      toast.success(t('Ek hizmet siparişi alındı'), t('Ödeme sonrası etkinleşecek.'))
       queryClient.invalidateQueries({ queryKey: ['client', 'service', serviceID, 'addons'] })
       if (result?.invoice?.id) navigate(`/panel/invoices/${result.invoice.id}`)
     },
     onError: (error) =>
-      toast.error('Sipariş oluşturulamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Sipariş oluşturulamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   const cancel = useMutation({
     mutationFn: (addonID: number) => api.delete(`/client/addons/${addonID}`),
     onSuccess: () => {
-      toast.success('Ek hizmet iptal edildi')
+      toast.success(t('Ek hizmet iptal edildi'))
       queryClient.invalidateQueries({ queryKey: ['client', 'service', serviceID, 'addons'] })
       setConfirmCancel(null)
     },
     onError: (error) =>
-      toast.error('İptal edilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('İptal edilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const owned = data?.owned ?? []
@@ -238,7 +236,7 @@ export function AddonPanel({ serviceID, active }: { serviceID: string; active: b
   return (
     <>
       <Card>
-        <CardHeader title="Ek hizmetler" description="Bu hizmete bağlı ekstralar." />
+        <CardHeader title={t('Ek hizmetler')} description={t('Bu hizmete bağlı ekstralar.')} />
 
         {owned.length > 0 && (
           <ul className="divide-y divide-[var(--border)]">
@@ -250,7 +248,7 @@ export function AddonPanel({ serviceID, active }: { serviceID: string; active: b
                     <p className="font-medium">{addon.name}</p>
                     <p className="muted-text text-sm">
                       {money(addon.recurring_amount)} / {cycleLabel(addon.billing_cycle)}
-                      {addon.next_due_date && ` · Sonraki: ${date(addon.next_due_date)}`}
+                      {addon.next_due_date && t(' · Sonraki: {0}', { 0: date(addon.next_due_date) })}
                     </p>
                   </div>
                   <Badge tone={info.tone}>{info.label}</Badge>
@@ -259,7 +257,7 @@ export function AddonPanel({ serviceID, active }: { serviceID: string; active: b
                       variant="ghost"
                       size="sm"
                       onClick={() => setConfirmCancel(addon)}
-                      aria-label={`${addon.name} ek hizmetini iptal et`}
+                      aria-label={t('{0} ek hizmetini iptal et', { 0: addon.name })}
                     >
                       <Trash2 className="size-4" />
                     </Button>
@@ -272,7 +270,7 @@ export function AddonPanel({ serviceID, active }: { serviceID: string; active: b
 
         {active && available.length > 0 && (
           <CardBody className="space-y-2 border-t border-[var(--border)]">
-            <p className="data-label">Eklenebilir</p>
+            <p className="data-label">{t('Eklenebilir')}</p>
             {available.map((offer) => (
               <div
                 key={offer.addon.id}
@@ -293,8 +291,7 @@ export function AddonPanel({ serviceID, active }: { serviceID: string; active: b
                   loading={purchase.isPending}
                   onClick={() => purchase.mutate(offer.addon.id)}
                 >
-                  <PackagePlus className="size-4" /> Ekle
-                </Button>
+                  <PackagePlus className="size-4" /> {t('Ekle')}</Button>
               </div>
             ))}
           </CardBody>
@@ -304,32 +301,29 @@ export function AddonPanel({ serviceID, active }: { serviceID: string; active: b
       <Modal
         open={!!confirmCancel}
         onClose={() => setConfirmCancel(null)}
-        title="Ek hizmeti iptal et"
+        title={t('Ek hizmeti iptal et')}
         description={
           confirmCancel
-            ? `${confirmCancel.name} hemen sonlandırılacak. Bu işlem geri alınamaz.`
+            ? t('{0} hemen sonlandırılacak. Bu işlem geri alınamaz.', { 0: confirmCancel.name })
             : undefined
         }
         footer={
           confirmCancel && (
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setConfirmCancel(null)}>
-                Vazgeç
-              </Button>
+                {t('Vazgeç')}</Button>
               <Button
                 variant="danger"
                 loading={cancel.isPending}
                 onClick={() => cancel.mutate(confirmCancel.id)}
               >
-                İptal et
-              </Button>
+                {t('İptal et')}</Button>
             </div>
           )
         }
       >
         <p className="text-sm">
-          İptal sonrası bu ek hizmet için yeni fatura düzenlenmez.
-        </p>
+          {t('İptal sonrası bu ek hizmet için yeni fatura düzenlenmez.')}</p>
       </Modal>
     </>
   )

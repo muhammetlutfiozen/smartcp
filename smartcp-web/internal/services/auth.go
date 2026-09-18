@@ -463,6 +463,7 @@ func (s *AuthService) ResolveActor(ctx context.Context, claims *auth.Claims, ip 
 				actor.Permissions = admin.Role.Permissions
 			}
 		}
+		s.touchAdmin(ctx, &admin)
 	case auth.ScopeClient:
 		var user models.User
 		if err := s.c.DB.WithContext(ctx).First(&user, actor.ID).Error; err != nil {
@@ -473,3 +474,18 @@ func (s *AuthService) ResolveActor(ctx context.Context, claims *auth.Claims, ip 
 }
 
 func jwtExpiry(d time.Duration) *jwtTime { return newJWTTime(time.Now().Add(d)) }
+
+// adminPresenceWindow bounds how often an authenticated request refreshes
+// Admin.LastSeenAt, so the "staff online" widget works without a write per
+// request.
+const adminPresenceWindow = time.Minute
+
+// touchAdmin records staff presence for the dashboard.
+func (s *AuthService) touchAdmin(ctx context.Context, admin *models.Admin) {
+	now := time.Now()
+	if admin.LastSeenAt != nil && now.Sub(*admin.LastSeenAt) < adminPresenceWindow {
+		return
+	}
+	s.c.DB.WithContext(ctx).Model(&models.Admin{}).Where("id = ?", admin.ID).
+		UpdateColumn("last_seen_at", now)
+}

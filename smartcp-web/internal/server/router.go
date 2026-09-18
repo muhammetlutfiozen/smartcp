@@ -98,6 +98,7 @@ func mountPublic(api chi.Router, pub *public.Handler, authn *middleware.Authenti
 		p.Use(authn.Optional())
 
 		p.Get("/me", pub.Me)
+		p.Put("/me/language", pub.SetLanguage)
 		p.Get("/site/landing", pub.Landing)
 		p.Get("/store/catalogue", pub.Catalogue)
 		p.Get("/store/products/{id}", pub.Product)

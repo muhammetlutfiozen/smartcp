@@ -20,6 +20,7 @@ import { fetchData } from '@/lib/api'
 import { money } from '@/lib/format'
 import { cycleLabel } from '@/lib/status'
 import { useCart } from '@/hooks/useCart'
+import { t } from '@/i18n'
 
 interface OptionValue {
   id: number
@@ -149,7 +150,7 @@ export default function ClientProductConfigure() {
       addons,
       label: product.name,
     })
-    toast.success('Sepete eklendi', product.name)
+    toast.success(t('Sepete eklendi'), product.name)
     navigate(goToCart ? '/panel/cart' : '/panel/store')
   }
 
@@ -160,20 +161,18 @@ export default function ClientProductConfigure() {
         description={product.short_description}
         breadcrumb={
           <Link to="/panel/store" className="hover:underline">
-            ← Mağaza
-          </Link>
+            {t('← Mağaza')}</Link>
         }
       />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Faturalama dönemi" />
+            <CardHeader title={t('Faturalama dönemi')} />
             <CardBody className="space-y-3">
               {available.length === 0 ? (
                 <p className="muted-text text-sm">
-                  Bu ürün için tanımlı fiyat yok. Lütfen bizimle iletişime geçin.
-                </p>
+                  {t('Bu ürün için tanımlı fiyat yok. Lütfen bizimle iletişime geçin.')}</p>
               ) : (
                 <div className="grid gap-2 sm:grid-cols-2">
                   {available.map((key) => (
@@ -207,11 +206,11 @@ export default function ClientProductConfigure() {
 
           <Card>
             <CardHeader
-              title="Alan adı"
-              description="Bu hizmete bağlanacak alan adı. Henüz alan adınız yoksa mağazadan arayabilirsiniz."
+              title={t('Alan adı')}
+              description={t('Bu hizmete bağlanacak alan adı. Henüz alan adınız yoksa mağazadan arayabilirsiniz.')}
             />
             <CardBody>
-              <Field label="Alan adı" htmlFor="cfg-domain">
+              <Field label={t('Alan adı')} htmlFor="cfg-domain">
                 <Input
                   id="cfg-domain"
                   value={domain}
@@ -288,7 +287,7 @@ export default function ClientProductConfigure() {
                           setOptions({ ...options, [option.id]: event.target.value })
                         }
                       >
-                        {!option.required && <option value="">Seçmeyin</option>}
+                        {!option.required && <option value="">{t('Seçmeyin')}</option>}
                         {(option.values ?? []).map((value) => (
                           <option key={value.id} value={value.id}>
                             {value.name}
@@ -304,7 +303,7 @@ export default function ClientProductConfigure() {
 
           {(data.addons ?? []).length > 0 && (
             <Card>
-              <CardHeader title="Ek hizmetler" description="İsteğe bağlı ekstralar." />
+              <CardHeader title={t('Ek hizmetler')} description={t('İsteğe bağlı ekstralar.')} />
               <CardBody className="space-y-2">
                 {(data.addons ?? []).map((addon) => (
                   <div
@@ -333,28 +332,26 @@ export default function ClientProductConfigure() {
 
         <div className="space-y-4">
           <Card className="lg:sticky lg:top-20">
-            <CardHeader title="Özet" />
+            <CardHeader title={t('Özet')} />
             <CardBody className="space-y-3">
               <div className="flex justify-between text-sm">
-                <span className="muted-text">Paket</span>
+                <span className="muted-text">{t('Paket')}</span>
                 <span className="font-medium">{product.name}</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="muted-text">Dönem</span>
+                <span className="muted-text">{t('Dönem')}</span>
                 <span>{cycleLabel(activeCycle)}</span>
               </div>
               <div className="flex justify-between border-t border-[var(--border)] pt-3">
-                <span className="font-semibold">Dönem ücreti</span>
+                <span className="font-semibold">{t('Dönem ücreti')}</span>
                 <span className="tabular font-semibold">{money(price, currency.code)}</span>
               </div>
               {priceRow && Number.parseFloat(priceRow.setup) > 0 && (
                 <p className="muted-text text-xs">
-                  + {money(priceRow.setup, currency.code)} kurulum ücreti
-                </p>
+                  + {money(priceRow.setup, currency.code)} {t('kurulum ücreti')}</p>
               )}
               <p className="muted-text text-xs">
-                Ek hizmetler ve vergiler sepette hesaplanır.
-              </p>
+                {t('Ek hizmetler ve vergiler sepette hesaplanır.')}</p>
 
               <div className="space-y-2 pt-2">
                 <Button
@@ -362,16 +359,14 @@ export default function ClientProductConfigure() {
                   disabled={available.length === 0}
                   onClick={() => addToCart(true)}
                 >
-                  <ShoppingCart className="size-4" /> Sepete ekle ve devam et
-                </Button>
+                  <ShoppingCart className="size-4" /> {t('Sepete ekle ve devam et')}</Button>
                 <Button
                   variant="secondary"
                   className="w-full justify-center"
                   disabled={available.length === 0}
                   onClick={() => addToCart(false)}
                 >
-                  Sepete ekle, alışverişe devam
-                </Button>
+                  {t('Sepete ekle, alışverişe devam')}</Button>
               </div>
             </CardBody>
           </Card>

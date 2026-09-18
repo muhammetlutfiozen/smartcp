@@ -4,6 +4,7 @@ import { AuthShell } from './AuthShell'
 import { api, ApiError } from '@/lib/api'
 import { Button, Checkbox, Field, Input, Select, useToast } from '@/components/ui'
 import { COUNTRIES } from '@/lib/countries'
+import { t } from '@/i18n'
 
 export function Register() {
   const navigate = useNavigate()
@@ -30,14 +31,14 @@ export function Register() {
     setLoading(true)
     try {
       await api.post('/auth/register', { ...form, is_company: isCompany, marketing_opt_in: optIn }, { anonymous: true })
-      toast.success('Hesabınız oluşturuldu', 'E-posta adresinize doğrulama bağlantısı gönderildi.')
+      toast.success(t('Hesabınız oluşturuldu'), t('E-posta adresinize doğrulama bağlantısı gönderildi.'))
       navigate('/login', { replace: true })
     } catch (caught) {
       if (caught instanceof ApiError) {
         setErrors(caught.fields)
         setMessage(caught.message)
       } else {
-        setMessage('Kayıt tamamlanamadı')
+        setMessage(t('Kayıt tamamlanamadı'))
       }
       setLoading(false)
     }
@@ -45,14 +46,13 @@ export function Register() {
 
   return (
     <AuthShell
-      title="Hesap oluşturun"
-      description="Birkaç dakikada hesabınızı açın ve hizmet almaya başlayın."
+      title={t('Hesap oluşturun')}
+      description={t('Birkaç dakikada hesabınızı açın ve hizmet almaya başlayın.')}
       footer={
         <p className="muted-text">
-          Zaten hesabınız var mı?{' '}
+          {t('Zaten hesabınız var mı?')}{' '}
           <Link to="/login" className="font-medium text-[var(--primary)] hover:underline">
-            Giriş yapın
-          </Link>
+            {t('Giriş yapın')}</Link>
         </p>
       }
     >
@@ -67,70 +67,70 @@ export function Register() {
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Ad" htmlFor="first_name" required error={errors.first_name}>
+          <Field label={t('Ad')} htmlFor="first_name" required error={errors.first_name}>
             <Input id="first_name" autoComplete="given-name" required value={form.first_name} onChange={set('first_name')} />
           </Field>
-          <Field label="Soyad" htmlFor="last_name" required error={errors.last_name}>
+          <Field label={t('Soyad')} htmlFor="last_name" required error={errors.last_name}>
             <Input id="last_name" autoComplete="family-name" required value={form.last_name} onChange={set('last_name')} />
           </Field>
         </div>
 
-        <Field label="E-posta adresi" htmlFor="email" required error={errors.email}>
+        <Field label={t('E-posta adresi')} htmlFor="email" required error={errors.email}>
           <Input id="email" type="email" autoComplete="email" required value={form.email} onChange={set('email')} />
         </Field>
 
         <Field
-          label="Şifre"
+          label={t('Şifre')}
           htmlFor="password"
           required
           error={errors.password}
-          hint="En az 8 karakter."
+          hint={t('En az 8 karakter.')}
         >
           <Input id="password" type="password" autoComplete="new-password" minLength={8} required value={form.password} onChange={set('password')} />
         </Field>
 
-        <Field label="Telefon" htmlFor="phone_number" required error={errors.phone_number}>
+        <Field label={t('Telefon')} htmlFor="phone_number" required error={errors.phone_number}>
           <Input id="phone_number" type="tel" autoComplete="tel" required value={form.phone_number} onChange={set('phone_number')} />
         </Field>
 
         <Checkbox
-          label="Kurumsal hesap"
-          description="Fatura şirket adına düzenlenir."
+          label={t('Kurumsal hesap')}
+          description={t('Fatura şirket adına düzenlenir.')}
           checked={isCompany}
           onChange={(event) => setIsCompany(event.target.checked)}
         />
 
         {isCompany && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Şirket adı" htmlFor="company_name" required error={errors.company_name}>
+            <Field label={t('Şirket adı')} htmlFor="company_name" required error={errors.company_name}>
               <Input id="company_name" autoComplete="organization" value={form.company_name} onChange={set('company_name')} />
             </Field>
-            <Field label="Vergi numarası" htmlFor="tax_id" error={errors.tax_id}>
+            <Field label={t('Vergi numarası')} htmlFor="tax_id" error={errors.tax_id}>
               <Input id="tax_id" inputMode="numeric" value={form.tax_id} onChange={set('tax_id')} />
             </Field>
-            <Field label="Vergi dairesi" htmlFor="tax_office" error={errors.tax_office} className="sm:col-span-2">
+            <Field label={t('Vergi dairesi')} htmlFor="tax_office" error={errors.tax_office} className="sm:col-span-2">
               <Input id="tax_office" value={form.tax_office} onChange={set('tax_office')} />
             </Field>
           </div>
         )}
 
-        <Field label="Adres" htmlFor="address1" required error={errors.address1}>
+        <Field label={t('Adres')} htmlFor="address1" required error={errors.address1}>
           <Input id="address1" autoComplete="address-line1" required value={form.address1} onChange={set('address1')} />
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Şehir" htmlFor="city" required error={errors.city}>
+          <Field label={t('Şehir')} htmlFor="city" required error={errors.city}>
             <Input id="city" autoComplete="address-level2" required value={form.city} onChange={set('city')} />
           </Field>
-          <Field label="İlçe / Eyalet" htmlFor="state" error={errors.state}>
+          <Field label={t('İlçe / Eyalet')} htmlFor="state" error={errors.state}>
             <Input id="state" autoComplete="address-level1" value={form.state} onChange={set('state')} />
           </Field>
-          <Field label="Posta kodu" htmlFor="postcode" error={errors.postcode}>
+          <Field label={t('Posta kodu')} htmlFor="postcode" error={errors.postcode}>
             <Input id="postcode" autoComplete="postal-code" value={form.postcode} onChange={set('postcode')} />
           </Field>
         </div>
 
-        <Field label="Ülke" htmlFor="country" required error={errors.country}>
+        <Field label={t('Ülke')} htmlFor="country" required error={errors.country}>
           <Select id="country" autoComplete="country" required value={form.country} onChange={set('country')}>
             {COUNTRIES.map((country) => (
               <option key={country.code} value={country.code}>
@@ -141,14 +141,13 @@ export function Register() {
         </Field>
 
         <Checkbox
-          label="Kampanya ve duyuru e-postaları almak istiyorum"
+          label={t('Kampanya ve duyuru e-postaları almak istiyorum')}
           checked={optIn}
           onChange={(event) => setOptIn(event.target.checked)}
         />
 
         <Button type="submit" loading={loading} className="w-full justify-center" size="lg">
-          Hesap oluştur
-        </Button>
+          {t('Hesap oluştur')}</Button>
       </form>
     </AuthShell>
   )

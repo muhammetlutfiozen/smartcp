@@ -11,6 +11,7 @@ import { useAuth } from '@/hooks/useAuth'
 import {
   Badge, Button, Card, CardBody, CardHeader, EmptyState, LoadingBlock, Stat,
 } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface DashboardData {
   summary: {
@@ -41,7 +42,7 @@ export default function ClientDashboard() {
   if (isLoading || !data) {
     return (
       <>
-        <PageHeader title="Genel Bakış" />
+        <PageHeader title={t('Genel Bakış')} />
         <Card>
           <LoadingBlock rows={6} />
         </Card>
@@ -56,10 +57,10 @@ export default function ClientDashboard() {
     <>
       <PageHeader
         title={`Merhaba, ${client?.first_name ?? ''}`}
-        description="Hesabınızın güncel durumu."
+        description={t('Hesabınızın güncel durumu.')}
         actions={
           <Link to="/panel/store">
-            <Button variant="accent">Yeni sipariş</Button>
+            <Button variant="accent">{t('Yeni sipariş')}</Button>
           </Link>
         }
       />
@@ -71,34 +72,31 @@ export default function ClientDashboard() {
         >
           <AlertTriangle className="size-5 shrink-0 text-[var(--danger)]" />
           <p className="flex-1 text-sm">
-            Vadesi geçmiş faturanız var. Hizmetlerinizin kesintiye uğramaması için lütfen ödemenizi
-            tamamlayın.
-          </p>
+            {t('Vadesi geçmiş faturanız var. Hizmetlerinizin kesintiye uğramaması için lütfen ödemenizi tamamlayın.')}</p>
           <Link to="/panel/invoices">
             <Button size="sm" variant="danger">
-              Faturaları gör
-            </Button>
+              {t('Faturaları gör')}</Button>
           </Link>
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
-          label="Aktif Hizmet"
+          label={t('Aktif Hizmet')}
           value={summary.active_services}
           icon={<Server className="size-5" />}
-          hint={summary.due_soon > 0 ? `${summary.due_soon} tanesi 30 gün içinde yenilenecek` : undefined}
+          hint={summary.due_soon > 0 ? t('{0} tanesi 30 gün içinde yenilenecek', { 0: summary.due_soon }) : undefined}
         />
-        <Stat label="Alan Adı" value={summary.active_domains} icon={<Globe className="size-5" />} tone="info" />
+        <Stat label={t('Alan Adı')} value={summary.active_domains} icon={<Globe className="size-5" />} tone="info" />
         <Stat
-          label="Ödenmemiş Fatura"
+          label={t('Ödenmemiş Fatura')}
           value={summary.unpaid_invoices}
           hint={money(summary.unpaid_total, currency)}
           icon={<Receipt className="size-5" />}
           tone={summary.unpaid_invoices > 0 ? 'warning' : 'success'}
         />
         <Stat
-          label="Açık Talep"
+          label={t('Açık Talep')}
           value={summary.open_tickets}
           icon={<LifeBuoy className="size-5" />}
           tone={summary.open_tickets > 0 ? 'warning' : 'neutral'}
@@ -108,21 +106,21 @@ export default function ClientDashboard() {
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader
-            title="Hizmetlerim"
+            title={t('Hizmetlerim')}
             action={
               <Link to="/panel/services" className="text-sm text-[var(--primary)] hover:underline">
-                Tümü <ArrowRight className="inline size-3" />
+                {t('Tümü')}{' '}<ArrowRight className="inline size-3" />
               </Link>
             }
           />
           {(data.services ?? []).length === 0 ? (
             <EmptyState
               icon={<Server className="size-5" />}
-              title="Henüz hizmetiniz yok"
-              description="Mağazadan bir paket seçerek başlayabilirsiniz."
+              title={t('Henüz hizmetiniz yok')}
+              description={t('Mağazadan bir paket seçerek başlayabilirsiniz.')}
               action={
                 <Link to="/panel/store">
-                  <Button size="sm">Paketleri incele</Button>
+                  <Button size="sm">{t('Paketleri incele')}</Button>
                 </Link>
               }
             />
@@ -141,7 +139,7 @@ export default function ClientDashboard() {
                         <p className="muted-text truncate text-sm">{service.product?.name}</p>
                       </div>
                       <div className="hidden text-right sm:block">
-                        <p className="data-label">Yenileme</p>
+                        <p className="data-label">{t('Yenileme')}</p>
                         <p className="tabular text-sm">{date(service.next_due_date)}</p>
                       </div>
                       <Badge tone={info.tone} dot>
@@ -157,10 +155,10 @@ export default function ClientDashboard() {
 
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Ödenmemiş faturalar" />
+            <CardHeader title={t('Ödenmemiş faturalar')} />
             {(data.unpaid_invoices ?? []).length === 0 ? (
               <CardBody>
-                <p className="muted-text text-sm">Bekleyen ödemeniz yok. 🎉</p>
+                <p className="muted-text text-sm">{t('Bekleyen ödemeniz yok. 🎉')}</p>
               </CardBody>
             ) : (
               <ul className="divide-y divide-[var(--border)]">
@@ -182,8 +180,8 @@ export default function ClientDashboard() {
                             }
                           >
                             {remaining < 0
-                              ? `${Math.abs(remaining)} gün gecikti`
-                              : `${remaining} gün kaldı`}
+                              ? t('{0} gün gecikti', { 0: Math.abs(remaining) })
+                              : t('{0} gün kaldı', { 0: remaining })}
                           </p>
                         </div>
                         <span className="tabular text-sm font-semibold">
@@ -198,10 +196,10 @@ export default function ClientDashboard() {
           </Card>
 
           <Card>
-            <CardHeader title="Duyurular" />
+            <CardHeader title={t('Duyurular')} />
             {(data.announcements ?? []).length === 0 ? (
               <CardBody>
-                <p className="muted-text text-sm">Yeni duyuru yok.</p>
+                <p className="muted-text text-sm">{t('Yeni duyuru yok.')}</p>
               </CardBody>
             ) : (
               <ul className="divide-y divide-[var(--border)]">
@@ -223,10 +221,10 @@ export default function ClientDashboard() {
       {(data.domains ?? []).length > 0 && (
         <Card className="mt-6">
           <CardHeader
-            title="Alan adlarım"
+            title={t('Alan adlarım')}
             action={
               <Link to="/panel/domains" className="text-sm text-[var(--primary)] hover:underline">
-                Tümü <ArrowRight className="inline size-3" />
+                {t('Tümü')}{' '}<ArrowRight className="inline size-3" />
               </Link>
             }
           />

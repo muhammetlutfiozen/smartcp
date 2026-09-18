@@ -5,6 +5,7 @@ import { AuthShell, useBootstrap } from './AuthShell'
 import { useAuth } from '@/hooks/useAuth'
 import { ApiError } from '@/lib/api'
 import { Button, Field, Input } from '@/components/ui'
+import { t } from '@/i18n'
 
 export function ClientLogin() {
   const { login } = useAuth()
@@ -33,29 +34,28 @@ export function ClientLogin() {
       const from = (location.state as { from?: string } | null)?.from
       navigate(from ?? '/panel', { replace: true })
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : 'Giriş yapılamadı')
+      setError(caught instanceof ApiError ? caught.message : t('Giriş yapılamadı'))
       setLoading(false)
     }
   }
 
   return (
     <AuthShell
-      title={challenge ? 'İki adımlı doğrulama' : 'Müşteri paneline giriş'}
+      title={challenge ? t('İki adımlı doğrulama') : t('Müşteri paneline giriş')}
       description={
         challenge
-          ? 'Doğrulama uygulamanızdaki 6 haneli kodu girin.'
-          : 'Hizmetlerinizi yönetmek için hesabınıza giriş yapın.'
+          ? t('Doğrulama uygulamanızdaki 6 haneli kodu girin.')
+          : t('Hizmetlerinizi yönetmek için hesabınıza giriş yapın.')
       }
       footer={
         !challenge && (
           <p className="muted-text">
-            Hesabınız yok mu?{' '}
+            {t('Hesabınız yok mu?')}{' '}
             {bootstrap?.registration_open ? (
               <Link to="/register" className="font-medium text-[var(--primary)] hover:underline">
-                Ücretsiz kayıt olun
-              </Link>
+                {t('Ücretsiz kayıt olun')}</Link>
             ) : (
-              <span>Kayıtlar şu anda kapalı.</span>
+              <span>{t('Kayıtlar şu anda kapalı.')}</span>
             )}
           </p>
         )
@@ -72,7 +72,7 @@ export function ClientLogin() {
         )}
 
         {challenge ? (
-          <Field label="Doğrulama kodu" htmlFor="code" required>
+          <Field label={t('Doğrulama kodu')} htmlFor="code" required>
             <Input
               id="code"
               inputMode="numeric"
@@ -87,7 +87,7 @@ export function ClientLogin() {
           </Field>
         ) : (
           <>
-            <Field label="E-posta adresi" htmlFor="email" required>
+            <Field label={t('E-posta adresi')} htmlFor="email" required>
               <Input
                 id="email"
                 type="email"
@@ -98,7 +98,7 @@ export function ClientLogin() {
                 onChange={(event) => setEmail(event.target.value)}
               />
             </Field>
-            <Field label="Şifre" htmlFor="password" required>
+            <Field label={t('Şifre')} htmlFor="password" required>
               <Input
                 id="password"
                 type="password"
@@ -110,8 +110,7 @@ export function ClientLogin() {
             </Field>
             <div className="flex justify-end">
               <Link to="/forgot-password" className="text-sm text-[var(--primary)] hover:underline">
-                Şifremi unuttum
-              </Link>
+                {t('Şifremi unuttum')}</Link>
             </div>
           </>
         )}
@@ -120,10 +119,9 @@ export function ClientLogin() {
           {challenge ? (
             <>
               <ShieldCheck className="size-4" />
-              Doğrula
-            </>
+              {t('Doğrula')}</>
           ) : (
-            'Giriş yap'
+            t('Giriş yap')
           )}
         </Button>
       </form>

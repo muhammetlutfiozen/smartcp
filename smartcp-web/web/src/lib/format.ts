@@ -1,6 +1,6 @@
 /** Locale-aware formatting helpers. The locale follows the UI language. */
 
-import { intlLocale } from '@/i18n'
+import { intlLocale, t } from '@/i18n'
 
 const currencyFormatters = new Map<string, Intl.NumberFormat>()
 
@@ -91,7 +91,7 @@ export function relative(value: string | Date | null | undefined): string {
   for (const [unit, ms] of units) {
     if (Math.abs(diffMs) >= ms) return rtf.format(Math.round(diffMs / ms), unit)
   }
-  return 'az önce'
+  return t('az önce')
 }
 
 /** daysUntil returns whole days from now, negative when already past. */

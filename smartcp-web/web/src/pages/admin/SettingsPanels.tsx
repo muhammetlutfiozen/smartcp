@@ -18,6 +18,7 @@ import {
 import { useCollection } from '@/hooks/useCollection'
 import { ApiError, api, fetchData } from '@/lib/api'
 import { dateTime } from '@/lib/format'
+import { t } from '@/i18n'
 
 /* ------------------------------------------------------------------ */
 /* Custom fields                                                       */
@@ -40,20 +41,20 @@ interface CustomField {
 }
 
 const FIELD_SCOPES: Record<string, string> = {
-  client: 'Müşteri hesabı',
-  product: 'Ürün',
-  domain: 'Alan adı',
+  client: t('Müşteri hesabı'),
+  product: t('Ürün'),
+  domain: t('Alan adı'),
   support: 'Destek talebi',
-  order: 'Sipariş',
+  order: t('Sipariş'),
 }
 
 const FIELD_TYPES: Record<string, string> = {
-  text: 'Metin',
-  password: 'Şifre',
-  dropdown: 'Açılır liste',
+  text: t('Metin'),
+  password: t('Şifre'),
+  dropdown: t('Açılır liste'),
   tickbox: 'Onay kutusu',
   textarea: 'Uzun metin',
-  link: 'Bağlantı',
+  link: t('Bağlantı'),
   date: 'Tarih',
 }
 
@@ -73,10 +74,9 @@ export function CustomFieldsPanel() {
       <CardBody className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold">Özel alanlar</h3>
+            <h3 className="text-sm font-semibold">{t('Özel alanlar')}</h3>
             <p className="muted-text text-sm">
-              Hesap, ürün, alan adı ve destek kayıtlarına kendi alanlarınızı ekleyin.
-            </p>
+              {t('Hesap, ürün, alan adı ve destek kayıtlarına kendi alanlarınızı ekleyin.')}</p>
           </div>
           <Button
             size="sm"
@@ -93,12 +93,11 @@ export function CustomFieldsPanel() {
               })
             }
           >
-            <Plus className="size-4" /> Alan ekle
-          </Button>
+            <Plus className="size-4" /> {t('Alan ekle')}</Button>
         </div>
 
         {rows.length === 0 ? (
-          <p className="muted-text text-sm">Tanımlı özel alan yok.</p>
+          <p className="muted-text text-sm">{t('Tanımlı özel alan yok.')}</p>
         ) : (
           <ul className="divide-y divide-[var(--border)]">
             {rows.map((field) => (
@@ -108,8 +107,8 @@ export function CustomFieldsPanel() {
                   <p className="muted-text text-sm">
                     {FIELD_SCOPES[field.type] ?? field.type} ·{' '}
                     {FIELD_TYPES[field.field_type] ?? field.field_type}
-                    {field.required && ' · zorunlu'}
-                    {field.admin_only && ' · yalnızca yönetici'}
+                    {field.required && t(' · zorunlu')}
+                    {field.admin_only && t(' · yalnızca yönetici')}
                   </p>
                 </div>
                 <Button
@@ -119,13 +118,12 @@ export function CustomFieldsPanel() {
                     setEditing({ ...field, optionText: (field.options ?? []).join('\n') })
                   }
                 >
-                  Düzenle
-                </Button>
+                  {t('Düzenle')}</Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => remove.mutate(field.id)}
-                  aria-label={`${field.field_name} alanını sil`}
+                  aria-label={t('{0} alanını sil', { 0: field.field_name })}
                 >
                   <Trash2 className="size-4" />
                 </Button>
@@ -138,12 +136,11 @@ export function CustomFieldsPanel() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'Özel alanı düzenle' : 'Yeni özel alan'}
+        title={editing?.id ? t('Özel alanı düzenle') : t('Yeni özel alan')}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={save.isPending}
               onClick={() => {
@@ -161,15 +158,14 @@ export function CustomFieldsPanel() {
                 )
               }}
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editing && (
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Alan adı" htmlFor="cf-name" required>
+              <Field label={t('Alan adı')} htmlFor="cf-name" required>
                 <Input
                   id="cf-name"
                   value={editing.field_name ?? ''}
@@ -178,7 +174,7 @@ export function CustomFieldsPanel() {
                   }
                 />
               </Field>
-              <Field label="Kapsam" htmlFor="cf-scope">
+              <Field label={t('Kapsam')} htmlFor="cf-scope">
                 <Select
                   id="cf-scope"
                   value={editing.type ?? 'client'}
@@ -191,7 +187,7 @@ export function CustomFieldsPanel() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Alan tipi" htmlFor="cf-type">
+              <Field label={t('Alan tipi')} htmlFor="cf-type">
                 <Select
                   id="cf-type"
                   value={editing.field_type ?? 'text'}
@@ -207,9 +203,9 @@ export function CustomFieldsPanel() {
                 </Select>
               </Field>
               <Field
-                label="İlgili kayıt no"
+                label={t('İlgili kayıt no')}
                 htmlFor="cf-rel"
-                hint="Ürün/departman id'si; 0 = hepsi"
+                hint={t('Ürün/departman id\'si; 0 = hepsi')}
               >
                 <Input
                   id="cf-rel"
@@ -221,7 +217,7 @@ export function CustomFieldsPanel() {
                 />
               </Field>
             </div>
-            <Field label="Açıklama" htmlFor="cf-desc">
+            <Field label={t('Açıklama')} htmlFor="cf-desc">
               <Input
                 id="cf-desc"
                 value={editing.description ?? ''}
@@ -229,7 +225,7 @@ export function CustomFieldsPanel() {
               />
             </Field>
             {editing.field_type === 'dropdown' && (
-              <Field label="Seçenekler" htmlFor="cf-options" hint="Her satıra bir seçenek.">
+              <Field label={t('Seçenekler')} htmlFor="cf-options" hint={t('Her satıra bir seçenek.')}>
                 <Textarea
                   id="cf-options"
                   rows={4}
@@ -241,9 +237,9 @@ export function CustomFieldsPanel() {
               </Field>
             )}
             <Field
-              label="Doğrulama deseni"
+              label={t('Doğrulama deseni')}
               htmlFor="cf-regex"
-              hint="İsteğe bağlı düzenli ifade."
+              hint={t('İsteğe bağlı düzenli ifade.')}
             >
               <Input
                 id="cf-regex"
@@ -256,26 +252,26 @@ export function CustomFieldsPanel() {
             </Field>
             <div className="grid gap-2 sm:grid-cols-2">
               <Checkbox
-                label="Zorunlu"
+                label={t('Zorunlu')}
                 checked={editing.required ?? false}
                 onChange={(event) => setEditing({ ...editing, required: event.target.checked })}
               />
               <Checkbox
-                label="Yalnızca yönetici görür"
+                label={t('Yalnızca yönetici görür')}
                 checked={editing.admin_only ?? false}
                 onChange={(event) =>
                   setEditing({ ...editing, admin_only: event.target.checked })
                 }
               />
               <Checkbox
-                label="Sipariş formunda sorulur"
+                label={t('Sipariş formunda sorulur')}
                 checked={editing.show_on_order ?? false}
                 onChange={(event) =>
                   setEditing({ ...editing, show_on_order: event.target.checked })
                 }
               />
               <Checkbox
-                label="Faturada gösterilir"
+                label={t('Faturada gösterilir')}
                 checked={editing.show_on_invoice ?? false}
                 onChange={(event) =>
                   setEditing({ ...editing, show_on_invoice: event.target.checked })
@@ -347,18 +343,18 @@ export function NotificationRulesPanel() {
   const save = useMutation({
     mutationFn: (rule: Partial<NotificationRule>) => api.post('/admin/notification-rules', rule),
     onSuccess: () => {
-      toast.success('Kural kaydedildi')
+      toast.success(t('Kural kaydedildi'))
       void queryClient.invalidateQueries({ queryKey: ['admin', 'notification-rules'] })
       setEditing(null)
     },
     onError: (error) =>
-      toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kaydedilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const remove = useMutation({
     mutationFn: (id: number) => api.delete(`/admin/notification-rules/${id}`),
     onSuccess: () => {
-      toast.success('Kural silindi')
+      toast.success(t('Kural silindi'))
       void queryClient.invalidateQueries({ queryKey: ['admin', 'notification-rules'] })
     },
   })
@@ -373,10 +369,9 @@ export function NotificationRulesPanel() {
       <CardBody className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold">Bildirim kuralları</h3>
+            <h3 className="text-sm font-semibold">{t('Bildirim kuralları')}</h3>
             <p className="muted-text text-sm">
-              Sistem olaylarını Slack, Telegram, SMS veya e-posta ile ekibe iletin.
-            </p>
+              {t('Sistem olaylarını Slack, Telegram, SMS veya e-posta ile ekibe iletin.')}</p>
           </div>
           <Button
             size="sm"
@@ -390,12 +385,11 @@ export function NotificationRulesPanel() {
               })
             }
           >
-            <Plus className="size-4" /> Kural ekle
-          </Button>
+            <Plus className="size-4" /> {t('Kural ekle')}</Button>
         </div>
 
         {rules.length === 0 ? (
-          <p className="muted-text text-sm">Tanımlı bildirim kuralı yok.</p>
+          <p className="muted-text text-sm">{t('Tanımlı bildirim kuralı yok.')}</p>
         ) : (
           <ul className="divide-y divide-[var(--border)]">
             {rules.map((rule) => (
@@ -409,7 +403,7 @@ export function NotificationRulesPanel() {
                   </p>
                 </div>
                 <Badge tone={rule.active ? 'success' : 'neutral'}>
-                  {rule.active ? 'Etkin' : 'Kapalı'}
+                  {rule.active ? t('Etkin') : t('Kapalı')}
                 </Badge>
                 <Button
                   variant="ghost"
@@ -421,13 +415,12 @@ export function NotificationRulesPanel() {
                     })
                   }
                 >
-                  Düzenle
-                </Button>
+                  {t('Düzenle')}</Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => remove.mutate(rule.id)}
-                  aria-label={`${rule.name} kuralını sil`}
+                  aria-label={t('{0} kuralını sil', { 0: rule.name })}
                 >
                   <Trash2 className="size-4" />
                 </Button>
@@ -440,12 +433,11 @@ export function NotificationRulesPanel() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'Kuralı düzenle' : 'Yeni bildirim kuralı'}
+        title={editing?.id ? t('Kuralı düzenle') : t('Yeni bildirim kuralı')}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={save.isPending}
               onClick={() => {
@@ -460,14 +452,13 @@ export function NotificationRulesPanel() {
                 })
               }}
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editing && (
           <div className="space-y-4">
-            <Field label="Kural adı" htmlFor="nr-name" required>
+            <Field label={t('Kural adı')} htmlFor="nr-name" required>
               <Input
                 id="nr-name"
                 value={editing.name ?? ''}
@@ -475,7 +466,7 @@ export function NotificationRulesPanel() {
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Olay" htmlFor="nr-event">
+              <Field label={t('Olay')} htmlFor="nr-event">
                 <Select
                   id="nr-event"
                   value={editing.event_type ?? ''}
@@ -490,7 +481,7 @@ export function NotificationRulesPanel() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Kanal" htmlFor="nr-provider">
+              <Field label={t('Kanal')} htmlFor="nr-provider">
                 <Select
                   id="nr-provider"
                   value={editing.provider ?? 'email'}
@@ -507,19 +498,19 @@ export function NotificationRulesPanel() {
             {editing.provider && channelState(editing.provider) !== 'ready' && (
               <p className="rounded-lg bg-[var(--warning-bg)] px-3 py-2 text-sm text-[var(--warning)]">
                 {channelState(editing.provider) === 'unconfigured'
-                  ? 'Bu kanalın modülü henüz yapılandırılmamış. Modüller → Bildirimler sayfasından kurun; kural o ayarlarla gönderir.'
-                  : 'Bu kanalın modülü kapalı; açılana kadar kural sessiz kalır.'}
+                  ? t('Bu kanalın modülü henüz yapılandırılmamış. Modüller → Bildirimler sayfasından kurun; kural o ayarlarla gönderir.')
+                  : t('Bu kanalın modülü kapalı; açılana kadar kural sessiz kalır.')}
               </p>
             )}
             <Field
-              label="Alıcılar"
+              label={t('Alıcılar')}
               htmlFor="nr-recipients"
               hint={
                 editing.provider === 'email'
-                  ? 'Her satıra bir e-posta adresi. Boş bırakılırsa tüm aktif personele gider.'
+                  ? t('Her satıra bir e-posta adresi. Boş bırakılırsa tüm aktif personele gider.')
                   : editing.provider === 'twilio' || editing.provider === 'netgsm'
-                    ? 'Her satıra bir telefon numarası (+90… biçiminde).'
-                    : 'Kanal ve kimlik bilgileri Modüller → Bildirimler sayfasındaki modül ayarlarından alınır.'
+                    ? t('Her satıra bir telefon numarası (+90… biçiminde).')
+                    : t('Kanal ve kimlik bilgileri Modüller → Bildirimler sayfasındaki modül ayarlarından alınır.')
               }
             >
               <Textarea
@@ -532,7 +523,7 @@ export function NotificationRulesPanel() {
               />
             </Field>
             <Checkbox
-              label="Kural etkin"
+              label={t('Kural etkin')}
               checked={editing.active ?? true}
               onChange={(event) => setEditing({ ...editing, active: event.target.checked })}
             />
@@ -599,13 +590,13 @@ export function APICredentialsPanel() {
       setSecret({ identifier: result.credential.identifier, secret: result.secret })
     },
     onError: (error) =>
-      toast.error('Oluşturulamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Oluşturulamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   const revoke = useMutation({
     mutationFn: (id: number) => api.delete(`/admin/api-credentials/${id}`),
     onSuccess: () => {
-      toast.success('Anahtar iptal edildi')
+      toast.success(t('Anahtar iptal edildi'))
       void queryClient.invalidateQueries({ queryKey: ['admin', 'api-credentials'] })
     },
   })
@@ -614,9 +605,9 @@ export function APICredentialsPanel() {
     if (!secret) return
     try {
       await navigator.clipboard.writeText(secret.secret)
-      toast.success('Panoya kopyalandı')
+      toast.success(t('Panoya kopyalandı'))
     } catch {
-      toast.error('Kopyalanamadı', 'Metni elle seçip kopyalayın.')
+      toast.error(t('Kopyalanamadı'), t('Metni elle seçip kopyalayın.'))
     }
   }
 
@@ -630,21 +621,19 @@ export function APICredentialsPanel() {
       <CardBody className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold">API kimlik bilgileri</h3>
+            <h3 className="text-sm font-semibold">{t('API kimlik bilgileri')}</h3>
             <p className="muted-text text-sm">
-              Dış sistemlerin API'yi kullanması için makine anahtarları.
-            </p>
+              {t('Dış sistemlerin API\'yi kullanması için makine anahtarları.')}</p>
           </div>
           <Button size="sm" onClick={() => setCreating(true)}>
-            <Plus className="size-4" /> Anahtar oluştur
-          </Button>
+            <Plus className="size-4" /> {t('Anahtar oluştur')}</Button>
         </div>
 
         {rows.length === 0 ? (
           <EmptyState
             icon={<KeyRound className="size-6" />}
-            title="API anahtarı yok"
-            description="Entegrasyonlar için sınırlı yetkili anahtar üretin."
+            title={t('API anahtarı yok')}
+            description={t('Entegrasyonlar için sınırlı yetkili anahtar üretin.')}
           />
         ) : (
           <ul className="divide-y divide-[var(--border)]">
@@ -654,19 +643,19 @@ export function APICredentialsPanel() {
                   <p className="font-medium">{credential.name}</p>
                   <p className="muted-text font-mono text-xs">{credential.identifier}</p>
                   <p className="muted-text text-xs">
-                    Son kullanım: {dateTime(credential.last_used_at)}
-                    {credential.expires_at && ` · Bitiş: ${dateTime(credential.expires_at)}`}
+                    {t('Son kullanım:')}{' '}{dateTime(credential.last_used_at)}
+                    {credential.expires_at && t(' · Bitiş: {0}', { 0: dateTime(credential.expires_at) })}
                   </p>
                 </div>
                 <Badge tone={credential.revoked ? 'danger' : 'success'}>
-                  {credential.revoked ? 'İptal' : 'Etkin'}
+                  {credential.revoked ? t('İptal') : t('Etkin')}
                 </Badge>
                 {!credential.revoked && (
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => revoke.mutate(credential.id)}
-                    aria-label={`${credential.name} anahtarını iptal et`}
+                    aria-label={t('{0} anahtarını iptal et', { 0: credential.name })}
                   >
                     <Trash2 className="size-4" />
                   </Button>
@@ -680,37 +669,35 @@ export function APICredentialsPanel() {
       <Modal
         open={creating}
         onClose={() => setCreating(false)}
-        title="API anahtarı oluştur"
+        title={t('API anahtarı oluştur')}
         size="lg"
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setCreating(false)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={create.isPending}
               disabled={!form.name || chosen.length === 0}
               onClick={() => create.mutate()}
             >
-              Oluştur
-            </Button>
+              {t('Oluştur')}</Button>
           </div>
         }
       >
         <div className="space-y-4">
-          <Field label="Anahtar adı" htmlFor="ak-name" required>
+          <Field label={t('Anahtar adı')} htmlFor="ak-name" required>
             <Input
               id="ak-name"
               value={form.name}
               onChange={(event) => setForm({ ...form, name: event.target.value })}
-              placeholder="Örn. Muhasebe entegrasyonu"
+              placeholder={t('Örn. Muhasebe entegrasyonu')}
             />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
-              label="İzin verilen IP'ler"
+              label={t('İzin verilen IP\'ler')}
               htmlFor="ak-ips"
-              hint="Her satıra bir adres. Boşsa her yerden erişilir."
+              hint={t('Her satıra bir adres. Boşsa her yerden erişilir.')}
             >
               <Textarea
                 id="ak-ips"
@@ -719,7 +706,7 @@ export function APICredentialsPanel() {
                 onChange={(event) => setForm({ ...form, allowed_ips: event.target.value })}
               />
             </Field>
-            <Field label="Son geçerlilik" htmlFor="ak-exp">
+            <Field label={t('Son geçerlilik')} htmlFor="ak-exp">
               <Input
                 id="ak-exp"
                 type="date"
@@ -731,8 +718,7 @@ export function APICredentialsPanel() {
 
           <fieldset>
             <legend className="data-label mb-2">
-              İzinler ({chosen.length} seçili) — en az bir tane gerekir
-            </legend>
+              {t('İzinler (')}{chosen.length} {t('seçili) — en az bir tane gerekir')}</legend>
             <div className="max-h-64 space-y-1 overflow-y-auto rounded-lg border border-[var(--border)] p-3">
               {catalogue.map((permission) => (
                 <Checkbox
@@ -756,28 +742,31 @@ export function APICredentialsPanel() {
       <Modal
         open={!!secret}
         onClose={() => setSecret(null)}
-        title="Anahtar oluşturuldu"
-        description="Gizli anahtar bir daha gösterilmez. Şimdi kaydedin."
+        title={t('Anahtar oluşturuldu')}
+        description={t('Gizli anahtar bir daha gösterilmez. Şimdi kaydedin.')}
         footer={
-          <Button onClick={() => setSecret(null)}>Kaydettim, kapat</Button>
+          <Button onClick={() => setSecret(null)}>{t('Kaydettim, kapat')}</Button>
         }
       >
         {secret && (
           <div className="space-y-4">
-            <Field label="Kimlik (identifier)" htmlFor="ak-id">
+            <Field label={t('Kimlik (identifier)')} htmlFor="ak-id">
               <Input id="ak-id" readOnly value={secret.identifier} className="font-mono" />
             </Field>
-            <Field label="Gizli anahtar (secret)" htmlFor="ak-secret">
+            <Field label={t('Gizli anahtar (secret)')} htmlFor="ak-secret">
               <div className="flex gap-2">
                 <Input id="ak-secret" readOnly value={secret.secret} className="font-mono" />
-                <Button variant="secondary" onClick={copySecret} aria-label="Anahtarı kopyala">
+                <Button variant="secondary" onClick={copySecret} aria-label={t('Anahtarı kopyala')}>
                   <Copy className="size-4" />
                 </Button>
               </div>
             </Field>
             <p className="muted-text text-sm">
-              İstekleri <code>X-API-Identifier</code> ve <code>X-API-Secret</code> başlıklarıyla
-              ya da <code>Authorization: Basic base64(identifier:secret)</code> ile gönderin.
+              {t('İstekleri {0} ve {1} başlıklarıyla ya da {2} ile gönderin.', {
+                0: 'X-API-Identifier',
+                1: 'X-API-Secret',
+                2: 'Authorization: Basic base64(identifier:secret)',
+              })}
             </p>
           </div>
         )}

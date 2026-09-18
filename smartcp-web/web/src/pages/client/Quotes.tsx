@@ -15,6 +15,7 @@ import {
 } from '@/components/ui'
 import { ApiError, api, download, fetchData } from '@/lib/api'
 import { date, money } from '@/lib/format'
+import { t } from '@/i18n'
 
 interface QuoteItem {
   id: number
@@ -42,12 +43,12 @@ interface Quote {
 }
 
 const STAGES: Record<string, { label: string; tone: Tone }> = {
-  draft: { label: 'Taslak', tone: 'neutral' },
-  delivered: { label: 'İletildi', tone: 'info' },
-  on_hold: { label: 'Beklemede', tone: 'warning' },
-  accepted: { label: 'Kabul Edildi', tone: 'success' },
-  lost: { label: 'Kaybedildi', tone: 'danger' },
-  dead: { label: 'Kapandı', tone: 'neutral' },
+  draft: { label: t('Taslak'), tone: 'neutral' },
+  delivered: { label: t('İletildi'), tone: 'info' },
+  on_hold: { label: t('Beklemede'), tone: 'warning' },
+  accepted: { label: t('Kabul Edildi'), tone: 'success' },
+  lost: { label: t('Kaybedildi'), tone: 'danger' },
+  dead: { label: t('Kapandı'), tone: 'neutral' },
 }
 
 export default function ClientQuotes() {
@@ -65,20 +66,20 @@ export default function ClientQuotes() {
     mutationFn: (id: number) =>
       api.post<{ invoice: { id: number } }>(`/client/quotes/${id}/accept`),
     onSuccess: ({ data: result }) => {
-      toast.success('Teklif kabul edildi', 'Faturanız oluşturuldu.')
+      toast.success(t('Teklif kabul edildi'), t('Faturanız oluşturuldu.'))
       queryClient.invalidateQueries({ queryKey: ['client-quotes'] })
       setOpen(null)
       if (result?.invoice?.id) navigate(`/panel/invoices/${result.invoice.id}`)
     },
     onError: (error) =>
-      toast.error('Teklif kabul edilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Teklif kabul edilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   async function printQuote(quote: Quote) {
     try {
       await download(`/client/quotes/${quote.id}/pdf`)
     } catch (error) {
-      toast.error('PDF alınamadı', error instanceof ApiError ? error.message : '')
+      toast.error(t('PDF alınamadı'), error instanceof ApiError ? error.message : '')
     }
   }
 
@@ -86,7 +87,7 @@ export default function ClientQuotes() {
 
   return (
     <>
-      <PageHeader title="Tekliflerim" description="Size iletilen fiyat teklifleri." />
+      <PageHeader title={t('Tekliflerim')} description={t('Size iletilen fiyat teklifleri.')} />
 
       {isLoading ? (
         <LoadingBlock />
@@ -94,8 +95,8 @@ export default function ClientQuotes() {
         <Card className="p-6">
           <EmptyState
             icon={<FileText className="size-6" />}
-            title="Teklif yok"
-            description="Hazırlanan bir teklif olduğunda burada görünecek."
+            title={t('Teklif yok')}
+            description={t('Hazırlanan bir teklif olduğunda burada görünecek.')}
           />
         </Card>
       ) : (
@@ -110,11 +111,11 @@ export default function ClientQuotes() {
                     <h3 className="font-semibold">{quote.subject || quote.number}</h3>
                     <Badge tone={stage.tone}>{stage.label}</Badge>
                     {expired && quote.stage !== 'accepted' && (
-                      <Badge tone="danger">Süresi doldu</Badge>
+                      <Badge tone="danger">{t('Süresi doldu')}</Badge>
                     )}
                   </div>
                   <p className="muted-text mt-1 text-sm">
-                    {quote.number} · {date(quote.date_created)} · Geçerlilik:{' '}
+                    {quote.number} · {date(quote.date_created)} {t('· Geçerlilik:')}{' '}
                     {date(quote.valid_until)}
                   </p>
                 </div>
@@ -122,8 +123,7 @@ export default function ClientQuotes() {
                   {money(quote.total, quote.currency)}
                 </span>
                 <Button variant="secondary" size="sm" onClick={() => setOpen(quote)}>
-                  Görüntüle
-                </Button>
+                  {t('Görüntüle')}</Button>
               </Card>
             )
           })}
@@ -139,15 +139,13 @@ export default function ClientQuotes() {
           open && (
             <div className="flex flex-wrap justify-end gap-2">
               <Button variant="secondary" onClick={() => printQuote(open)}>
-                <Printer className="size-4" /> PDF indir
-              </Button>
+                <Printer className="size-4" /> {t('PDF indir')}</Button>
               {open.stage !== 'accepted' && (
                 <Button
                   loading={accept.isPending}
                   onClick={() => accept.mutate(open.id)}
                 >
-                  <Check className="size-4" /> Teklifi kabul et
-                </Button>
+                  <Check className="size-4" /> {t('Teklifi kabul et')}</Button>
               )}
             </div>
           )
@@ -163,9 +161,9 @@ export default function ClientQuotes() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-[var(--border)] text-left">
-                    <th className="py-2 font-medium">Açıklama</th>
-                    <th className="py-2 text-right font-medium">Adet</th>
-                    <th className="py-2 text-right font-medium">Tutar</th>
+                    <th className="py-2 font-medium">{t('Açıklama')}</th>
+                    <th className="py-2 text-right font-medium">{t('Adet')}</th>
+                    <th className="py-2 text-right font-medium">{t('Tutar')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -183,22 +181,22 @@ export default function ClientQuotes() {
             </div>
 
             <dl className="ml-auto w-full max-w-xs space-y-1 text-sm">
-              <Row label="Ara toplam" value={money(open.subtotal, open.currency)} />
+              <Row label={t('Ara toplam')} value={money(open.subtotal, open.currency)} />
               {Number.parseFloat(open.tax) > 0 && (
-                <Row label="Vergi" value={money(open.tax, open.currency)} />
+                <Row label={t('Vergi')} value={money(open.tax, open.currency)} />
               )}
               {Number.parseFloat(open.tax2) > 0 && (
-                <Row label="Vergi 2" value={money(open.tax2, open.currency)} />
+                <Row label={t('Vergi 2')} value={money(open.tax2, open.currency)} />
               )}
               <div className="flex justify-between border-t border-[var(--border)] pt-1 font-semibold">
-                <dt>Genel toplam</dt>
+                <dt>{t('Genel toplam')}</dt>
                 <dd className="tabular">{money(open.total, open.currency)}</dd>
               </div>
             </dl>
 
             {open.customer_notes && (
               <div className="rounded-lg bg-[var(--surface-2)] p-3 text-sm">
-                <p className="font-medium">Notlar</p>
+                <p className="font-medium">{t('Notlar')}</p>
                 <p className="mt-1 whitespace-pre-line">{open.customer_notes}</p>
               </div>
             )}

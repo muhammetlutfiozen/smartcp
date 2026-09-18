@@ -11,6 +11,7 @@ import {
   Badge, Button, Card, CardBody, Checkbox, Field, Input, LoadingBlock,
   Select, Tabs, useToast,
 } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface DomainResponse {
   domain: {
@@ -63,12 +64,12 @@ export default function ClientDomainDetail() {
   const can = (capability: string) => (capabilities ?? []).includes(capability)
 
   const tabs = [
-    { id: 'general', label: 'Genel' },
-    ...(can('nameservers') ? [{ id: 'ns', label: 'İsim sunucuları' }] : []),
-    ...(can('dns') ? [{ id: 'dns', label: 'DNS kayıtları' }] : []),
-    ...(can('contacts') ? [{ id: 'contact', label: 'WHOIS iletişim' }] : []),
-    ...(can('email_forwarding') ? [{ id: 'email', label: 'E-posta yönlendirme' }] : []),
-    ...(can('child_nameservers') ? [{ id: 'child-ns', label: 'Özel isim sunucuları' }] : []),
+    { id: 'general', label: t('Genel') },
+    ...(can('nameservers') ? [{ id: 'ns', label: t('İsim sunucuları') }] : []),
+    ...(can('dns') ? [{ id: 'dns', label: t('DNS kayıtları') }] : []),
+    ...(can('contacts') ? [{ id: 'contact', label: t('WHOIS iletişim') }] : []),
+    ...(can('email_forwarding') ? [{ id: 'email', label: t('E-posta yönlendirme') }] : []),
+    ...(can('child_nameservers') ? [{ id: 'child-ns', label: t('Özel isim sunucuları') }] : []),
   ]
 
   return (
@@ -77,8 +78,7 @@ export default function ClientDomainDetail() {
         title={domain.domain}
         breadcrumb={
           <Link to="/panel/domains" className="hover:underline">
-            ← Alan Adlarım
-          </Link>
+            {t('← Alan Adlarım')}</Link>
         }
         actions={
           <Badge tone={info.tone} dot>
@@ -93,10 +93,10 @@ export default function ClientDomainDetail() {
         {tab === 'general' && (
           <CardBody className="space-y-6">
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-              <Detail label="Kayıt tarihi" value={date(domain.reg_date)} />
-              <Detail label="Bitiş tarihi" value={date(domain.expiry_date)} />
-              <Detail label="Sonraki ödeme" value={date(domain.next_due_date)} />
-              <Detail label="Kayıt firması" value={domain.registrar || '—'} />
+              <Detail label={t('Kayıt tarihi')} value={date(domain.reg_date)} />
+              <Detail label={t('Bitiş tarihi')} value={date(domain.expiry_date)} />
+              <Detail label={t('Sonraki ödeme')} value={date(domain.next_due_date)} />
+              <Detail label={t('Kayıt firması')} value={domain.registrar || '—'} />
             </dl>
 
             <div className="space-y-3 border-t border-[var(--border)] pt-5">
@@ -127,19 +127,18 @@ export default function ClientDomainDetail() {
       mutationFn: (value: boolean) =>
         api.post(`/client/domains/${domainId}/auto-renew`, { auto_renew: value }),
       onSuccess: () => {
-        toast.success('Otomatik yenileme güncellendi')
+        toast.success(t('Otomatik yenileme güncellendi'))
         void queryClient.invalidateQueries({ queryKey: ['client', 'domain', id] })
       },
-      onError: (error) => toast.error('Güncellenemedi', describe(error)),
+      onError: (error) => toast.error(t('Güncellenemedi'), describe(error)),
     })
 
     return (
       <div className="flex items-center justify-between gap-4 rounded-lg border border-[var(--border)] p-3">
         <div>
-          <p className="text-sm font-medium">Otomatik yenileme</p>
+          <p className="text-sm font-medium">{t('Otomatik yenileme')}</p>
           <p className="muted-text text-xs">
-            Kapatırsanız alan adı süresi dolduğunda yenilenmez.
-          </p>
+            {t('Kapatırsanız alan adı süresi dolduğunda yenilenmez.')}</p>
         </div>
         <Checkbox
           label=""
@@ -156,19 +155,18 @@ export default function ClientDomainDetail() {
       mutationFn: (value: boolean) =>
         api.post(`/client/domains/${domainId}/lock`, { locked: value }),
       onSuccess: () => {
-        toast.success('Kayıt kilidi güncellendi')
+        toast.success(t('Kayıt kilidi güncellendi'))
         void queryClient.invalidateQueries({ queryKey: ['client', 'domain', id] })
       },
-      onError: (error) => toast.error('Güncellenemedi', describe(error)),
+      onError: (error) => toast.error(t('Güncellenemedi'), describe(error)),
     })
 
     return (
       <div className="flex items-center justify-between gap-4 rounded-lg border border-[var(--border)] p-3">
         <div>
-          <p className="text-sm font-medium">Transfer kilidi</p>
+          <p className="text-sm font-medium">{t('Transfer kilidi')}</p>
           <p className="muted-text text-xs">
-            Açıkken alan adınız izinsiz başka firmaya taşınamaz.
-          </p>
+            {t('Açıkken alan adınız izinsiz başka firmaya taşınamaz.')}</p>
         </div>
         <Button
           variant="outline"
@@ -177,7 +175,7 @@ export default function ClientDomainDetail() {
           onClick={() => mutation.mutate(!locked)}
         >
           {locked ? <Lock className="size-4" /> : <Unlock className="size-4" />}
-          {locked ? 'Kilitli' : 'Açık'}
+          {locked ? t('Kilitli') : t('Açık')}
         </Button>
       </div>
     )
@@ -188,27 +186,25 @@ export default function ClientDomainDetail() {
     const mutation = useMutation({
       mutationFn: () => api.post<{ epp_code: string }>(`/client/domains/${domainId}/epp`),
       onSuccess: ({ data: result }) => setCode(result.epp_code),
-      onError: (error) => toast.error('EPP kodu alınamadı', describe(error)),
+      onError: (error) => toast.error(t('EPP kodu alınamadı'), describe(error)),
     })
 
     return (
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--border)] p-3">
         <div className="min-w-0">
-          <p className="text-sm font-medium">Transfer (EPP) kodu</p>
+          <p className="text-sm font-medium">{t('Transfer (EPP) kodu')}</p>
           {code ? (
             <code className="mt-1 block font-mono text-sm break-all text-[var(--primary)]">
               {code}
             </code>
           ) : (
             <p className="muted-text text-xs">
-              Alan adını başka bir firmaya taşımak için gereklidir.
-            </p>
+              {t('Alan adını başka bir firmaya taşımak için gereklidir.')}</p>
           )}
         </div>
         <Button variant="outline" size="sm" loading={mutation.isPending} onClick={() => mutation.mutate()}>
           <KeyRound className="size-4" />
-          Kodu göster
-        </Button>
+          {t('Kodu göster')}</Button>
       </div>
     )
   }
@@ -239,18 +235,17 @@ function NameserverPanel({ domainId, initial }: { domainId: number; initial: str
       api.put(`/client/domains/${domainId}/nameservers`, {
         nameservers: servers.map((value) => value.trim()).filter(Boolean),
       }),
-    onSuccess: () => toast.success('İsim sunucuları güncellendi'),
-    onError: (error) => toast.error('Güncellenemedi', describe(error)),
+    onSuccess: () => toast.success(t('İsim sunucuları güncellendi')),
+    onError: (error) => toast.error(t('Güncellenemedi'), describe(error)),
   })
 
   return (
     <CardBody className="space-y-4">
       <p className="muted-text text-sm">
-        En az iki isim sunucusu girmelisiniz. Değişikliğin yayılması 24 saati bulabilir.
-      </p>
+        {t('En az iki isim sunucusu girmelisiniz. Değişikliğin yayılması 24 saati bulabilir.')}</p>
       <div className="grid gap-4 sm:grid-cols-2">
         {servers.map((value, index) => (
-          <Field key={index} label={`İsim sunucusu ${index + 1}`} htmlFor={`ns-${index}`} required={index < 2}>
+          <Field key={index} label={t('İsim sunucusu {0}', { 0: index + 1 })} htmlFor={`ns-${index}`} required={index < 2}>
             <Input
               id={`ns-${index}`}
               value={value}
@@ -266,8 +261,7 @@ function NameserverPanel({ domainId, initial }: { domainId: number; initial: str
       </div>
       <Button onClick={() => save.mutate()} loading={save.isPending}>
         <Save className="size-4" />
-        Kaydet
-      </Button>
+        {t('Kaydet')}</Button>
     </CardBody>
   )
 }
@@ -289,8 +283,8 @@ function DNSPanel({ domainId }: { domainId: number }) {
 
   const save = useMutation({
     mutationFn: () => api.put(`/client/domains/${domainId}/dns`, { records }),
-    onSuccess: () => toast.success('DNS kayıtları güncellendi'),
-    onError: (error) => toast.error('Kaydedilemedi', describe(error)),
+    onSuccess: () => toast.success(t('DNS kayıtları güncellendi')),
+    onError: (error) => toast.error(t('Kaydedilemedi'), describe(error)),
   })
 
   const update = (index: number, patch: Partial<DNSRecord>) =>
@@ -306,10 +300,10 @@ function DNSPanel({ domainId }: { domainId: number }) {
         <table className="w-full min-w-max text-sm">
           <thead>
             <tr>
-              <th className="data-label px-2 pb-2 text-left">Ad</th>
-              <th className="data-label px-2 pb-2 text-left">Tür</th>
-              <th className="data-label px-2 pb-2 text-left">Değer</th>
-              <th className="data-label px-2 pb-2 text-left">Öncelik</th>
+              <th className="data-label px-2 pb-2 text-left">{t('Ad')}</th>
+              <th className="data-label px-2 pb-2 text-left">{t('Tür')}</th>
+              <th className="data-label px-2 pb-2 text-left">{t('Değer')}</th>
+              <th className="data-label px-2 pb-2 text-left">{t('Öncelik')}</th>
               <th className="px-2 pb-2" />
             </tr>
           </thead>
@@ -318,7 +312,7 @@ function DNSPanel({ domainId }: { domainId: number }) {
               <tr key={index}>
                 <td className="px-2 py-1">
                   <Input
-                    aria-label={`Kayıt ${index + 1} adı`}
+                    aria-label={t('Kayıt {0} adı', { 0: index + 1 })}
                     value={record.host}
                     onChange={(event) => update(index, { host: event.target.value })}
                     className="h-9 w-40"
@@ -326,7 +320,7 @@ function DNSPanel({ domainId }: { domainId: number }) {
                 </td>
                 <td className="px-2 py-1">
                   <Select
-                    aria-label={`Kayıt ${index + 1} türü`}
+                    aria-label={t('Kayıt {0} türü', { 0: index + 1 })}
                     value={record.type}
                     onChange={(event) => update(index, { type: event.target.value })}
                     className="h-9 w-28"
@@ -340,7 +334,7 @@ function DNSPanel({ domainId }: { domainId: number }) {
                 </td>
                 <td className="px-2 py-1">
                   <Input
-                    aria-label={`Kayıt ${index + 1} değeri`}
+                    aria-label={t('Kayıt {0} değeri', { 0: index + 1 })}
                     value={record.address}
                     onChange={(event) => update(index, { address: event.target.value })}
                     className="h-9 w-72"
@@ -348,7 +342,7 @@ function DNSPanel({ domainId }: { domainId: number }) {
                 </td>
                 <td className="px-2 py-1">
                   <Input
-                    aria-label={`Kayıt ${index + 1} önceliği`}
+                    aria-label={t('Kayıt {0} önceliği', { 0: index + 1 })}
                     type="number"
                     value={record.priority ?? 0}
                     onChange={(event) => update(index, { priority: Number(event.target.value) })}
@@ -360,7 +354,7 @@ function DNSPanel({ domainId }: { domainId: number }) {
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={`Kayıt ${index + 1} sil`}
+                    aria-label={t('Kayıt {0} sil', { 0: index + 1 })}
                     onClick={() => setRecords((current) => current.filter((_, p) => p !== index))}
                   >
                     <Trash2 className="size-4 text-[var(--danger)]" />
@@ -380,12 +374,10 @@ function DNSPanel({ domainId }: { domainId: number }) {
           }
         >
           <Plus className="size-4" />
-          Kayıt ekle
-        </Button>
+          {t('Kayıt ekle')}</Button>
         <Button onClick={() => save.mutate()} loading={save.isPending}>
           <Save className="size-4" />
-          Değişiklikleri kaydet
-        </Button>
+          {t('Değişiklikleri kaydet')}</Button>
       </div>
     </CardBody>
   )
@@ -428,8 +420,8 @@ function EmailForwardPanel({ domainId, domainName }: { domainId: number; domainN
 
   const save = useMutation({
     mutationFn: () => api.put(`/client/domains/${domainId}/email-forwards`, { forwards }),
-    onSuccess: () => toast.success('Yönlendirmeler güncellendi'),
-    onError: (err) => toast.error('Kaydedilemedi', describe(err)),
+    onSuccess: () => toast.success(t('Yönlendirmeler güncellendi')),
+    onError: (err) => toast.error(t('Kaydedilemedi'), describe(err)),
   })
 
   if (isLoading) return <LoadingBlock rows={3} />
@@ -444,11 +436,9 @@ function EmailForwardPanel({ domainId, domainName }: { domainId: number; domainN
   return (
     <CardBody className="space-y-4">
       <p className="muted-text text-sm">
-        Alan adınıza gelen e-postaları başka bir adrese yönlendirin. Ön ek kısmına yalnızca
-        @ işaretinden önceki bölümü yazın.
-      </p>
+        {t('Alan adınıza gelen e-postaları başka bir adrese yönlendirin. Ön ek kısmına yalnızca @ işaretinden önceki bölümü yazın.')}</p>
 
-      {forwards.length === 0 && <p className="muted-text text-sm">Henüz yönlendirme yok.</p>}
+      {forwards.length === 0 && <p className="muted-text text-sm">{t('Henüz yönlendirme yok.')}</p>}
 
       <div className="space-y-2">
         {forwards.map((forward, index) => (
@@ -469,7 +459,7 @@ function EmailForwardPanel({ domainId, domainName }: { domainId: number; domainN
             <Input
               className="min-w-56 flex-1"
               type="email"
-              placeholder="kisi@ornek.com"
+              placeholder={t('kisi@ornek.com')}
               value={forward.forward_to}
               onChange={(event) =>
                 setForwards((current) =>
@@ -482,7 +472,7 @@ function EmailForwardPanel({ domainId, domainName }: { domainId: number; domainN
             <Button
               variant="ghost"
               size="sm"
-              aria-label="Yönlendirmeyi kaldır"
+              aria-label={t('Yönlendirmeyi kaldır')}
               onClick={() => setForwards((current) => current.filter((_, position) => position !== index))}
             >
               <Trash2 className="size-4" />
@@ -496,11 +486,9 @@ function EmailForwardPanel({ domainId, domainName }: { domainId: number; domainN
           variant="outline"
           onClick={() => setForwards((current) => [...current, { prefix: '', forward_to: '' }])}
         >
-          <Plus className="size-4" /> Yönlendirme ekle
-        </Button>
+          <Plus className="size-4" /> {t('Yönlendirme ekle')}</Button>
         <Button loading={save.isPending} onClick={() => save.mutate()}>
-          <Save className="size-4" /> Kaydet
-        </Button>
+          <Save className="size-4" /> {t('Kaydet')}</Button>
       </div>
     </CardBody>
   )
@@ -524,31 +512,29 @@ function ChildNameserverPanel({ domainId, domainName }: { domainId: number; doma
         new_ip: form.new_ip,
       }),
     onSuccess: () => {
-      toast.success('Nameserver kaydı güncellendi')
+      toast.success(t('Nameserver kaydı güncellendi'))
       setForm({ action: 'register', host: 'ns1', ip: '', new_ip: '' })
     },
-    onError: (err) => toast.error('İşlem başarısız', describe(err)),
+    onError: (err) => toast.error(t('İşlem başarısız'), describe(err)),
   })
 
   return (
     <CardBody className="space-y-4">
       <p className="muted-text text-sm">
-        Kendi isim sunucularınızı bu alan adı altında tanımlayın (ör. ns1.{domainName}). Kayıt,
-        kayıt firmasına iletilir; yayılması birkaç saat sürebilir.
-      </p>
+        {t('Kendi isim sunucularınızı bu alan adı altında tanımlayın (ör. ns1.')}{domainName}{t('). Kayıt, kayıt firmasına iletilir; yayılması birkaç saat sürebilir.')}</p>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="İşlem">
+        <Field label={t('İşlem')}>
           <Select
             value={form.action}
             onChange={(event) => setForm({ ...form, action: event.target.value })}
           >
-            <option value="register">Yeni kayıt</option>
-            <option value="modify">IP değiştir</option>
-            <option value="delete">Kaydı sil</option>
+            <option value="register">{t('Yeni kayıt')}</option>
+            <option value="modify">{t('IP değiştir')}</option>
+            <option value="delete">{t('Kaydı sil')}</option>
           </Select>
         </Field>
-        <Field label="Sunucu adı">
+        <Field label={t('Sunucu adı')}>
           <div className="flex items-center gap-2">
             <Input
               value={form.host}
@@ -559,7 +545,7 @@ function ChildNameserverPanel({ domainId, domainName }: { domainId: number; doma
           </div>
         </Field>
         {form.action !== 'delete' && (
-          <Field label={form.action === 'modify' ? 'Mevcut IP' : 'IP adresi'}>
+          <Field label={form.action === 'modify' ? t('Mevcut IP') : t('IP adresi')}>
             <Input
               value={form.ip}
               onChange={(event) => setForm({ ...form, ip: event.target.value })}
@@ -568,7 +554,7 @@ function ChildNameserverPanel({ domainId, domainName }: { domainId: number; doma
           </Field>
         )}
         {form.action === 'modify' && (
-          <Field label="Yeni IP">
+          <Field label={t('Yeni IP')}>
             <Input
               value={form.new_ip}
               onChange={(event) => setForm({ ...form, new_ip: event.target.value })}
@@ -580,7 +566,7 @@ function ChildNameserverPanel({ domainId, domainName }: { domainId: number; doma
 
       <Button loading={run.isPending} onClick={() => run.mutate()} disabled={!form.host.trim()}>
         <Save className="size-4" />
-        {form.action === 'delete' ? 'Kaydı sil' : 'Uygula'}
+        {form.action === 'delete' ? t('Kaydı sil') : t('Uygula')}
       </Button>
     </CardBody>
   )

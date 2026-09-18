@@ -15,6 +15,7 @@ import {
   Tabs,
   useToast,
 } from '@/components/ui'
+import { t } from '@/i18n'
 
 export interface DomainContact {
   first_name: string
@@ -41,10 +42,10 @@ interface ContactSet {
 }
 
 const ROLES: { id: ContactRole; label: string }[] = [
-  { id: 'registrant', label: 'Sahip' },
-  { id: 'admin', label: 'Yönetici' },
-  { id: 'tech', label: 'Teknik' },
-  { id: 'billing', label: 'Muhasebe' },
+  { id: 'registrant', label: t('Sahip') },
+  { id: 'admin', label: t('Yönetici') },
+  { id: 'tech', label: t('Teknik') },
+  { id: 'billing', label: t('Muhasebe') },
 ]
 
 const BLANK: DomainContact = {
@@ -87,9 +88,9 @@ export function WhoisContacts({ domainID }: { domainID: string }) {
 
   const save = useMutation({
     mutationFn: () => api.put(`/client/domains/${domainID}/contacts`, contacts),
-    onSuccess: () => toast.success('İletişim bilgileri kayıt firmasına gönderildi'),
+    onSuccess: () => toast.success(t('İletişim bilgileri kayıt firmasına gönderildi')),
     onError: (err) =>
-      toast.error('Kaydedilemedi', err instanceof ApiError ? err.message : ''),
+      toast.error(t('Kaydedilemedi'), err instanceof ApiError ? err.message : ''),
   })
 
   if (isLoading) {
@@ -111,19 +112,18 @@ export function WhoisContacts({ domainID }: { domainID: string }) {
   function copyFromRegistrant() {
     if (!contacts) return
     setContacts({ ...contacts, [role]: { ...contacts.registrant } })
-    toast.success('Sahip bilgileri kopyalandı')
+    toast.success(t('Sahip bilgileri kopyalandı'))
   }
 
   return (
     <Card>
       <CardHeader
-        title="WHOIS iletişim bilgileri"
-        description="Kayıt firmasında görünen resmi iletişim kayıtları."
+        title={t('WHOIS iletişim bilgileri')}
+        description={t('Kayıt firmasında görünen resmi iletişim kayıtları.')}
         action={
           role !== 'registrant' && (
             <Button variant="ghost" size="sm" onClick={copyFromRegistrant}>
-              <Copy className="size-4" /> Sahipten kopyala
-            </Button>
+              <Copy className="size-4" /> {t('Sahipten kopyala')}</Button>
           )
         }
       />
@@ -134,28 +134,28 @@ export function WhoisContacts({ domainID }: { domainID: string }) {
       />
       <CardBody className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Ad" htmlFor={`wc-${role}-first`} required>
+          <Field label={t('Ad')} htmlFor={`wc-${role}-first`} required>
             <Input
               id={`wc-${role}-first`}
               value={current.first_name}
               onChange={(event) => set('first_name')(event.target.value)}
             />
           </Field>
-          <Field label="Soyad" htmlFor={`wc-${role}-last`} required>
+          <Field label={t('Soyad')} htmlFor={`wc-${role}-last`} required>
             <Input
               id={`wc-${role}-last`}
               value={current.last_name}
               onChange={(event) => set('last_name')(event.target.value)}
             />
           </Field>
-          <Field label="Şirket" htmlFor={`wc-${role}-company`}>
+          <Field label={t('Şirket')} htmlFor={`wc-${role}-company`}>
             <Input
               id={`wc-${role}-company`}
               value={current.company ?? ''}
               onChange={(event) => set('company')(event.target.value)}
             />
           </Field>
-          <Field label="E-posta" htmlFor={`wc-${role}-email`} required>
+          <Field label={t('E-posta')} htmlFor={`wc-${role}-email`} required>
             <Input
               id={`wc-${role}-email`}
               type="email"
@@ -163,35 +163,35 @@ export function WhoisContacts({ domainID }: { domainID: string }) {
               onChange={(event) => set('email')(event.target.value)}
             />
           </Field>
-          <Field label="Adres" htmlFor={`wc-${role}-addr`} required className="sm:col-span-2">
+          <Field label={t('Adres')} htmlFor={`wc-${role}-addr`} required className="sm:col-span-2">
             <Input
               id={`wc-${role}-addr`}
               value={current.address1}
               onChange={(event) => set('address1')(event.target.value)}
             />
           </Field>
-          <Field label="Şehir" htmlFor={`wc-${role}-city`} required>
+          <Field label={t('Şehir')} htmlFor={`wc-${role}-city`} required>
             <Input
               id={`wc-${role}-city`}
               value={current.city}
               onChange={(event) => set('city')(event.target.value)}
             />
           </Field>
-          <Field label="İlçe / eyalet" htmlFor={`wc-${role}-state`}>
+          <Field label={t('İlçe / eyalet')} htmlFor={`wc-${role}-state`}>
             <Input
               id={`wc-${role}-state`}
               value={current.state}
               onChange={(event) => set('state')(event.target.value)}
             />
           </Field>
-          <Field label="Posta kodu" htmlFor={`wc-${role}-post`}>
+          <Field label={t('Posta kodu')} htmlFor={`wc-${role}-post`}>
             <Input
               id={`wc-${role}-post`}
               value={current.postcode}
               onChange={(event) => set('postcode')(event.target.value)}
             />
           </Field>
-          <Field label="Ülke" htmlFor={`wc-${role}-country`} required>
+          <Field label={t('Ülke')} htmlFor={`wc-${role}-country`} required>
             <Select
               id={`wc-${role}-country`}
               value={current.country}
@@ -204,7 +204,7 @@ export function WhoisContacts({ domainID }: { domainID: string }) {
               ))}
             </Select>
           </Field>
-          <Field label="Telefon" htmlFor={`wc-${role}-phone`} required>
+          <Field label={t('Telefon')} htmlFor={`wc-${role}-phone`} required>
             <Input
               id={`wc-${role}-phone`}
               value={current.phone}
@@ -214,8 +214,7 @@ export function WhoisContacts({ domainID }: { domainID: string }) {
         </div>
 
         <Button onClick={() => save.mutate()} loading={save.isPending}>
-          <Save className="size-4" /> Tüm iletişim kayıtlarını gönder
-        </Button>
+          <Save className="size-4" /> {t('Tüm iletişim kayıtlarını gönder')}</Button>
       </CardBody>
     </Card>
   )

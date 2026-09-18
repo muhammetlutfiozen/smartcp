@@ -2,10 +2,13 @@ package services
 
 import (
 	"context"
+	"fmt"
+	"strings"
 	"time"
 
 	"github.com/shopspring/decimal"
 
+	"github.com/smartcp/smartcp/internal/auth"
 	"github.com/smartcp/smartcp/internal/httpx"
 	"github.com/smartcp/smartcp/internal/models"
 )
@@ -24,6 +27,48 @@ type Dashboard struct {
 	ExpiringDomains []models.Domain  `json:"expiring_domains"`
 	ServerHealth    []models.Server  `json:"server_health"`
 	Currency        string           `json:"currency"`
+
+	// WHMCS-style home widgets.
+	Support      SupportSummary        `json:"support"`
+	Automation   AutomationSummary     `json:"automation"`
+	StaffOnline  []StaffPresence       `json:"staff_online"`
+	ClientLogins []models.LoginAttempt `json:"client_logins"`
+	Todos        []models.Todo         `json:"todos"`
+	Health       []HealthCheck         `json:"health_checks"`
+}
+
+// SupportSummary is the ticket queue as it concerns the signed-in staff member.
+type SupportSummary struct {
+	AwaitingReply int64 `json:"awaiting_reply"` // open + customer replies
+	AssignedToMe  int64 `json:"assigned_to_me"`
+	Unassigned    int64 `json:"unassigned"`
+	Answered      int64 `json:"answered"`
+}
+
+// AutomationSummary condenses the cron history for the home screen.
+type AutomationSummary struct {
+	LastRunAt           *time.Time           `json:"last_run_at"`
+	LastRunOK           bool                 `json:"last_run_ok"`
+	FailedLast24h       int64                `json:"failed_last_24h"`
+	PendingModuleQueue  int64                `json:"pending_module_queue"`
+	FailedModuleQueue   int64                `json:"failed_module_queue"`
+	PendingCancellation int64                `json:"pending_cancellations"`
+	RecentRuns          []models.CronTaskRun `json:"recent_runs"`
+}
+
+// StaffPresence is a staff member seen recently; only what the widget shows.
+type StaffPresence struct {
+	ID       uint      `json:"id"`
+	Name     string    `json:"name"`
+	Email    string    `json:"email"`
+	LastSeen time.Time `json:"last_seen_at"`
+}
+
+// HealthCheck is one line of the "system health" widget.
+type HealthCheck struct {
+	Name    string `json:"name"`
+	OK      bool   `json:"ok"`
+	Message string `json:"message"`
 }
 
 // IncomeSummary aggregates revenue over the standard reporting windows.
@@ -119,7 +164,119 @@ func (s *ReportService) Dashboard(ctx context.Context) (*Dashboard, error) {
 		Order("expiry_date asc").Limit(8).Find(&out.ExpiringDomains)
 	db.Where("active = ?", true).Order("reachable asc, name asc").Limit(10).Find(&out.ServerHealth)
 
+	s.fillSupport(ctx, out)
+	s.fillAutomation(ctx, out)
+	s.fillPresence(ctx, out)
+	s.fillHealth(out)
+
 	return out, nil
+}
+
+// fillSupport counts the ticket queues, including the caller's own.
+func (s *ReportService) fillSupport(ctx context.Context, out *Dashboard) {
+	db := s.c.DB.WithContext(ctx).Model(&models.Ticket{})
+	db.Where("status IN ?", []models.TicketStatus{models.TicketOpen, models.TicketCustomerReply}).
+		Count(&out.Support.AwaitingReply)
+	db.Where("status <> ? AND assigned_to IS NULL", models.TicketClosed).Count(&out.Support.Unassigned)
+	db.Where("status = ?", models.TicketAnswered).Count(&out.Support.Answered)
+	if actor := auth.FromContext(ctx); actor != nil && actor.Scope == auth.ScopeAdmin {
+		db.Where("status <> ? AND assigned_to = ?", models.TicketClosed, actor.ID).
+			Count(&out.Support.AssignedToMe)
+		s.c.DB.WithContext(ctx).Where("admin_id = ? AND status <> ?", actor.ID, "completed").
+			Order("due_date asc, id desc").Limit(6).Find(&out.Todos)
+	}
+	if out.Todos == nil {
+		out.Todos = []models.Todo{}
+	}
+}
+
+// fillAutomation summarises cron and module queue state.
+func (s *ReportService) fillAutomation(ctx context.Context, out *Dashboard) {
+	db := s.c.DB.WithContext(ctx)
+	a := &out.Automation
+	db.Order("started_at desc").Limit(8).Find(&a.RecentRuns)
+	if a.RecentRuns == nil {
+		a.RecentRuns = []models.CronTaskRun{}
+	}
+	if len(a.RecentRuns) > 0 {
+		last := a.RecentRuns[0]
+		a.LastRunAt = &last.StartedAt
+		a.LastRunOK = last.Success
+	}
+	db.Model(&models.CronTaskRun{}).
+		Where("success = ? AND started_at >= ?", false, time.Now().Add(-24*time.Hour)).
+		Count(&a.FailedLast24h)
+	db.Model(&models.ModuleQueue{}).Where("completed = ?", false).Count(&a.PendingModuleQueue)
+	db.Model(&models.ModuleQueue{}).Where("completed = ? AND last_error <> ''", false).
+		Count(&a.FailedModuleQueue)
+	db.Model(&models.CancellationRequest{}).Where("status = ?", "pending").Count(&a.PendingCancellation)
+}
+
+// staffPresenceWindow is how recently a staff member must have made a request
+// to count as online.
+const staffPresenceWindow = 15 * time.Minute
+
+// fillPresence lists staff seen recently and the latest client sign-ins.
+func (s *ReportService) fillPresence(ctx context.Context, out *Dashboard) {
+	db := s.c.DB.WithContext(ctx)
+	var admins []models.Admin
+	db.Where("active = ? AND last_seen_at >= ?", true, time.Now().Add(-staffPresenceWindow)).
+		Order("last_seen_at desc").Limit(20).Find(&admins)
+	out.StaffOnline = make([]StaffPresence, 0, len(admins))
+	for _, admin := range admins {
+		name := strings.TrimSpace(admin.FirstName + " " + admin.LastName)
+		if name == "" {
+			name = admin.Username
+		}
+		out.StaffOnline = append(out.StaffOnline, StaffPresence{
+			ID: admin.ID, Name: name, Email: admin.Email, LastSeen: *admin.LastSeenAt,
+		})
+	}
+	db.Where("scope = ? AND success = ?", "client", true).
+		Order("date desc").Limit(8).Find(&out.ClientLogins)
+	if out.ClientLogins == nil {
+		out.ClientLogins = []models.LoginAttempt{}
+	}
+}
+
+// fillHealth turns the figures already gathered into pass/fail lines.
+func (s *ReportService) fillHealth(out *Dashboard) {
+	a := out.Automation
+	checks := []HealthCheck{}
+
+	switch {
+	case a.LastRunAt == nil:
+		checks = append(checks, HealthCheck{Name: "cron", OK: false, Message: "Otomasyon hiç çalışmadı"})
+	case time.Since(*a.LastRunAt) > 24*time.Hour:
+		checks = append(checks, HealthCheck{Name: "cron", OK: false,
+			Message: "Otomasyon " + a.LastRunAt.Format("02.01.2006 15:04") + " tarihinden beri çalışmadı"})
+	case a.FailedLast24h > 0:
+		checks = append(checks, HealthCheck{Name: "cron", OK: false,
+			Message: fmt.Sprintf("Son 24 saatte %d görev hata verdi", a.FailedLast24h)})
+	default:
+		checks = append(checks, HealthCheck{Name: "cron", OK: true, Message: "Otomasyon zamanında çalışıyor"})
+	}
+
+	if out.Counts.ServersDown > 0 {
+		checks = append(checks, HealthCheck{Name: "servers", OK: false,
+			Message: fmt.Sprintf("%d sunucuya erişilemiyor", out.Counts.ServersDown)})
+	} else {
+		checks = append(checks, HealthCheck{Name: "servers", OK: true, Message: "Tüm sunucular erişilebilir"})
+	}
+
+	if a.FailedModuleQueue > 0 {
+		checks = append(checks, HealthCheck{Name: "module_queue", OK: false,
+			Message: fmt.Sprintf("%d modül işlemi hata bekliyor", a.FailedModuleQueue)})
+	} else {
+		checks = append(checks, HealthCheck{Name: "module_queue", OK: true, Message: "Modül kuyruğu temiz"})
+	}
+
+	if s.c.Cfg != nil && s.c.Cfg.App.Env == "production" && !strings.HasPrefix(s.c.Cfg.App.URL, "https://") {
+		checks = append(checks, HealthCheck{Name: "tls", OK: false, Message: "Uygulama adresi HTTPS değil"})
+	} else {
+		checks = append(checks, HealthCheck{Name: "tls", OK: true, Message: "Uygulama adresi güvenli"})
+	}
+	out.Health = checks
 }
 
 // sumTransactions totals incoming payments in a date window.

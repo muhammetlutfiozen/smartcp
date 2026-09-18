@@ -5,6 +5,7 @@ import { DataTable, type Column } from '@/components/DataTable'
 import { useList, useListState } from '@/hooks/useList'
 import { Badge, Card, Modal } from '@/components/ui'
 import { dateTime } from '@/lib/format'
+import { t } from '@/i18n'
 
 interface EmailLog {
   id: number
@@ -23,22 +24,22 @@ export default function ClientEmails() {
   const columns: Column<EmailLog>[] = [
     {
       key: 'subject',
-      header: 'Konu',
+      header: t('Konu'),
       render: (row) => <span className="font-medium">{row.subject}</span>,
     },
     {
       key: 'date',
-      header: 'Gönderim',
+      header: t('Gönderim'),
       align: 'right',
       render: (row) => <span className="tabular text-sm">{dateTime(row.date)}</span>,
     },
     {
       key: 'status',
-      header: 'Durum',
+      header: t('Durum'),
       align: 'right',
       render: (row) => (
         <Badge tone={row.status === 'sent' ? 'success' : 'danger'}>
-          {row.status === 'sent' ? 'Gönderildi' : 'Başarısız'}
+          {row.status === 'sent' ? t('Gönderildi') : t('Başarısız')}
         </Badge>
       ),
     },
@@ -47,8 +48,8 @@ export default function ClientEmails() {
   return (
     <>
       <PageHeader
-        title="E-posta Geçmişi"
-        description="Size gönderdiğimiz tüm bildirimler."
+        title={t('E-posta Geçmişi')}
+        description={t('Size gönderdiğimiz tüm bildirimler.')}
       />
       <Card>
         <DataTable
@@ -59,7 +60,7 @@ export default function ClientEmails() {
           onPageChange={state.setPage}
           rowKey={(row) => row.id}
           onRowClick={setSelected}
-          empty={{ title: 'E-posta kaydı yok' }}
+          empty={{ title: t('E-posta kaydı yok') }}
         />
       </Card>
 
@@ -78,7 +79,7 @@ export default function ClientEmails() {
             </div>
             {/* The body is our own generated template, rendered read-only. */}
             <iframe
-              title="E-posta içeriği"
+              title={t('E-posta içeriği')}
               srcDoc={selected.body}
               sandbox=""
               className="h-[60vh] w-full rounded-lg border border-[var(--border)] bg-white"

@@ -10,13 +10,14 @@ import { PageHeader } from '@/layouts/Shell'
 import { useTabParam } from '@/hooks/useTabParam'
 import { useTheme } from '@/hooks/useTheme'
 import { Card, CardBody, Field, Input, LoadingBlock, Tabs } from '@/components/ui'
+import { t } from '@/i18n'
 
 /* A five-colour categorical ramp keeps every series distinguishable in both
    themes without relying on hue alone for meaning. */
 const SERIES = ['#2563EB', '#EA580C', '#22C55E', '#8B5CF6', '#06B6D4', '#F59E0B']
 
 export default function AdminReports() {
-  const [tab, setTab] = useTabParam('gelir')
+  const [tab, setTab] = useTabParam('revenue')
   const today = new Date().toISOString().slice(0, 10)
   const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10)
   const [from, setFrom] = useState(monthAgo)
@@ -24,35 +25,35 @@ export default function AdminReports() {
 
   return (
     <>
-      <PageHeader title="Raporlar" description="Finansal ve operasyonel analiz." />
+      <PageHeader title={t('Raporlar')} description={t('Finansal ve operasyonel analiz.')} />
 
       <Card>
         <Tabs
           tabs={[
-            { id: 'gelir', label: 'Gelir' },
-            { id: 'urun', label: 'Ürün bazlı' },
-            { id: 'odeme', label: 'Ödeme yöntemleri' },
-            { id: 'buyume', label: 'Büyüme' },
-            { id: 'kayip', label: 'Kayıp oranı' },
+            { id: 'revenue', label: t('Gelir') },
+            { id: 'products', label: t('Ürün bazlı') },
+            { id: 'payment-methods', label: t('Ödeme yöntemleri') },
+            { id: 'growth', label: t('Büyüme') },
+            { id: 'churn', label: t('Kayıp oranı') },
           ]}
           active={tab}
           onChange={setTab}
         />
 
         <div className="flex flex-wrap gap-4 border-b border-[var(--border)] p-4">
-          <Field label="Başlangıç" htmlFor="from" className="w-44">
+          <Field label={t('Başlangıç')} htmlFor="from" className="w-44">
             <Input id="from" type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
           </Field>
-          <Field label="Bitiş" htmlFor="to" className="w-44">
+          <Field label={t('Bitiş')} htmlFor="to" className="w-44">
             <Input id="to" type="date" value={to} onChange={(event) => setTo(event.target.value)} />
           </Field>
         </div>
 
-        {tab === 'gelir' && <RevenueReport from={from} to={to} />}
-        {tab === 'urun' && <ProductReport />}
-        {tab === 'odeme' && <GatewayReport from={from} to={to} />}
-        {tab === 'buyume' && <GrowthReport />}
-        {tab === 'kayip' && <ChurnReport from={from} to={to} />}
+        {tab === 'revenue' && <RevenueReport from={from} to={to} />}
+        {tab === 'products' && <ProductReport />}
+        {tab === 'payment-methods' && <GatewayReport from={from} to={to} />}
+        {tab === 'growth' && <GrowthReport />}
+        {tab === 'churn' && <ChurnReport from={from} to={to} />}
       </Card>
     </>
   )
@@ -97,9 +98,7 @@ function RevenueReport({ from, to }: { from: string; to: string }) {
   return (
     <CardBody>
       <p className="muted-text mb-4 text-sm">
-        Seçili dönemde toplam <strong className="text-[var(--fg)]">{money(total)}</strong> tahsil
-        edildi.
-      </p>
+        {t('Seçili dönemde toplam')}{' '}<strong className="text-[var(--fg)]">{money(total)}</strong> {t('tahsil edildi.')}</p>
       <div className="h-80">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={chart} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
@@ -134,7 +133,7 @@ function ProductReport() {
   if (isLoading) return <LoadingBlock rows={6} />
 
   const chart = (data ?? [])
-    .map((row) => ({ name: row.product_name || 'Silinmiş ürün', mrr: Number(row.mrr), services: row.services }))
+    .map((row) => ({ name: row.product_name || t('Silinmiş ürün'), mrr: Number(row.mrr), services: row.services }))
     .sort((a, b) => b.mrr - a.mrr)
     .slice(0, 10)
 
@@ -163,15 +162,15 @@ function ProductReport() {
         <table className="w-full min-w-max text-sm">
           <thead>
             <tr className="border-b border-[var(--border)]">
-              <th className="data-label px-3 py-2 text-left">Ürün</th>
-              <th className="data-label px-3 py-2 text-right">Hizmet</th>
-              <th className="data-label px-3 py-2 text-right">Aylık gelir</th>
+              <th className="data-label px-3 py-2 text-left">{t('Ürün')}</th>
+              <th className="data-label px-3 py-2 text-right">{t('Hizmet')}</th>
+              <th className="data-label px-3 py-2 text-right">{t('Aylık gelir')}</th>
             </tr>
           </thead>
           <tbody>
             {data?.map((row) => (
               <tr key={row.product_id} className="border-b border-[var(--border)] last:border-0">
-                <td className="px-3 py-2">{row.product_name || 'Silinmiş ürün'}</td>
+                <td className="px-3 py-2">{row.product_name || t('Silinmiş ürün')}</td>
                 <td className="tabular px-3 py-2 text-right">{number(row.services)}</td>
                 <td className="tabular px-3 py-2 text-right font-medium">{money(row.mrr)}</td>
               </tr>
@@ -222,10 +221,10 @@ function GatewayReport({ from, to }: { from: string; to: string }) {
         <table className="w-full min-w-max text-sm">
           <thead>
             <tr className="border-b border-[var(--border)]">
-              <th className="data-label px-3 py-2 text-left">Yöntem</th>
-              <th className="data-label px-3 py-2 text-right">İşlem</th>
-              <th className="data-label px-3 py-2 text-right">Tutar</th>
-              <th className="data-label px-3 py-2 text-right">Komisyon</th>
+              <th className="data-label px-3 py-2 text-left">{t('Yöntem')}</th>
+              <th className="data-label px-3 py-2 text-right">{t('İşlem')}</th>
+              <th className="data-label px-3 py-2 text-right">{t('Tutar')}</th>
+              <th className="data-label px-3 py-2 text-right">{t('Komisyon')}</th>
             </tr>
           </thead>
           <tbody>
@@ -288,10 +287,10 @@ function ChurnReport({ from, to }: { from: string; to: string }) {
 
   return (
     <CardBody className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <Tile label="Dönem başı hizmet" value={number(data.active_at_start)} />
-      <Tile label="Yeni hizmet" value={number(data.new)} tone="success" />
-      <Tile label="İptal + sonlandırma" value={number(data.cancelled + data.terminated)} tone="danger" />
-      <Tile label="Kayıp oranı" value={percent(data.churn_rate)} tone={data.churn_rate > 5 ? 'danger' : 'success'} />
+      <Tile label={t('Dönem başı hizmet')} value={number(data.active_at_start)} />
+      <Tile label={t('Yeni hizmet')} value={number(data.new)} tone="success" />
+      <Tile label={t('İptal + sonlandırma')} value={number(data.cancelled + data.terminated)} tone="danger" />
+      <Tile label={t('Kayıp oranı')} value={percent(data.churn_rate)} tone={data.churn_rate > 5 ? 'danger' : 'success'} />
     </CardBody>
   )
 }

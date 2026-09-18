@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { AlertTriangle, ExternalLink, Loader2 } from 'lucide-react'
 import { api, ApiError } from '@/lib/api'
 import { Button } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface PanelLink {
   url: string
@@ -39,7 +40,7 @@ export default function PanelRedirect() {
       })
       .catch((error: unknown) => {
         if (cancelled) return
-        setState({ error: error instanceof ApiError ? error.message : 'Panele giriş alınamadı.' })
+        setState({ error: error instanceof ApiError ? error.message : t('Panele giriş alınamadı.') })
       })
     return () => {
       cancelled = true
@@ -54,35 +55,32 @@ export default function PanelRedirect() {
             <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-[var(--danger-bg)] text-[var(--danger)]">
               <AlertTriangle className="size-6" />
             </div>
-            <h1 className="text-lg font-semibold">Panele giriş yapılamadı</h1>
+            <h1 className="text-lg font-semibold">{t('Panele giriş yapılamadı')}</h1>
             <p className="muted-text mt-2 text-sm">{state.error}</p>
             <Button className="mt-6" variant="outline" onClick={() => window.close()}>
-              Bu sekmeyi kapat
-            </Button>
+              {t('Bu sekmeyi kapat')}</Button>
           </>
         ) : state.link ? (
           <>
             <ExternalLink className="mx-auto mb-4 size-8 text-[var(--primary)]" />
-            <h1 className="text-lg font-semibold">Yönlendiriliyorsunuz…</h1>
+            <h1 className="text-lg font-semibold">{t('Yönlendiriliyorsunuz…')}</h1>
             <p className="muted-text mt-2 text-sm">
               {state.link.single_sign_on !== false
-                ? 'Oturum açıldı, panel yükleniyor.'
-                : 'Bu modül tek tıkla giriş desteklemiyor; panelin giriş sayfası açılıyor.'}
+                ? t('Oturum açıldı, panel yükleniyor.')
+                : t('Bu modül tek tıkla giriş desteklemiyor; panelin giriş sayfası açılıyor.')}
             </p>
             <a
               href={state.link.url}
               className="mt-4 inline-block text-sm text-[var(--primary)] underline"
             >
-              Otomatik açılmazsa buraya tıklayın
-            </a>
+              {t('Otomatik açılmazsa buraya tıklayın')}</a>
           </>
         ) : (
           <>
             <Loader2 className="mx-auto mb-4 size-8 animate-spin text-[var(--primary)]" />
-            <h1 className="text-lg font-semibold">Panele bağlanılıyor…</h1>
+            <h1 className="text-lg font-semibold">{t('Panele bağlanılıyor…')}</h1>
             <p className="muted-text mt-2 text-sm">
-              Oturum bağlantısı alınıyor, birkaç saniye sürebilir.
-            </p>
+              {t('Oturum bağlantısı alınıyor, birkaç saniye sürebilir.')}</p>
           </>
         )}
       </div>

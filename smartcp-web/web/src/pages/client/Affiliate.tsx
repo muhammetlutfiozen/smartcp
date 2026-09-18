@@ -8,6 +8,7 @@ import {
   Badge, Button, Card, CardBody, CardHeader, EmptyState, Field, Input,
   LoadingBlock, Modal, Stat, useToast,
 } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface AffiliateData {
   stats: {
@@ -40,11 +41,11 @@ export default function ClientAffiliate() {
   const activate = useMutation({
     mutationFn: () => api.post('/client/affiliate/activate'),
     onSuccess: () => {
-      toast.success('Ortaklık hesabınız açıldı')
+      toast.success(t('Ortaklık hesabınız açıldı'))
       void queryClient.invalidateQueries({ queryKey: ['client', 'affiliate'] })
     },
     onError: (caught) =>
-      toast.error('Hesap açılamadı', caught instanceof ApiError ? caught.message : ''),
+      toast.error(t('Hesap açılamadı'), caught instanceof ApiError ? caught.message : ''),
   })
 
   const withdraw = useMutation({
@@ -55,12 +56,12 @@ export default function ClientAffiliate() {
         details: { iban },
       }),
     onSuccess: () => {
-      toast.success('Ödeme talebiniz alındı')
+      toast.success(t('Ödeme talebiniz alındı'))
       setWithdrawOpen(false)
       void queryClient.invalidateQueries({ queryKey: ['client', 'affiliate'] })
     },
     onError: (caught) =>
-      toast.error('Talep gönderilemedi', caught instanceof ApiError ? caught.message : ''),
+      toast.error(t('Talep gönderilemedi'), caught instanceof ApiError ? caught.message : ''),
   })
 
   if (isLoading) {
@@ -74,16 +75,15 @@ export default function ClientAffiliate() {
   if (error || !data) {
     return (
       <>
-        <PageHeader title="Ortaklık Programı" />
+        <PageHeader title={t('Ortaklık Programı')} />
         <Card>
           <EmptyState
             icon={<Handshake className="size-5" />}
-            title="Ortaklık programına katılın"
-            description="Getirdiğiniz her müşteri için komisyon kazanın. Katılmak ücretsizdir."
+            title={t('Ortaklık programına katılın')}
+            description={t('Getirdiğiniz her müşteri için komisyon kazanın. Katılmak ücretsizdir.')}
             action={
               <Button onClick={() => activate.mutate()} loading={activate.isPending}>
-                Hemen katıl
-              </Button>
+                {t('Hemen katıl')}</Button>
             }
           />
         </Card>
@@ -96,8 +96,8 @@ export default function ClientAffiliate() {
   return (
     <>
       <PageHeader
-        title="Ortaklık Programı"
-        description={`Komisyon oranınız: %${Number(stats.affiliate.commission_rate).toFixed(0)}`}
+        title={t('Ortaklık Programı')}
+        description={t('Komisyon oranınız: %{0}', { 0: Number(stats.affiliate.commission_rate).toFixed(0) })}
         actions={
           <Button
             variant="accent"
@@ -105,28 +105,26 @@ export default function ClientAffiliate() {
             onClick={() => setWithdrawOpen(true)}
           >
             <Wallet className="size-4" />
-            Ödeme talep et
-          </Button>
+            {t('Ödeme talep et')}</Button>
         }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Bakiye" value={money(stats.affiliate.balance)} icon={<Wallet className="size-5" />} tone="success" />
-        <Stat label="Ziyaretçi" value={stats.visitors} icon={<TrendingUp className="size-5" />} />
-        <Stat label="Kayıt olan" value={stats.signups} icon={<Users className="size-5" />} tone="info" />
-        <Stat label="Bekleyen komisyon" value={money(stats.pending_total)} tone="warning" />
+        <Stat label={t('Bakiye')} value={money(stats.affiliate.balance)} icon={<Wallet className="size-5" />} tone="success" />
+        <Stat label={t('Ziyaretçi')} value={stats.visitors} icon={<TrendingUp className="size-5" />} />
+        <Stat label={t('Kayıt olan')} value={stats.signups} icon={<Users className="size-5" />} tone="info" />
+        <Stat label={t('Bekleyen komisyon')} value={money(stats.pending_total)} tone="warning" />
       </div>
 
       <Card className="mt-6">
         <CardHeader
-          title="Referans bağlantınız"
-          description="Bu bağlantıyla gelen ziyaretçiler size atanır."
+          title={t('Referans bağlantınız')}
+          description={t('Bu bağlantıyla gelen ziyaretçiler size atanır.')}
         />
         <CardBody>
           <div className="flex flex-wrap gap-2">
             <label htmlFor="referral-url" className="sr-only">
-              Referans bağlantınız
-            </label>
+              {t('Referans bağlantınız')}</label>
             <Input
               id="referral-url"
               readOnly
@@ -137,22 +135,21 @@ export default function ClientAffiliate() {
               variant="outline"
               onClick={() => {
                 void navigator.clipboard.writeText(stats.referral_url)
-                toast.success('Bağlantı kopyalandı')
+                toast.success(t('Bağlantı kopyalandı'))
               }}
             >
               <Copy className="size-4" />
-              Kopyala
-            </Button>
+              {t('Kopyala')}</Button>
           </div>
         </CardBody>
       </Card>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Komisyonlar" />
+          <CardHeader title={t('Komisyonlar')} />
           {(data.commissions ?? []).length === 0 ? (
             <CardBody>
-              <p className="muted-text text-sm">Henüz komisyon kaydı yok.</p>
+              <p className="muted-text text-sm">{t('Henüz komisyon kaydı yok.')}</p>
             </CardBody>
           ) : (
             <ul className="divide-y divide-[var(--border)]">
@@ -165,10 +162,10 @@ export default function ClientAffiliate() {
                   <span className="tabular text-sm font-medium">{money(commission.amount)}</span>
                   <Badge tone={commission.status === 'cleared' ? 'success' : commission.status === 'paid' ? 'info' : 'warning'}>
                     {commission.status === 'cleared'
-                      ? 'Onaylandı'
+                      ? t('Onaylandı')
                       : commission.status === 'paid'
-                        ? 'Ödendi'
-                        : 'Beklemede'}
+                        ? t('Ödendi')
+                        : t('Beklemede')}
                   </Badge>
                 </li>
               ))}
@@ -177,10 +174,10 @@ export default function ClientAffiliate() {
         </Card>
 
         <Card>
-          <CardHeader title="Ödeme talepleri" />
+          <CardHeader title={t('Ödeme talepleri')} />
           {(data.withdrawals ?? []).length === 0 ? (
             <CardBody>
-              <p className="muted-text text-sm">Henüz ödeme talebiniz yok.</p>
+              <p className="muted-text text-sm">{t('Henüz ödeme talebiniz yok.')}</p>
             </CardBody>
           ) : (
             <ul className="divide-y divide-[var(--border)]">
@@ -189,7 +186,7 @@ export default function ClientAffiliate() {
                   <span className="muted-text text-sm">{date(item.date)}</span>
                   <span className="tabular text-sm font-medium">{money(item.amount)}</span>
                   <Badge tone={item.status === 'paid' ? 'success' : item.status === 'rejected' ? 'danger' : 'warning'}>
-                    {item.status === 'paid' ? 'Ödendi' : item.status === 'rejected' ? 'Reddedildi' : 'Beklemede'}
+                    {item.status === 'paid' ? t('Ödendi') : item.status === 'rejected' ? t('Reddedildi') : t('Beklemede')}
                   </Badge>
                 </li>
               ))}
@@ -201,25 +198,23 @@ export default function ClientAffiliate() {
       <Modal
         open={withdrawOpen}
         onClose={() => setWithdrawOpen(false)}
-        title="Ödeme talebi"
-        description={`Kullanılabilir bakiye: ${money(stats.affiliate.balance)}`}
+        title={t('Ödeme talebi')}
+        description={t('Kullanılabilir bakiye: {0}', { 0: money(stats.affiliate.balance) })}
         footer={
           <>
             <Button variant="ghost" onClick={() => setWithdrawOpen(false)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               onClick={() => withdraw.mutate()}
               loading={withdraw.isPending}
               disabled={!amount || iban.length < 20}
             >
-              Talebi gönder
-            </Button>
+              {t('Talebi gönder')}</Button>
           </>
         }
       >
         <div className="space-y-4">
-          <Field label="Tutar" htmlFor="amount" required>
+          <Field label={t('Tutar')} htmlFor="amount" required>
             <Input
               id="amount"
               inputMode="decimal"
@@ -227,11 +222,11 @@ export default function ClientAffiliate() {
               onChange={(event) => setAmount(event.target.value)}
             />
           </Field>
-          <Field label="IBAN" htmlFor="iban" required hint="Ödeme bu hesaba yapılacaktır.">
+          <Field label="IBAN" htmlFor="iban" required hint={t('Ödeme bu hesaba yapılacaktır.')}>
             <Input
               id="iban"
               value={iban}
-              placeholder="TR00 0000 0000 0000 0000 0000 00"
+              placeholder={t('TR00 0000 0000 0000 0000 0000 00')}
               onChange={(event) => setIban(event.target.value)}
               className="font-mono"
             />

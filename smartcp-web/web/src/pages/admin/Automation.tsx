@@ -10,6 +10,7 @@ import { DataTable, type Column } from '@/components/DataTable'
 import {
   Badge, Button, Card, CardBody, CardHeader, LoadingBlock, Modal, Tabs, useToast,
 } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface TaskStatus {
   name: string
@@ -33,14 +34,14 @@ export default function AdminAutomation() {
   return (
     <>
       <PageHeader
-        title="Otomasyon"
-        description="Faturalama, askıya alma ve senkronizasyon görevleri ile çalışma geçmişi."
+        title={t('Otomasyon')}
+        description={t('Faturalama, askıya alma ve senkronizasyon görevleri ile çalışma geçmişi.')}
       />
       <Card className="mb-6">
         <Tabs
           tabs={[
-            { id: 'tasks', label: 'Görevler' },
-            { id: 'history', label: 'Çalışma geçmişi' },
+            { id: 'tasks', label: t('Görevler') },
+            { id: 'history', label: t('Çalışma geçmişi') },
           ]}
           active={tab}
           onChange={setTab}
@@ -76,32 +77,32 @@ function RunHistory() {
   const columns: Column<CronRun>[] = [
     {
       key: 'task',
-      header: 'Görev',
+      header: t('Görev'),
       render: (row) => <span className="font-mono text-sm">{row.task}</span>,
     },
     {
       key: 'started_at',
-      header: 'Başlangıç',
+      header: t('Başlangıç'),
       render: (row) => <span className="tabular text-sm">{dateTime(row.started_at)}</span>,
     },
     {
       key: 'duration_ms',
-      header: 'Süre',
+      header: t('Süre'),
       align: 'right',
       render: (row) => <span className="tabular text-sm">{row.duration_ms} ms</span>,
     },
     {
       key: 'processed',
-      header: 'İşlenen',
+      header: t('İşlenen'),
       align: 'right',
       render: (row) => <span className="tabular text-sm">{row.processed}</span>,
     },
     {
       key: 'success',
-      header: 'Sonuç',
+      header: t('Sonuç'),
       align: 'right',
       render: (row) =>
-        row.success ? <Badge tone="success">Başarılı</Badge> : <Badge tone="danger">Hata</Badge>,
+        row.success ? <Badge tone="success">{t('Başarılı')}</Badge> : <Badge tone="danger">{t('Hata')}</Badge>,
     },
   ]
 
@@ -114,8 +115,8 @@ function RunHistory() {
         rowKey={(row) => row.id}
         onRowClick={setDetail}
         empty={{
-          title: 'Çalışma kaydı yok',
-          description: 'Görevler çalıştıkça geçmiş burada birikir.',
+          title: t('Çalışma kaydı yok'),
+          description: t('Görevler çalıştıkça geçmiş burada birikir.'),
         }}
         dense
       />
@@ -130,21 +131,20 @@ function RunHistory() {
         {detail && (
           <div className="space-y-3 text-sm">
             <p>
-              <span className="muted-text">Bitiş:</span> {dateTime(detail.finished_at)} ·{' '}
-              {detail.duration_ms} ms · {detail.processed} kayıt
-            </p>
+              <span className="muted-text">{t('Bitiş:')}</span> {dateTime(detail.finished_at)} ·{' '}
+              {detail.duration_ms} {t('ms ·')}{' '}{detail.processed} {t('kayıt')}</p>
             {detail.error && (
               <div>
-                <p className="data-label mb-1">Hata</p>
+                <p className="data-label mb-1">{t('Hata')}</p>
                 <pre className="overflow-x-auto rounded-lg bg-[var(--danger-bg)] p-3 text-xs text-[var(--danger)]">
                   {detail.error}
                 </pre>
               </div>
             )}
             <div>
-              <p className="data-label mb-1">Çıktı</p>
+              <p className="data-label mb-1">{t('Çıktı')}</p>
               <pre className="overflow-x-auto rounded-lg bg-[var(--muted)] p-3 text-xs">
-                {detail.output || 'Çıktı yok'}
+                {detail.output || t('Çıktı yok')}
               </pre>
             </div>
           </div>
@@ -168,21 +168,21 @@ function TaskGrid() {
   const run = useMutation({
     mutationFn: (task: string) => api.post(`/cron/trigger/${task}`),
     onSuccess: (result) => {
-      toast.success('Görev çalıştırıldı', (result.data as { message?: string })?.message)
+      toast.success(t('Görev çalıştırıldı'), (result.data as { message?: string })?.message)
       void queryClient.invalidateQueries({ queryKey: ['admin', 'cron-status'] })
     },
     onError: (error) =>
-      toast.error('Görev başarısız', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Görev başarısız'), error instanceof ApiError ? error.message : ''),
   })
 
   const runAll = useMutation({
     mutationFn: () => api.post('/cron/trigger'),
     onSuccess: () => {
-      toast.success('Tüm görevler çalıştırıldı')
+      toast.success(t('Tüm görevler çalıştırıldı'))
       void queryClient.invalidateQueries({ queryKey: ['admin', 'cron-status'] })
     },
     onError: (error) =>
-      toast.error('Çalıştırılamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Çalıştırılamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   return (
@@ -191,8 +191,7 @@ function TaskGrid() {
         <div className="mb-4 flex justify-end">
           <Button onClick={() => runAll.mutate()} loading={runAll.isPending}>
             <PlayCircle className="size-4" />
-            Tümünü çalıştır
-          </Button>
+            {t('Tümünü çalıştır')}</Button>
         </div>
       )}
 
@@ -216,14 +215,13 @@ function TaskGrid() {
                       onClick={() => run.mutate(task.name)}
                     >
                       <Play className="size-4" />
-                      Çalıştır
-                    </Button>
+                      {t('Çalıştır')}</Button>
                   )
                 }
               />
               <CardBody className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <span className="data-label">Zamanlama</span>
+                  <span className="data-label">{t('Zamanlama')}</span>
                   <code className="rounded bg-[var(--muted)] px-1.5 py-0.5 font-mono text-xs">
                     {task.schedule}
                   </code>
@@ -238,9 +236,9 @@ function TaskGrid() {
                         <XCircle className="size-4 text-[var(--danger)]" />
                       )}
                       <span className="text-sm font-medium">
-                        {task.last_run.success ? 'Başarılı' : 'Başarısız'}
+                        {task.last_run.success ? t('Başarılı') : t('Başarısız')}
                       </span>
-                      <Badge tone="neutral">{task.last_run.processed} kayıt</Badge>
+                      <Badge tone="neutral">{task.last_run.processed} {t('kayıt')}</Badge>
                       <span className="muted-text ml-auto text-xs">
                         {relative(task.last_run.started_at)}
                       </span>
@@ -252,11 +250,10 @@ function TaskGrid() {
                       <p className="mt-2 text-xs text-[var(--danger)]">{task.last_run.error}</p>
                     )}
                     <p className="muted-text mt-1 text-xs">
-                      {dateTime(task.last_run.started_at)} · {task.last_run.duration_ms} ms
-                    </p>
+                      {dateTime(task.last_run.started_at)} · {task.last_run.duration_ms} ms</p>
                   </div>
                 ) : (
-                  <p className="muted-text text-sm">Henüz çalıştırılmadı.</p>
+                  <p className="muted-text text-sm">{t('Henüz çalıştırılmadı.')}</p>
                 )}
               </CardBody>
             </Card>

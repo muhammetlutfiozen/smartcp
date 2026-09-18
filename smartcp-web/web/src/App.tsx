@@ -62,6 +62,29 @@ const AdminContent = lazy(() => import('@/pages/admin/Content'))
 const AdminAddons = lazy(() => import('@/pages/admin/Addons'))
 const PanelRedirect = lazy(() => import('@/pages/admin/PanelRedirect'))
 const PaymentReturn = lazy(() => import('@/pages/client/PaymentReturn'))
+const AdminUsers = lazy(() => import('@/pages/admin/Users'))
+const AdminClientCreate = lazy(() => import('@/pages/admin/ClientCreate'))
+const AdminServiceAddons = lazy(() => import('@/pages/admin/ServiceAddons'))
+const AdminOrderCreate = lazy(() => import('@/pages/admin/OrderCreate'))
+const AdminTicketCreate = lazy(() => import('@/pages/admin/TicketCreate'))
+const BillingPages = lazy(() => import('@/pages/admin/Billing').then((m) => ({ default: m.InvoiceTotals })))
+const BillableItemsPage = lazy(() => import('@/pages/admin/Billing').then((m) => ({ default: m.BillableItems })))
+const DisputesPage = lazy(() => import('@/pages/admin/Billing').then((m) => ({ default: m.Disputes })))
+const GatewayLogPage = lazy(() => import('@/pages/admin/Billing').then((m) => ({ default: m.GatewayLog })))
+const DailyPerformancePage = lazy(() => import('@/pages/admin/ReportPages').then((m) => ({ default: m.DailyPerformance })))
+const IncomeForecastPage = lazy(() => import('@/pages/admin/ReportPages').then((m) => ({ default: m.IncomeForecast })))
+const AnnualIncomePage = lazy(() => import('@/pages/admin/ReportPages').then((m) => ({ default: m.AnnualIncome })))
+const NewCustomersPage = lazy(() => import('@/pages/admin/ReportPages').then((m) => ({ default: m.NewCustomers })))
+const TicketFeedbackPage = lazy(() => import('@/pages/admin/ReportPages').then((m) => ({ default: m.TicketFeedback })))
+const InvoiceExportPage = lazy(() => import('@/pages/admin/ReportPages').then((m) => ({ default: m.InvoiceExport })))
+const WhoisPage = lazy(() => import('@/pages/admin/ToolPages').then((m) => ({ default: m.WhoisTool })))
+const DNSResolverPage = lazy(() => import('@/pages/admin/ToolPages').then((m) => ({ default: m.DNSResolverTool })))
+const LinkTrackingPage = lazy(() => import('@/pages/admin/ToolPages').then((m) => ({ default: m.LinkTrackingTool })))
+const IntegrationCodePage = lazy(() => import('@/pages/admin/ToolPages').then((m) => ({ default: m.IntegrationCodeTool })))
+const DatabasePage = lazy(() => import('@/pages/admin/ToolPages').then((m) => ({ default: m.DatabaseTool })))
+const CleanupPage = lazy(() => import('@/pages/admin/ToolPages').then((m) => ({ default: m.CleanupTool })))
+const SystemInfoPage = lazy(() => import('@/pages/admin/ToolPages').then((m) => ({ default: m.SystemInfoTool })))
+const SystemUpdatePage = lazy(() => import('@/pages/admin/ToolPages').then((m) => ({ default: m.SystemUpdateTool })))
 const AdminTransactions = lazy(() => import('@/pages/admin/Transactions'))
 const AdminSearch = lazy(() => import('@/pages/admin/Search'))
 const AdminProfile = lazy(() => import('@/pages/admin/Profile'))
@@ -160,6 +183,29 @@ export function App() {
         <Route path="/admin" element={<RequireAuth scope="admin"><AdminLayout /></RequireAuth>}>
           <Route index element={<AdminDashboard />} />
           <Route path="clients" element={<AdminClients />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="clients/new" element={<AdminClientCreate />} />
+          <Route path="services/addons" element={<AdminServiceAddons />} />
+          <Route path="orders/new" element={<AdminOrderCreate />} />
+          <Route path="tickets/new" element={<AdminTicketCreate />} />
+          <Route path="invoices/totals" element={<BillingPages />} />
+          <Route path="billable-items" element={<BillableItemsPage />} />
+          <Route path="disputes" element={<DisputesPage />} />
+          <Route path="logs/gateway" element={<GatewayLogPage />} />
+          <Route path="reports/daily-performance" element={<DailyPerformancePage />} />
+          <Route path="reports/income-forecast" element={<IncomeForecastPage />} />
+          <Route path="reports/annual-income" element={<AnnualIncomePage />} />
+          <Route path="reports/new-customers" element={<NewCustomersPage />} />
+          <Route path="reports/ticket-feedback" element={<TicketFeedbackPage />} />
+          <Route path="reports/invoice-export" element={<InvoiceExportPage />} />
+          <Route path="tools/whois" element={<WhoisPage />} />
+          <Route path="tools/dns-resolver" element={<DNSResolverPage />} />
+          <Route path="tools/link-tracking" element={<LinkTrackingPage />} />
+          <Route path="tools/integration-code" element={<IntegrationCodePage />} />
+          <Route path="tools/database" element={<DatabasePage />} />
+          <Route path="tools/cleanup" element={<CleanupPage />} />
+          <Route path="tools/system-info" element={<SystemInfoPage />} />
+          <Route path="tools/system-update" element={<SystemUpdatePage />} />
           <Route path="clients/:id" element={<AdminClientDetail />} />
           <Route path="services" element={<AdminServices />} />
           <Route path="services/:id" element={<AdminServiceDetail />} />

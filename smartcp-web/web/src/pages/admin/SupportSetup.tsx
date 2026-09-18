@@ -16,6 +16,7 @@ import {
 } from '@/components/ui'
 import { useCollection } from '@/hooks/useCollection'
 import { fetchData } from '@/lib/api'
+import { t } from '@/i18n'
 
 interface Department {
   id: number
@@ -53,10 +54,9 @@ export function DepartmentsPanel() {
       <CardBody className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold">Destek departmanları</h3>
+            <h3 className="text-sm font-semibold">{t('Destek departmanları')}</h3>
             <p className="muted-text text-sm">
-              Talep kuyrukları, otomatik kapatma süreleri ve e-posta aktarımı.
-            </p>
+              {t('Talep kuyrukları, otomatik kapatma süreleri ve e-posta aktarımı.')}</p>
           </div>
           <Button
             size="sm"
@@ -71,15 +71,14 @@ export function DepartmentsPanel() {
               })
             }
           >
-            <Plus className="size-4" /> Departman ekle
-          </Button>
+            <Plus className="size-4" /> {t('Departman ekle')}</Button>
         </div>
 
         {rows.length === 0 ? (
           <EmptyState
             icon={<Inbox className="size-6" />}
-            title="Departman yok"
-            description="Müşterilerin talep açabilmesi için en az bir departman gerekir."
+            title={t('Departman yok')}
+            description={t('Müşterilerin talep açabilmesi için en az bir departman gerekir.')}
           />
         ) : (
           <ul className="divide-y divide-[var(--border)]">
@@ -88,21 +87,20 @@ export function DepartmentsPanel() {
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{department.name}</p>
                   <p className="muted-text text-sm">
-                    {department.email || 'E-posta tanımsız'}
+                    {department.email || t('E-posta tanımsız')}
                     {department.auto_close_days > 0 &&
-                      ` · ${department.auto_close_days} gün sonra otomatik kapanır`}
+                      t(' · {0} gün sonra otomatik kapanır', { 0: department.auto_close_days })}
                   </p>
                 </div>
-                {department.hidden && <Badge tone="neutral">Gizli</Badge>}
-                {department.pipe_replies && <Badge tone="info">E-posta aktarımı</Badge>}
+                {department.hidden && <Badge tone="neutral">{t('Gizli')}</Badge>}
+                {department.pipe_replies && <Badge tone="info">{t('E-posta aktarımı')}</Badge>}
                 <Button variant="ghost" size="sm" onClick={() => setEditing({ ...department })}>
-                  Düzenle
-                </Button>
+                  {t('Düzenle')}</Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => remove.mutate(department.id)}
-                  aria-label={`${department.name} departmanını sil`}
+                  aria-label={t('{0} departmanını sil', { 0: department.name })}
                 >
                   <Trash2 className="size-4" />
                 </Button>
@@ -115,35 +113,33 @@ export function DepartmentsPanel() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'Departmanı düzenle' : 'Yeni departman'}
+        title={editing?.id ? t('Departmanı düzenle') : t('Yeni departman')}
         size="lg"
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={save.isPending}
               onClick={() =>
                 editing && save.mutate(editing, { onSuccess: () => setEditing(null) })
               }
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editing && (
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Departman adı" htmlFor="dp-name" required>
+              <Field label={t('Departman adı')} htmlFor="dp-name" required>
                 <Input
                   id="dp-name"
                   value={editing.name ?? ''}
                   onChange={(event) => setEditing({ ...editing, name: event.target.value })}
                 />
               </Field>
-              <Field label="E-posta adresi" htmlFor="dp-mail">
+              <Field label={t('E-posta adresi')} htmlFor="dp-mail">
                 <Input
                   id="dp-mail"
                   type="email"
@@ -152,7 +148,7 @@ export function DepartmentsPanel() {
                 />
               </Field>
             </div>
-            <Field label="Açıklama" htmlFor="dp-desc">
+            <Field label={t('Açıklama')} htmlFor="dp-desc">
               <Textarea
                 id="dp-desc"
                 rows={2}
@@ -162,9 +158,9 @@ export function DepartmentsPanel() {
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
-                label="Otomatik kapatma (gün)"
+                label={t('Otomatik kapatma (gün)')}
                 htmlFor="dp-close"
-                hint="0 = otomatik kapatma yok"
+                hint={t('0 = otomatik kapatma yok')}
               >
                 <Input
                   id="dp-close"
@@ -175,7 +171,7 @@ export function DepartmentsPanel() {
                   }
                 />
               </Field>
-              <Field label="Sıra" htmlFor="dp-sort">
+              <Field label={t('Sıra')} htmlFor="dp-sort">
                 <Input
                   id="dp-sort"
                   type="number"
@@ -189,26 +185,26 @@ export function DepartmentsPanel() {
 
             <div className="grid gap-2 sm:grid-cols-2">
               <Checkbox
-                label="Müşteri panelinde gizle"
+                label={t('Müşteri panelinde gizle')}
                 checked={editing.hidden ?? false}
                 onChange={(event) => setEditing({ ...editing, hidden: event.target.checked })}
               />
               <Checkbox
-                label="Yalnızca kayıtlı müşteriler"
+                label={t('Yalnızca kayıtlı müşteriler')}
                 checked={editing.clients_only ?? false}
                 onChange={(event) =>
                   setEditing({ ...editing, clients_only: event.target.checked })
                 }
               />
               <Checkbox
-                label="Otomatik yanıt gönderme"
+                label={t('Otomatik yanıt gönderme')}
                 checked={editing.no_auto_responder ?? false}
                 onChange={(event) =>
                   setEditing({ ...editing, no_auto_responder: event.target.checked })
                 }
               />
               <Checkbox
-                label="Kapanışta memnuniyet anketi gönder"
+                label={t('Kapanışta memnuniyet anketi gönder')}
                 checked={editing.feedback_request ?? false}
                 onChange={(event) =>
                   setEditing({ ...editing, feedback_request: event.target.checked })
@@ -217,9 +213,9 @@ export function DepartmentsPanel() {
             </div>
 
             <fieldset className="space-y-3 border-t border-[var(--border)] pt-4">
-              <legend className="data-label">E-posta aktarımı (IMAP)</legend>
+              <legend className="data-label">{t('E-posta aktarımı (IMAP)')}</legend>
               <Checkbox
-                label="Gelen e-postaları talebe çevir"
+                label={t('Gelen e-postaları talebe çevir')}
                 checked={editing.pipe_replies ?? false}
                 onChange={(event) =>
                   setEditing({ ...editing, pipe_replies: event.target.checked })
@@ -227,7 +223,7 @@ export function DepartmentsPanel() {
               />
               {editing.pipe_replies && (
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="IMAP sunucusu" htmlFor="dp-imap-host">
+                  <Field label={t('IMAP sunucusu')} htmlFor="dp-imap-host">
                     <Input
                       id="dp-imap-host"
                       value={editing.imap_host ?? ''}
@@ -236,7 +232,7 @@ export function DepartmentsPanel() {
                       }
                     />
                   </Field>
-                  <Field label="Port" htmlFor="dp-imap-port">
+                  <Field label={t('Port')} htmlFor="dp-imap-port">
                     <Input
                       id="dp-imap-port"
                       type="number"
@@ -246,7 +242,7 @@ export function DepartmentsPanel() {
                       }
                     />
                   </Field>
-                  <Field label="Kullanıcı adı" htmlFor="dp-imap-user">
+                  <Field label={t('Kullanıcı adı')} htmlFor="dp-imap-user">
                     <Input
                       id="dp-imap-user"
                       value={editing.imap_user ?? ''}
@@ -256,9 +252,9 @@ export function DepartmentsPanel() {
                     />
                   </Field>
                   <Field
-                    label="Şifre"
+                    label={t('Şifre')}
                     htmlFor="dp-imap-pass"
-                    hint="Boş bırakılırsa mevcut şifre korunur."
+                    hint={t('Boş bırakılırsa mevcut şifre korunur.')}
                   >
                     <Input
                       id="dp-imap-pass"
@@ -270,7 +266,7 @@ export function DepartmentsPanel() {
                     />
                   </Field>
                   <Checkbox
-                    label="SSL/TLS kullan"
+                    label={t('SSL/TLS kullan')}
                     checked={editing.imap_ssl ?? true}
                     onChange={(event) =>
                       setEditing({ ...editing, imap_ssl: event.target.checked })
@@ -309,18 +305,16 @@ export function RepliesPanel() {
       <CardBody className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold">Hazır yanıtlar</h3>
+            <h3 className="text-sm font-semibold">{t('Hazır yanıtlar')}</h3>
             <p className="muted-text text-sm">
-              Sık verilen cevapları tek tıkla yanıt kutusuna eklemek için.
-            </p>
+              {t('Sık verilen cevapları tek tıkla yanıt kutusuna eklemek için.')}</p>
           </div>
           <Button size="sm" onClick={() => setEditing({ name: '', reply: '', sort_order: 0 })}>
-            <Plus className="size-4" /> Yanıt ekle
-          </Button>
+            <Plus className="size-4" /> {t('Yanıt ekle')}</Button>
         </div>
 
         {rows.length === 0 ? (
-          <p className="muted-text text-sm">Hazır yanıt yok.</p>
+          <p className="muted-text text-sm">{t('Hazır yanıt yok.')}</p>
         ) : (
           <ul className="divide-y divide-[var(--border)]">
             {rows.map((reply) => (
@@ -330,13 +324,12 @@ export function RepliesPanel() {
                   <p className="muted-text line-clamp-1 text-sm">{reply.reply}</p>
                 </div>
                 <Button variant="ghost" size="sm" onClick={() => setEditing({ ...reply })}>
-                  Düzenle
-                </Button>
+                  {t('Düzenle')}</Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => remove.mutate(reply.id)}
-                  aria-label={`${reply.name} yanıtını sil`}
+                  aria-label={t('{0} yanıtını sil', { 0: reply.name })}
                 >
                   <Trash2 className="size-4" />
                 </Button>
@@ -349,34 +342,32 @@ export function RepliesPanel() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'Yanıtı düzenle' : 'Yeni hazır yanıt'}
+        title={editing?.id ? t('Yanıtı düzenle') : t('Yeni hazır yanıt')}
         size="lg"
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={save.isPending}
               onClick={() =>
                 editing && save.mutate(editing, { onSuccess: () => setEditing(null) })
               }
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editing && (
           <div className="space-y-4">
-            <Field label="Başlık" htmlFor="pr-name" required>
+            <Field label={t('Başlık')} htmlFor="pr-name" required>
               <Input
                 id="pr-name"
                 value={editing.name ?? ''}
                 onChange={(event) => setEditing({ ...editing, name: event.target.value })}
               />
             </Field>
-            <Field label="Yanıt metni" htmlFor="pr-body" required>
+            <Field label={t('Yanıt metni')} htmlFor="pr-body" required>
               <Textarea
                 id="pr-body"
                 rows={10}
@@ -408,18 +399,18 @@ interface EscalationRule {
 
 const TICKET_STATUSES = ['open', 'answered', 'customer_reply', 'on_hold', 'in_progress']
 const STATUS_LABELS: Record<string, string> = {
-  open: 'Açık',
-  answered: 'Yanıtlandı',
-  customer_reply: 'Müşteri yanıtladı',
+  open: t('Açık'),
+  answered: t('Yanıtlandı'),
+  customer_reply: t('Müşteri yanıtladı'),
   on_hold: 'Beklemede',
-  in_progress: 'İşlemde',
-  closed: 'Kapalı',
+  in_progress: t('İşlemde'),
+  closed: t('Kapalı'),
 }
 const PRIORITIES = ['low', 'medium', 'high']
 const PRIORITY_LABELS: Record<string, string> = {
-  low: 'Düşük',
+  low: t('Düşük'),
   medium: 'Orta',
-  high: 'Yüksek',
+  high: t('Yüksek'),
 }
 
 /** EscalationPanel defines the rules that bump stale tickets automatically. */
@@ -462,10 +453,9 @@ export function EscalationPanel() {
       <CardBody className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold">Yükseltme kuralları</h3>
+            <h3 className="text-sm font-semibold">{t('Yükseltme kuralları')}</h3>
             <p className="muted-text text-sm">
-              Belirtilen süre boyunca hareket görmeyen talepler otomatik olarak yükseltilir.
-            </p>
+              {t('Belirtilen süre boyunca hareket görmeyen talepler otomatik olarak yükseltilir.')}</p>
           </div>
           <Button
             size="sm"
@@ -480,12 +470,11 @@ export function EscalationPanel() {
               })
             }
           >
-            <Plus className="size-4" /> Kural ekle
-          </Button>
+            <Plus className="size-4" /> {t('Kural ekle')}</Button>
         </div>
 
         {rows.length === 0 ? (
-          <p className="muted-text text-sm">Tanımlı yükseltme kuralı yok.</p>
+          <p className="muted-text text-sm">{t('Tanımlı yükseltme kuralı yok.')}</p>
         ) : (
           <ul className="divide-y divide-[var(--border)]">
             {rows.map((rule) => (
@@ -493,23 +482,22 @@ export function EscalationPanel() {
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{rule.name}</p>
                   <p className="muted-text text-sm">
-                    {rule.interval_minutes} dakika hareketsizlik →{' '}
+                    {rule.interval_minutes} {t('dakika hareketsizlik →')}{' '}
                     {rule.new_priority
-                      ? `öncelik ${PRIORITY_LABELS[rule.new_priority] ?? rule.new_priority}`
-                      : 'yükselt'}
+                      ? t('öncelik {0}', { 0: PRIORITY_LABELS[rule.new_priority] ?? rule.new_priority })
+                      : t('yükselt')}
                   </p>
                 </div>
                 <Badge tone={rule.active ? 'success' : 'neutral'}>
-                  {rule.active ? 'Etkin' : 'Kapalı'}
+                  {rule.active ? t('Etkin') : t('Kapalı')}
                 </Badge>
                 <Button variant="ghost" size="sm" onClick={() => setEditing({ ...rule })}>
-                  Düzenle
-                </Button>
+                  {t('Düzenle')}</Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => remove.mutate(rule.id)}
-                  aria-label={`${rule.name} kuralını sil`}
+                  aria-label={t('{0} kuralını sil', { 0: rule.name })}
                 >
                   <Trash2 className="size-4" />
                 </Button>
@@ -522,35 +510,33 @@ export function EscalationPanel() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'Kuralı düzenle' : 'Yeni yükseltme kuralı'}
+        title={editing?.id ? t('Kuralı düzenle') : t('Yeni yükseltme kuralı')}
         size="lg"
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={save.isPending}
               onClick={() =>
                 editing && save.mutate(editing, { onSuccess: () => setEditing(null) })
               }
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editing && (
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Kural adı" htmlFor="er-name" required>
+              <Field label={t('Kural adı')} htmlFor="er-name" required>
                 <Input
                   id="er-name"
                   value={editing.name ?? ''}
                   onChange={(event) => setEditing({ ...editing, name: event.target.value })}
                 />
               </Field>
-              <Field label="Hareketsizlik süresi (dakika)" htmlFor="er-interval">
+              <Field label={t('Hareketsizlik süresi (dakika)')} htmlFor="er-interval">
                 <Input
                   id="er-interval"
                   type="number"
@@ -563,7 +549,7 @@ export function EscalationPanel() {
             </div>
 
             <fieldset>
-              <legend className="data-label mb-2">Hangi durumlarda</legend>
+              <legend className="data-label mb-2">{t('Hangi durumlarda')}</legend>
               <div className="flex flex-wrap gap-3">
                 {TICKET_STATUSES.map((value) => (
                   <Checkbox
@@ -577,7 +563,7 @@ export function EscalationPanel() {
             </fieldset>
 
             <fieldset>
-              <legend className="data-label mb-2">Hangi önceliklerde</legend>
+              <legend className="data-label mb-2">{t('Hangi önceliklerde')}</legend>
               <div className="flex flex-wrap gap-3">
                 {PRIORITIES.map((value) => (
                   <Checkbox
@@ -591,7 +577,7 @@ export function EscalationPanel() {
             </fieldset>
 
             <fieldset>
-              <legend className="data-label mb-2">Hangi departmanlarda</legend>
+              <legend className="data-label mb-2">{t('Hangi departmanlarda')}</legend>
               <div className="flex flex-wrap gap-3">
                 {(departments ?? []).map((department) => (
                   <Checkbox
@@ -605,7 +591,7 @@ export function EscalationPanel() {
             </fieldset>
 
             <div className="grid gap-4 border-t border-[var(--border)] pt-4 sm:grid-cols-2">
-              <Field label="Yeni öncelik" htmlFor="er-prio">
+              <Field label={t('Yeni öncelik')} htmlFor="er-prio">
                 <Select
                   id="er-prio"
                   value={editing.new_priority ?? ''}
@@ -613,7 +599,7 @@ export function EscalationPanel() {
                     setEditing({ ...editing, new_priority: event.target.value })
                   }
                 >
-                  <option value="">Değiştirme</option>
+                  <option value="">{t('Değiştirme')}</option>
                   {PRIORITIES.map((value) => (
                     <option key={value} value={value}>
                       {PRIORITY_LABELS[value]}
@@ -621,7 +607,7 @@ export function EscalationPanel() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Yeni durum" htmlFor="er-status">
+              <Field label={t('Yeni durum')} htmlFor="er-status">
                 <Select
                   id="er-status"
                   value={editing.new_status ?? ''}
@@ -629,7 +615,7 @@ export function EscalationPanel() {
                     setEditing({ ...editing, new_status: event.target.value })
                   }
                 >
-                  <option value="">Değiştirme</option>
+                  <option value="">{t('Değiştirme')}</option>
                   {TICKET_STATUSES.map((value) => (
                     <option key={value} value={value}>
                       {STATUS_LABELS[value]}
@@ -637,7 +623,7 @@ export function EscalationPanel() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Yeni departman" htmlFor="er-dept">
+              <Field label={t('Yeni departman')} htmlFor="er-dept">
                 <Select
                   id="er-dept"
                   value={String(editing.new_department_id ?? 0)}
@@ -645,7 +631,7 @@ export function EscalationPanel() {
                     setEditing({ ...editing, new_department_id: Number(event.target.value) })
                   }
                 >
-                  <option value="0">Değiştirme</option>
+                  <option value="0">{t('Değiştirme')}</option>
                   {(departments ?? []).map((department) => (
                     <option key={department.id} value={department.id}>
                       {department.name}
@@ -653,7 +639,7 @@ export function EscalationPanel() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Ata" htmlFor="er-assign">
+              <Field label={t('Ata')} htmlFor="er-assign">
                 <Select
                   id="er-assign"
                   value={String(editing.assign_to_admin_id ?? 0)}
@@ -661,7 +647,7 @@ export function EscalationPanel() {
                     setEditing({ ...editing, assign_to_admin_id: Number(event.target.value) })
                   }
                 >
-                  <option value="0">Atama yapma</option>
+                  <option value="0">{t('Atama yapma')}</option>
                   {(staff ?? []).map((member) => (
                     <option key={member.id} value={member.id}>
                       {member.first_name} {member.last_name}
@@ -672,7 +658,7 @@ export function EscalationPanel() {
             </div>
 
             <Checkbox
-              label="Kural etkin"
+              label={t('Kural etkin')}
               checked={editing.active ?? true}
               onChange={(event) => setEditing({ ...editing, active: event.target.checked })}
             />

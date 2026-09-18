@@ -9,6 +9,7 @@ import {
   Select, Tabs, useToast,
 } from '@/components/ui'
 import { ContactsPanel, CustomFieldsPanel } from './AccountPanels'
+import { t, applyAccountLocale } from '@/i18n'
 
 interface Profile {
   first_name: string
@@ -35,13 +36,13 @@ export default function ClientProfile() {
 
   return (
     <>
-      <PageHeader title="Hesap Ayarları" description="Bilgilerinizi ve güvenlik ayarlarınızı yönetin." />
+      <PageHeader title={t('Hesap Ayarları')} description={t('Bilgilerinizi ve güvenlik ayarlarınızı yönetin.')} />
       <Card>
         <Tabs
           tabs={[
-            { id: 'bilgiler', label: 'Hesap bilgileri' },
-            { id: 'contacts', label: 'İletişim kişileri' },
-            { id: 'security', label: 'Güvenlik' },
+            { id: 'bilgiler', label: t('Hesap bilgileri') },
+            { id: 'contacts', label: t('İletişim kişileri') },
+            { id: 'security', label: t('Güvenlik') },
           ]}
           active={tab}
           onChange={setTab}
@@ -89,14 +90,15 @@ function ProfileForm() {
         marketing_opt_in: form?.marketing_opt_in ?? false,
       }),
     onSuccess: () => {
-      toast.success('Bilgileriniz güncellendi')
+      toast.success(t('Bilgileriniz güncellendi'))
       setErrors({})
+      applyAccountLocale(form?.language)
       void queryClient.invalidateQueries({ queryKey: ['client', 'profile'] })
     },
     onError: (error) => {
       if (error instanceof ApiError) {
         setErrors(error.fields)
-        toast.error('Kaydedilemedi', error.message)
+        toast.error(t('Kaydedilemedi'), error.message)
       }
     },
   })
@@ -109,48 +111,54 @@ function ProfileForm() {
   return (
     <CardBody className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Ad" htmlFor="first_name" required error={errors.first_name}>
+        <Field label={t('Ad')} htmlFor="first_name" required error={errors.first_name}>
           <Input id="first_name" value={form.first_name} onChange={set('first_name')} />
         </Field>
-        <Field label="Soyad" htmlFor="last_name" required error={errors.last_name}>
+        <Field label={t('Soyad')} htmlFor="last_name" required error={errors.last_name}>
           <Input id="last_name" value={form.last_name} onChange={set('last_name')} />
         </Field>
       </div>
 
-      <Field label="E-posta" htmlFor="email" hint="E-posta değişikliği için destek ekibine yazın.">
+      <Field label={t('E-posta')} htmlFor="email" hint={t('E-posta değişikliği için destek ekibine yazın.')}>
         <Input id="email" value={form.email} disabled />
       </Field>
 
-      <Field label="Telefon" htmlFor="phone" required error={errors.phone_number}>
+      <Field label={t('Telefon')} htmlFor="phone" required error={errors.phone_number}>
         <Input id="phone" type="tel" value={form.phone_number} onChange={set('phone_number')} />
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Şirket adı" htmlFor="company" error={errors.company_name}>
+        <Field label={t('Şirket adı')} htmlFor="company" error={errors.company_name}>
           <Input id="company" value={form.company_name} onChange={set('company_name')} />
         </Field>
-        <Field label="Vergi numarası" htmlFor="tax_id" error={errors.tax_id}>
+        <Field label={t('Vergi numarası')} htmlFor="tax_id" error={errors.tax_id}>
           <Input id="tax_id" value={form.tax_id} onChange={set('tax_id')} />
         </Field>
       </div>
 
-      <Field label="Adres" htmlFor="address1" required error={errors.address1}>
+      <Field label={t('Adres')} htmlFor="address1" required error={errors.address1}>
         <Input id="address1" value={form.address1} onChange={set('address1')} />
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="Şehir" htmlFor="city" required error={errors.city}>
+        <Field label={t('Şehir')} htmlFor="city" required error={errors.city}>
           <Input id="city" value={form.city} onChange={set('city')} />
         </Field>
-        <Field label="İlçe / Eyalet" htmlFor="state" error={errors.state}>
+        <Field label={t('İlçe / Eyalet')} htmlFor="state" error={errors.state}>
           <Input id="state" value={form.state} onChange={set('state')} />
         </Field>
-        <Field label="Posta kodu" htmlFor="postcode" error={errors.postcode}>
+        <Field label={t('Posta kodu')} htmlFor="postcode" error={errors.postcode}>
           <Input id="postcode" value={form.postcode} onChange={set('postcode')} />
         </Field>
       </div>
 
-      <Field label="Ülke" htmlFor="country" required error={errors.country}>
+      <Field label={t('Dil')} htmlFor="language">
+        <Select id="language" value={form.language || 'tr'} onChange={set('language')}>
+          <option value="tr">Türkçe</option>
+          <option value="en">English</option>
+        </Select>
+      </Field>
+      <Field label={t('Ülke')} htmlFor="country" required error={errors.country}>
         <Select id="country" value={form.country} onChange={set('country')}>
           {COUNTRIES.map((country) => (
             <option key={country.code} value={country.code}>
@@ -163,8 +171,7 @@ function ProfileForm() {
       <div className="flex justify-end">
         <Button onClick={() => save.mutate()} loading={save.isPending}>
           <Save className="size-4" />
-          Kaydet
-        </Button>
+          {t('Kaydet')}</Button>
       </div>
 
       <CustomFieldsPanel />
@@ -195,11 +202,11 @@ function SecurityPanel() {
         confirm_password: passwords.confirm,
       }),
     onSuccess: () => {
-      toast.success('Şifreniz güncellendi', 'Diğer cihazlardaki oturumlarınız kapatıldı.')
+      toast.success(t('Şifreniz güncellendi'), t('Diğer cihazlardaki oturumlarınız kapatıldı.'))
       setPasswords({ current: '', next: '', confirm: '' })
     },
     onError: (error) =>
-      toast.error('Şifre değiştirilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Şifre değiştirilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const start2FA = useMutation({
@@ -209,31 +216,31 @@ function SecurityPanel() {
       ),
     onSuccess: ({ data }) => setSetup(data),
     onError: (error) =>
-      toast.error('Kurulum başlatılamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kurulum başlatılamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   const confirm2FA = useMutation({
     mutationFn: () => api.post('/client/profile/2fa/confirm', { code }),
     onSuccess: () => {
-      toast.success('İki adımlı doğrulama etkinleştirildi')
+      toast.success(t('İki adımlı doğrulama etkinleştirildi'))
       queryClient.invalidateQueries({ queryKey: ['client', 'profile'] })
       setSetup(null)
       setCode('')
     },
     onError: (error) =>
-      toast.error('Kod doğrulanamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kod doğrulanamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   const disable2FA = useMutation({
     mutationFn: () => api.post('/client/profile/2fa/disable', { password: disablePassword }),
     onSuccess: () => {
-      toast.success('İki adımlı doğrulama kapatıldı')
+      toast.success(t('İki adımlı doğrulama kapatıldı'))
       queryClient.invalidateQueries({ queryKey: ['client', 'profile'] })
       setDisableOpen(false)
       setDisablePassword('')
     },
     onError: (error) =>
-      toast.error('Kapatılamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kapatılamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   return (
@@ -241,13 +248,12 @@ function SecurityPanel() {
       <CardBody className="space-y-8">
         <section className="space-y-4">
           <div>
-            <h3 className="text-sm font-semibold">Şifre değiştir</h3>
+            <h3 className="text-sm font-semibold">{t('Şifre değiştir')}</h3>
             <p className="muted-text text-sm">
-              Şifrenizi değiştirdiğinizde diğer tüm oturumlarınız kapatılır.
-            </p>
+              {t('Şifrenizi değiştirdiğinizde diğer tüm oturumlarınız kapatılır.')}</p>
           </div>
           <div className="grid max-w-lg gap-4">
-            <Field label="Mevcut şifre" htmlFor="current" required>
+            <Field label={t('Mevcut şifre')} htmlFor="current" required>
               <Input
                 id="current"
                 type="password"
@@ -256,7 +262,7 @@ function SecurityPanel() {
                 onChange={(event) => setPasswords({ ...passwords, current: event.target.value })}
               />
             </Field>
-            <Field label="Yeni şifre" htmlFor="next" required hint="En az 8 karakter.">
+            <Field label={t('Yeni şifre')} htmlFor="next" required hint={t('En az 8 karakter.')}>
               <Input
                 id="next"
                 type="password"
@@ -265,7 +271,7 @@ function SecurityPanel() {
                 onChange={(event) => setPasswords({ ...passwords, next: event.target.value })}
               />
             </Field>
-            <Field label="Yeni şifre (tekrar)" htmlFor="confirm" required>
+            <Field label={t('Yeni şifre (tekrar)')} htmlFor="confirm" required>
               <Input
                 id="confirm"
                 type="password"
@@ -280,29 +286,27 @@ function SecurityPanel() {
                 loading={changePassword.isPending}
                 disabled={!passwords.current || passwords.next.length < 8}
               >
-                Şifreyi güncelle
-              </Button>
+                {t('Şifreyi güncelle')}</Button>
             </div>
           </div>
         </section>
 
         <section className="space-y-3 border-t border-[var(--border)] pt-6">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-semibold">İki adımlı doğrulama</h3>
+            <h3 className="text-sm font-semibold">{t('İki adımlı doğrulama')}</h3>
             <Badge tone={twoFactorOn ? 'success' : 'neutral'}>
-              {twoFactorOn ? 'Etkin' : 'Kapalı'}
+              {twoFactorOn ? t('Etkin') : t('Kapalı')}
             </Badge>
           </div>
           <p className="muted-text text-sm">
             {twoFactorOn
-              ? 'Girişlerinizde doğrulama uygulamasındaki kod istenir.'
-              : 'Hesabınıza ikinci bir güvenlik katmanı ekleyin.'}
+              ? t('Girişlerinizde doğrulama uygulamasındaki kod istenir.')
+              : t('Hesabınıza ikinci bir güvenlik katmanı ekleyin.')}
           </p>
           {twoFactorOn ? (
             <Button variant="danger" onClick={() => setDisableOpen(true)}>
               <ShieldOff className="size-4" />
-              İki adımlı doğrulamayı kapat
-            </Button>
+              {t('İki adımlı doğrulamayı kapat')}</Button>
           ) : (
             <Button
               variant="outline"
@@ -310,8 +314,7 @@ function SecurityPanel() {
               loading={start2FA.isPending}
             >
               <ShieldCheck className="size-4" />
-              İki adımlı doğrulamayı kur
-            </Button>
+              {t('İki adımlı doğrulamayı kur')}</Button>
           )}
         </section>
       </CardBody>
@@ -319,21 +322,19 @@ function SecurityPanel() {
       <Modal
         open={!!setup}
         onClose={() => setSetup(null)}
-        title="İki adımlı doğrulama kurulumu"
-        description="QR kodu doğrulama uygulamanızla tarayın."
+        title={t('İki adımlı doğrulama kurulumu')}
+        description={t('QR kodu doğrulama uygulamanızla tarayın.')}
         footer={
           <>
             <Button variant="ghost" onClick={() => setSetup(null)}>
               <ShieldOff className="size-4" />
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               onClick={() => confirm2FA.mutate()}
               loading={confirm2FA.isPending}
               disabled={code.length < 6}
             >
-              Etkinleştir
-            </Button>
+              {t('Etkinleştir')}</Button>
           </>
         }
       >
@@ -342,26 +343,24 @@ function SecurityPanel() {
             <div className="flex justify-center">
               <img
                 src={setup.qr_code}
-                alt="İki adımlı doğrulama QR kodu"
+                alt={t('İki adımlı doğrulama QR kodu')}
                 className="size-48 rounded-lg border border-[var(--border)] bg-white p-2"
               />
             </div>
-            <Field label="Manuel kurulum anahtarı" htmlFor="secret">
+            <Field label={t('Manuel kurulum anahtarı')} htmlFor="secret">
               <Input id="secret" readOnly value={setup.secret} className="font-mono" />
             </Field>
             <div>
-              <p className="data-label mb-2">Kurtarma kodları</p>
+              <p className="data-label mb-2">{t('Kurtarma kodları')}</p>
               <p className="muted-text mb-2 text-xs">
-                Telefonunuza erişemezseniz bu kodlarla giriş yapabilirsiniz. Güvenli bir yere
-                kaydedin; her kod yalnızca bir kez kullanılabilir.
-              </p>
+                {t('Telefonunuza erişemezseniz bu kodlarla giriş yapabilirsiniz. Güvenli bir yere kaydedin; her kod yalnızca bir kez kullanılabilir.')}</p>
               <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-[var(--muted)] p-3 font-mono text-xs">
                 {(setup.recovery_codes ?? []).map((recovery) => (
                   <span key={recovery}>{recovery}</span>
                 ))}
               </div>
             </div>
-            <Field label="Uygulamadaki 6 haneli kod" htmlFor="totp" required>
+            <Field label={t('Uygulamadaki 6 haneli kod')} htmlFor="totp" required>
               <Input
                 id="totp"
                 inputMode="numeric"
@@ -378,25 +377,23 @@ function SecurityPanel() {
       <Modal
         open={disableOpen}
         onClose={() => setDisableOpen(false)}
-        title="İki adımlı doğrulamayı kapat"
-        description="Onaylamak için hesap şifrenizi girin."
+        title={t('İki adımlı doğrulamayı kapat')}
+        description={t('Onaylamak için hesap şifrenizi girin.')}
         footer={
           <>
             <Button variant="ghost" onClick={() => setDisableOpen(false)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               variant="danger"
               loading={disable2FA.isPending}
               disabled={!disablePassword}
               onClick={() => disable2FA.mutate()}
             >
-              Kapat
-            </Button>
+              {t('Kapat')}</Button>
           </>
         }
       >
-        <Field label="Hesap şifresi" htmlFor="disable-pass" required>
+        <Field label={t('Hesap şifresi')} htmlFor="disable-pass" required>
           <Input
             id="disable-pass"
             type="password"

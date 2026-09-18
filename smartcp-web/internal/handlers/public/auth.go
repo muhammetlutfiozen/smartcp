@@ -10,6 +10,7 @@ import (
 	"github.com/smartcp/smartcp/internal/auth"
 	"github.com/smartcp/smartcp/internal/config"
 	"github.com/smartcp/smartcp/internal/httpx"
+	"github.com/smartcp/smartcp/internal/models"
 	"github.com/smartcp/smartcp/internal/services"
 )
 
@@ -241,11 +242,63 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, r, httpx.Unauthorized("Oturum açmanız gerekiyor"))
 		return
 	}
-	out := map[string]any{"actor": actor}
+	out := map[string]any{"actor": actor, "language": h.language(r, actor)}
 	if actor.IsClient() && actor.ClientID > 0 {
 		if client, err := h.svc.Clients.Get(r.Context(), actor.ClientID); err == nil {
 			out["client"] = client
 		}
 	}
 	httpx.OK(w, out)
+}
+
+// language reads the signed-in principal's UI language preference.
+func (h *Handler) language(r *http.Request, actor *auth.Actor) string {
+	db := h.svc.DB.WithContext(r.Context())
+	var row struct{ Language string }
+	switch actor.Scope {
+	case auth.ScopeAdmin:
+		db.Model(&models.Admin{}).Select("language").Where("id = ?", actor.ID).Scan(&row)
+	case auth.ScopeClient:
+		// The client profile's language is the one the user edits and the one
+		// emails are sent in, so the UI follows it too.
+		db.Model(&models.Client{}).Select("language").Where("id = ?", actor.ClientID).Scan(&row)
+	}
+	return row.Language
+}
+
+// SupportedLanguages is what the web UI ships translations for.
+var SupportedLanguages = map[string]bool{"tr": true, "en": true}
+
+// SetLanguage stores the UI language on the signed-in account so the choice
+// follows the user across devices.
+func (h *Handler) SetLanguage(w http.ResponseWriter, r *http.Request) {
+	actor := auth.FromRequest(r)
+	if actor == nil {
+		httpx.Error(w, r, httpx.Unauthorized("Oturum açmanız gerekiyor"))
+		return
+	}
+	var req struct {
+		Language string `json:"language"`
+	}
+	if err := httpx.Decode(r, &req); err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	if !SupportedLanguages[req.Language] {
+		httpx.Error(w, r, httpx.BadRequest("Desteklenmeyen dil"))
+		return
+	}
+	db := h.svc.DB.WithContext(r.Context())
+	var err error
+	switch actor.Scope {
+	case auth.ScopeAdmin:
+		err = db.Model(&models.Admin{}).Where("id = ?", actor.ID).Update("language", req.Language).Error
+	case auth.ScopeClient:
+		err = db.Model(&models.Client{}).Where("id = ?", actor.ClientID).Update("language", req.Language).Error
+	}
+	if err != nil {
+		httpx.Error(w, r, httpx.FromDB(err))
+		return
+	}
+	httpx.OK(w, map[string]any{"language": req.Language})
 }

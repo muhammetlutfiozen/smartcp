@@ -18,6 +18,7 @@ import {
 import { useCollection } from '@/hooks/useCollection'
 import { ApiError, download } from '@/lib/api'
 import { date, money } from '@/lib/format'
+import { t } from '@/i18n'
 
 interface QuoteLine {
   id?: number
@@ -47,12 +48,12 @@ interface Quote {
 }
 
 const STAGES: Record<string, { label: string; tone: Tone }> = {
-  draft: { label: 'Taslak', tone: 'neutral' },
-  delivered: { label: 'İletildi', tone: 'info' },
-  on_hold: { label: 'Beklemede', tone: 'warning' },
-  accepted: { label: 'Kabul Edildi', tone: 'success' },
-  lost: { label: 'Kaybedildi', tone: 'danger' },
-  dead: { label: 'Kapandı', tone: 'neutral' },
+  draft: { label: t('Taslak'), tone: 'neutral' },
+  delivered: { label: t('İletildi'), tone: 'info' },
+  on_hold: { label: t('Beklemede'), tone: 'warning' },
+  accepted: { label: t('Kabul Edildi'), tone: 'success' },
+  lost: { label: t('Kaybedildi'), tone: 'danger' },
+  dead: { label: t('Kapandı'), tone: 'neutral' },
 }
 
 const BLANK: Partial<Quote> & { lines: QuoteLine[] } = {
@@ -92,14 +93,14 @@ export default function AdminQuotes() {
     try {
       await download(`/admin/quotes/${quote.id}/pdf`)
     } catch (error) {
-      toast.error('PDF alınamadı', error instanceof ApiError ? error.message : '')
+      toast.error(t('PDF alınamadı'), error instanceof ApiError ? error.message : '')
     }
   }
 
   function submit() {
     if (!editing) return
     if (!editing.client_id) {
-      toast.error('Müşteri seçin')
+      toast.error(t('Müşteri seçin'))
       return
     }
     const { lines, ...quote } = editing
@@ -121,23 +122,23 @@ export default function AdminQuotes() {
   const columns: Column<Quote>[] = [
     {
       key: 'number',
-      header: 'Numara',
+      header: t('Numara'),
       render: (row) => <span className="font-mono text-sm">{row.number}</span>,
     },
-    { key: 'subject', header: 'Konu', render: (row) => row.subject || '—' },
+    { key: 'subject', header: t('Konu'), render: (row) => row.subject || '—' },
     {
       key: 'date_created',
-      header: 'Tarih',
+      header: t('Tarih'),
       render: (row) => <span className="tabular text-sm">{date(row.date_created)}</span>,
     },
     {
       key: 'valid_until',
-      header: 'Geçerlilik',
+      header: t('Geçerlilik'),
       render: (row) => <span className="tabular text-sm">{date(row.valid_until)}</span>,
     },
     {
       key: 'total',
-      header: 'Tutar',
+      header: t('Tutar'),
       align: 'right',
       render: (row) => (
         <span className="tabular font-medium">{money(row.total, row.currency)}</span>
@@ -145,7 +146,7 @@ export default function AdminQuotes() {
     },
     {
       key: 'stage',
-      header: 'Durum',
+      header: t('Durum'),
       align: 'right',
       render: (row) => {
         const stage = STAGES[row.stage] ?? { label: row.stage, tone: 'neutral' as Tone }
@@ -165,7 +166,7 @@ export default function AdminQuotes() {
               event.stopPropagation()
               void savePDF(row)
             }}
-            aria-label={`${row.number} PDF indir`}
+            aria-label={t('{0} PDF indir', { 0: row.number })}
           >
             <Download className="size-4" />
           </Button>
@@ -176,7 +177,7 @@ export default function AdminQuotes() {
               event.stopPropagation()
               setConfirmDelete(row)
             }}
-            aria-label={`${row.number} teklifini sil`}
+            aria-label={t('{0} teklifini sil', { 0: row.number })}
           >
             <Trash2 className="size-4" />
           </Button>
@@ -198,12 +199,11 @@ export default function AdminQuotes() {
   return (
     <>
       <PageHeader
-        title="Teklifler"
-        description="Müşterilere iletilen fiyat teklifleri (proforma)."
+        title={t('Teklifler')}
+        description={t('Müşterilere iletilen fiyat teklifleri (proforma).')}
         actions={
           <Button onClick={() => open()}>
-            <Plus className="size-4" /> Yeni teklif
-          </Button>
+            <Plus className="size-4" /> {t('Yeni teklif')}</Button>
         }
       />
 
@@ -215,8 +215,8 @@ export default function AdminQuotes() {
           rowKey={(row) => row.id}
           onRowClick={open}
           empty={{
-            title: 'Teklif yok',
-            description: 'İlk teklifi oluşturarak satış sürecini başlatın.',
+            title: t('Teklif yok'),
+            description: t('İlk teklifi oluşturarak satış sürecini başlatın.'),
           }}
         />
       </Card>
@@ -224,22 +224,20 @@ export default function AdminQuotes() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? `Teklif ${editing.number}` : 'Yeni teklif'}
+        title={editing?.id ? `Teklif ${editing.number}` : t('Yeni teklif')}
         size="lg"
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button loading={save.isPending} onClick={submit}>
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editing && (
           <div className="space-y-4">
-            <Field label="Müşteri" htmlFor="q-client" required>
+            <Field label={t('Müşteri')} htmlFor="q-client" required>
               <ClientPicker
                 id="q-client"
                 value={editing.client_id ?? 0}
@@ -248,14 +246,14 @@ export default function AdminQuotes() {
             </Field>
 
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Konu" htmlFor="q-subject" className="sm:col-span-2">
+              <Field label={t('Konu')} htmlFor="q-subject" className="sm:col-span-2">
                 <Input
                   id="q-subject"
                   value={editing.subject ?? ''}
                   onChange={(event) => setEditing({ ...editing, subject: event.target.value })}
                 />
               </Field>
-              <Field label="Aşama" htmlFor="q-stage">
+              <Field label={t('Aşama')} htmlFor="q-stage">
                 <Select
                   id="q-stage"
                   value={editing.stage ?? 'draft'}
@@ -268,7 +266,7 @@ export default function AdminQuotes() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Geçerlilik tarihi" htmlFor="q-valid">
+              <Field label={t('Geçerlilik tarihi')} htmlFor="q-valid">
                 <Input
                   id="q-valid"
                   type="date"
@@ -278,7 +276,7 @@ export default function AdminQuotes() {
                   }
                 />
               </Field>
-              <Field label="Para birimi" htmlFor="q-currency">
+              <Field label={t('Para birimi')} htmlFor="q-currency">
                 <Input
                   id="q-currency"
                   value={editing.currency ?? 'TRY'}
@@ -288,24 +286,22 @@ export default function AdminQuotes() {
             </div>
 
             <fieldset className="space-y-2">
-              <legend className="data-label mb-1">Kalemler</legend>
+              <legend className="data-label mb-1">{t('Kalemler')}</legend>
               {(editing.lines ?? []).map((line, index) => (
                 <div key={index} className="flex flex-wrap items-end gap-2">
                   <div className="min-w-40 flex-1">
                     <label htmlFor={`ql-desc-${index}`} className="sr-only">
-                      {index + 1}. kalem açıklaması
-                    </label>
+                      {index + 1}{t('. kalem açıklaması')}</label>
                     <Input
                       id={`ql-desc-${index}`}
                       value={line.description}
                       onChange={(event) => setLine(index, { description: event.target.value })}
-                      placeholder="Açıklama"
+                      placeholder={t('Açıklama')}
                     />
                   </div>
                   <div className="w-20">
                     <label htmlFor={`ql-qty-${index}`} className="sr-only">
-                      {index + 1}. kalem adedi
-                    </label>
+                      {index + 1}{t('. kalem adedi')}</label>
                     <Input
                       id={`ql-qty-${index}`}
                       type="number"
@@ -318,8 +314,7 @@ export default function AdminQuotes() {
                   </div>
                   <div className="w-32">
                     <label htmlFor={`ql-price-${index}`} className="sr-only">
-                      {index + 1}. kalem birim fiyatı
-                    </label>
+                      {index + 1}{t('. kalem birim fiyatı')}</label>
                     <Input
                       id={`ql-price-${index}`}
                       value={line.unit_price}
@@ -336,7 +331,7 @@ export default function AdminQuotes() {
                         lines: editing.lines.filter((_, i) => i !== index),
                       })
                     }
-                    aria-label={`${index + 1}. kalemi sil`}
+                    aria-label={t('{0}. kalemi sil', { 0: index + 1 })}
                   >
                     <Trash2 className="size-4" />
                   </Button>
@@ -355,15 +350,12 @@ export default function AdminQuotes() {
                   })
                 }
               >
-                <Plus className="size-4" /> Kalem ekle
-              </Button>
+                <Plus className="size-4" /> {t('Kalem ekle')}</Button>
               <p className="muted-text text-sm">
-                Ara toplam: <span className="tabular">{money(total, editing.currency)}</span> ·
-                vergi kaydederken hesaplanır.
-              </p>
+                {t('Ara toplam:')}{' '}<span className="tabular">{money(total, editing.currency)}</span> {t('· vergi kaydederken hesaplanır.')}</p>
             </fieldset>
 
-            <Field label="Teklif metni" htmlFor="q-proposal">
+            <Field label={t('Teklif metni')} htmlFor="q-proposal">
               <Textarea
                 id="q-proposal"
                 rows={3}
@@ -372,7 +364,7 @@ export default function AdminQuotes() {
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Müşteri notu" htmlFor="q-cnotes">
+              <Field label={t('Müşteri notu')} htmlFor="q-cnotes">
                 <Textarea
                   id="q-cnotes"
                   rows={2}
@@ -382,7 +374,7 @@ export default function AdminQuotes() {
                   }
                 />
               </Field>
-              <Field label="Dahili not" htmlFor="q-anotes">
+              <Field label={t('Dahili not')} htmlFor="q-anotes">
                 <Textarea
                   id="q-anotes"
                   rows={2}
@@ -400,14 +392,13 @@ export default function AdminQuotes() {
       <Modal
         open={!!confirmDelete}
         onClose={() => setConfirmDelete(null)}
-        title="Teklifi sil"
-        description={confirmDelete ? `${confirmDelete.number} kalıcı olarak silinecek.` : undefined}
+        title={t('Teklifi sil')}
+        description={confirmDelete ? t('{0} kalıcı olarak silinecek.', { 0: confirmDelete.number }) : undefined}
         footer={
           confirmDelete && (
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setConfirmDelete(null)}>
-                Vazgeç
-              </Button>
+                {t('Vazgeç')}</Button>
               <Button
                 variant="danger"
                 loading={remove.isPending}
@@ -415,16 +406,14 @@ export default function AdminQuotes() {
                   remove.mutate(confirmDelete.id, { onSuccess: () => setConfirmDelete(null) })
                 }
               >
-                Sil
-              </Button>
+                {t('Sil')}</Button>
             </div>
           )
         }
       >
         <p className="text-sm">
           <FileText className="mr-1 inline size-4" />
-          Bu işlem geri alınamaz.
-        </p>
+          {t('Bu işlem geri alınamaz.')}</p>
       </Modal>
     </>
   )

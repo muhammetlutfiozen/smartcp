@@ -17,6 +17,7 @@ import {
 import { useCollection } from '@/hooks/useCollection'
 import { fetchData } from '@/lib/api'
 import { percent } from '@/lib/format'
+import { t } from '@/i18n'
 
 interface ClientGroup {
   id: number
@@ -43,10 +44,9 @@ export function ClientGroupsPanel() {
       <CardBody className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold">Müşteri grupları</h3>
+            <h3 className="text-sm font-semibold">{t('Müşteri grupları')}</h3>
             <p className="muted-text text-sm">
-              Gruba atanan müşterilere her siparişte otomatik indirim uygulanır.
-            </p>
+              {t('Gruba atanan müşterilere her siparişte otomatik indirim uygulanır.')}</p>
           </div>
           <Button
             size="sm"
@@ -54,15 +54,14 @@ export function ClientGroupsPanel() {
               setEditing({ name: '', colour: '#2563EB', discount_percent: '0' })
             }
           >
-            <Plus className="size-4" /> Grup ekle
-          </Button>
+            <Plus className="size-4" /> {t('Grup ekle')}</Button>
         </div>
 
         {rows.length === 0 ? (
           <EmptyState
             icon={<Users className="size-6" />}
-            title="Müşteri grubu yok"
-            description="Bayi veya kurumsal müşteriler için indirim grubu tanımlayın."
+            title={t('Müşteri grubu yok')}
+            description={t('Bayi veya kurumsal müşteriler için indirim grubu tanımlayın.')}
           />
         ) : (
           <ul className="divide-y divide-[var(--border)]">
@@ -76,18 +75,17 @@ export function ClientGroupsPanel() {
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{group.name}</p>
                   <p className="muted-text text-sm">
-                    İndirim {percent(Number.parseFloat(group.discount_percent))}
-                    {group.separate_invoices && ' · ayrı faturalandırma'}
+                    {t('İndirim')}{' '}{percent(Number.parseFloat(group.discount_percent))}
+                    {group.separate_invoices && t(' · ayrı faturalandırma')}
                   </p>
                 </div>
                 <Button variant="ghost" size="sm" onClick={() => setEditing({ ...group })}>
-                  Düzenle
-                </Button>
+                  {t('Düzenle')}</Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => remove.mutate(group.id)}
-                  aria-label={`${group.name} grubunu sil`}
+                  aria-label={t('{0} grubunu sil', { 0: group.name })}
                 >
                   <Trash2 className="size-4" />
                 </Button>
@@ -100,26 +98,24 @@ export function ClientGroupsPanel() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'Grubu düzenle' : 'Yeni müşteri grubu'}
+        title={editing?.id ? t('Grubu düzenle') : t('Yeni müşteri grubu')}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={save.isPending}
               onClick={() =>
                 editing && save.mutate(editing, { onSuccess: () => setEditing(null) })
               }
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editing && (
           <div className="space-y-4">
-            <Field label="Grup adı" htmlFor="cg-name" required>
+            <Field label={t('Grup adı')} htmlFor="cg-name" required>
               <Input
                 id="cg-name"
                 value={editing.name ?? ''}
@@ -127,7 +123,7 @@ export function ClientGroupsPanel() {
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="İndirim (%)" htmlFor="cg-discount">
+              <Field label={t('İndirim (%)')} htmlFor="cg-discount">
                 <Input
                   id="cg-discount"
                   value={editing.discount_percent ?? '0'}
@@ -136,7 +132,7 @@ export function ClientGroupsPanel() {
                   }
                 />
               </Field>
-              <Field label="Renk" htmlFor="cg-colour">
+              <Field label={t('Renk')} htmlFor="cg-colour">
                 <Input
                   id="cg-colour"
                   type="color"
@@ -147,14 +143,14 @@ export function ClientGroupsPanel() {
               </Field>
             </div>
             <Checkbox
-              label="Askıdaki hizmetlere de indirim uygula"
+              label={t('Askıdaki hizmetlere de indirim uygula')}
               checked={editing.suspended_discount ?? false}
               onChange={(event) =>
                 setEditing({ ...editing, suspended_discount: event.target.checked })
               }
             />
             <Checkbox
-              label="Her hizmet için ayrı fatura kes"
+              label={t('Her hizmet için ayrı fatura kes')}
               checked={editing.separate_invoices ?? false}
               onChange={(event) =>
                 setEditing({ ...editing, separate_invoices: event.target.checked })
@@ -181,8 +177,8 @@ interface ServerGroup {
 }
 
 const FILL_TYPES: Record<string, string> = {
-  least_full: 'En boş sunucuya',
-  next_until_full: 'Sırayla, dolana kadar',
+  least_full: t('En boş sunucuya'),
+  next_until_full: t('Sırayla, dolana kadar'),
   random: 'Rastgele',
 }
 
@@ -222,24 +218,22 @@ export function ServerGroupsPanel() {
       <CardBody className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold">Sunucu grupları</h3>
+            <h3 className="text-sm font-semibold">{t('Sunucu grupları')}</h3>
             <p className="muted-text text-sm">
-              Bir ürün gruba bağlandığında, yeni hesaplar seçilen stratejiye göre dağıtılır.
-            </p>
+              {t('Bir ürün gruba bağlandığında, yeni hesaplar seçilen stratejiye göre dağıtılır.')}</p>
           </div>
           <Button
             size="sm"
             onClick={() => setEditing({ name: '', fill_type: 'least_full', server_ids: [] })}
           >
-            <Plus className="size-4" /> Grup ekle
-          </Button>
+            <Plus className="size-4" /> {t('Grup ekle')}</Button>
         </div>
 
         {rows.length === 0 ? (
           <EmptyState
             icon={<ServerIcon className="size-6" />}
-            title="Sunucu grubu yok"
-            description="Birden çok sunucuya yük dağıtmak için grup oluşturun."
+            title={t('Sunucu grubu yok')}
+            description={t('Birden çok sunucuya yük dağıtmak için grup oluşturun.')}
           />
         ) : (
           <ul className="divide-y divide-[var(--border)]">
@@ -249,8 +243,7 @@ export function ServerGroupsPanel() {
                   <p className="font-medium">{group.name}</p>
                   <p className="muted-text text-sm">
                     {FILL_TYPES[group.fill_type] ?? group.fill_type} ·{' '}
-                    {(group.servers ?? []).length} sunucu
-                  </p>
+                    {(group.servers ?? []).length} {t('sunucu')}</p>
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {(group.servers ?? []).map((server) => (
@@ -269,13 +262,12 @@ export function ServerGroupsPanel() {
                     })
                   }
                 >
-                  Düzenle
-                </Button>
+                  {t('Düzenle')}</Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => remove.mutate(group.id)}
-                  aria-label={`${group.name} grubunu sil`}
+                  aria-label={t('{0} grubunu sil', { 0: group.name })}
                 >
                   <Trash2 className="size-4" />
                 </Button>
@@ -288,17 +280,16 @@ export function ServerGroupsPanel() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'Sunucu grubunu düzenle' : 'Yeni sunucu grubu'}
+        title={editing?.id ? t('Sunucu grubunu düzenle') : t('Yeni sunucu grubu')}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={save.isPending}
               onClick={() => {
                 if (!editing?.name) {
-                  toast.error('Grup adı zorunludur')
+                  toast.error(t('Grup adı zorunludur'))
                   return
                 }
                 save.mutate(editing as Partial<ServerGroup>, {
@@ -306,21 +297,20 @@ export function ServerGroupsPanel() {
                 })
               }}
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editing && (
           <div className="space-y-4">
-            <Field label="Grup adı" htmlFor="sg-name" required>
+            <Field label={t('Grup adı')} htmlFor="sg-name" required>
               <Input
                 id="sg-name"
                 value={editing.name ?? ''}
                 onChange={(event) => setEditing({ ...editing, name: event.target.value })}
               />
             </Field>
-            <Field label="Doldurma stratejisi" htmlFor="sg-fill">
+            <Field label={t('Doldurma stratejisi')} htmlFor="sg-fill">
               <Select
                 id="sg-fill"
                 value={editing.fill_type ?? 'least_full'}
@@ -334,7 +324,7 @@ export function ServerGroupsPanel() {
               </Select>
             </Field>
             <fieldset>
-              <legend className="data-label mb-2">Gruptaki sunucular</legend>
+              <legend className="data-label mb-2">{t('Gruptaki sunucular')}</legend>
               <div className="space-y-2">
                 {(servers ?? []).map((server) => (
                   <Checkbox
@@ -346,7 +336,7 @@ export function ServerGroupsPanel() {
                   />
                 ))}
                 {(servers ?? []).length === 0 && (
-                  <p className="muted-text text-sm">Önce sunucu tanımlayın.</p>
+                  <p className="muted-text text-sm">{t('Önce sunucu tanımlayın.')}</p>
                 )}
               </div>
             </fieldset>

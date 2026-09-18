@@ -20,6 +20,7 @@ import { ApiError, api, fetchData } from '@/lib/api'
 import { money } from '@/lib/format'
 import { cycleLabel } from '@/lib/status'
 import { apiItems, useCart, type CartItem } from '@/hooks/useCart'
+import { t } from '@/i18n'
 
 interface CartLine {
   item: CartItem
@@ -96,24 +97,24 @@ export default function ClientCart() {
       }),
     onSuccess: ({ data }) => {
       cart.clear()
-      toast.success('Siparişiniz alındı', 'Ödeme adımına yönlendiriliyorsunuz.')
+      toast.success(t('Siparişiniz alındı'), t('Ödeme adımına yönlendiriliyorsunuz.'))
       navigate(`/panel/invoices/${data.invoice.id}`)
     },
     onError: (error) =>
-      toast.error('Sipariş oluşturulamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Sipariş oluşturulamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   if (cart.items.length === 0) {
     return (
       <>
-        <PageHeader title="Sepetim" />
+        <PageHeader title={t('Sepetim')} />
         <Card className="p-6">
           <EmptyState
             icon={<ShoppingCart className="size-6" />}
-            title="Sepetiniz boş"
-            description="Mağazadan bir paket veya alan adı ekleyin."
+            title={t('Sepetiniz boş')}
+            description={t('Mağazadan bir paket veya alan adı ekleyin.')}
             action={
-              <Button onClick={() => navigate('/panel/store')}>Mağazaya git</Button>
+              <Button onClick={() => navigate('/panel/store')}>{t('Mağazaya git')}</Button>
             }
           />
         </Card>
@@ -127,19 +128,18 @@ export default function ClientCart() {
   return (
     <>
       <PageHeader
-        title="Sepetim"
+        title={t('Sepetim')}
         description={`${cart.items.length} kalem`}
         breadcrumb={
           <Link to="/panel/store" className="hover:underline">
-            ← Alışverişe devam et
-          </Link>
+            {t('← Alışverişe devam et')}</Link>
         }
       />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Kalemler" />
+            <CardHeader title={t('Kalemler')} />
             <ul className="divide-y divide-[var(--border)]">
               {(cart.items ?? []).map((item, index) => {
                 const line = totals?.lines?.[index]
@@ -147,14 +147,14 @@ export default function ClientCart() {
                   <li key={index} className="flex flex-wrap items-center gap-3 px-5 py-4">
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">
-                        {line?.description || item.label || 'Kalem'}
+                        {line?.description || item.label || t('Kalem')}
                       </p>
                       <p className="muted-text text-sm">
                         {item.domain && `${item.domain} · `}
                         {item.billing_cycle && cycleLabel(item.billing_cycle)}
-                        {item.years ? ` · ${item.years} yıl` : ''}
+                        {item.years ? t(' · {0} yıl', { 0: item.years }) : ''}
                         {(item.addons?.length ?? 0) > 0 &&
-                          ` · ${item.addons?.length} ek hizmet`}
+                          t(' · {0} ek hizmet', { 0: item.addons?.length })}
                       </p>
                     </div>
                     {line && (
@@ -164,7 +164,7 @@ export default function ClientCart() {
                         </p>
                         {Number.parseFloat(line.setup) > 0 && (
                           <p className="muted-text text-xs">
-                            kurulum {money(line.setup, totals?.currency)}
+                            {t('kurulum')}{' '}{money(line.setup, totals?.currency)}
                           </p>
                         )}
                       </div>
@@ -173,7 +173,7 @@ export default function ClientCart() {
                       variant="ghost"
                       size="sm"
                       onClick={() => cart.removeAt(index)}
-                      aria-label="Kalemi sepetten çıkar"
+                      aria-label={t('Kalemi sepetten çıkar')}
                     >
                       <Trash2 className="size-4" />
                     </Button>
@@ -184,12 +184,11 @@ export default function ClientCart() {
           </Card>
 
           <Card>
-            <CardHeader title="Ödeme yöntemi" />
+            <CardHeader title={t('Ödeme yöntemi')} />
             <CardBody className="space-y-2">
               {(gateways ?? []).length === 0 ? (
                 <p className="muted-text text-sm">
-                  Tanımlı ödeme yöntemi yok. Lütfen destek ekibiyle iletişime geçin.
-                </p>
+                  {t('Tanımlı ödeme yöntemi yok. Lütfen destek ekibiyle iletişime geçin.')}</p>
               ) : (
                 (gateways ?? []).map((item) => (
                   <label
@@ -211,8 +210,7 @@ export default function ClientCart() {
                       <span className="block text-sm font-medium">{item.display_name}</span>
                       {item.type === 'offline' && (
                         <span className="muted-text block text-xs">
-                          Havale/EFT — talimatlar faturada gösterilir.
-                        </span>
+                          {t('Havale/EFT — talimatlar faturada gösterilir.')}</span>
                       )}
                     </span>
                   </label>
@@ -227,9 +225,9 @@ export default function ClientCart() {
           </Card>
 
           <Card>
-            <CardHeader title="Sipariş notu" description="İsteğe bağlı." />
+            <CardHeader title={t('Sipariş notu')} description={t('İsteğe bağlı.')} />
             <CardBody>
-              <Field label="Not" htmlFor="order-notes">
+              <Field label={t('Not')} htmlFor="order-notes">
                 <Textarea
                   id="order-notes"
                   rows={3}
@@ -243,7 +241,7 @@ export default function ClientCart() {
 
         <div>
           <Card className="lg:sticky lg:top-20">
-            <CardHeader title="Sipariş özeti" />
+            <CardHeader title={t('Sipariş özeti')} />
             <CardBody className="space-y-4">
               <form
                 className="flex gap-2"
@@ -254,25 +252,23 @@ export default function ClientCart() {
               >
                 <div className="flex-1">
                   <label htmlFor="promo" className="sr-only">
-                    Promosyon kodu
-                  </label>
+                    {t('Promosyon kodu')}</label>
                   <Input
                     id="promo"
                     value={promo}
-                    placeholder="Promosyon kodu"
+                    placeholder={t('Promosyon kodu')}
                     onChange={(event) => setPromo(event.target.value.toUpperCase())}
                   />
                 </div>
                 <Button type="submit" variant="secondary">
-                  <Tag className="size-4" /> Uygula
-                </Button>
+                  <Tag className="size-4" /> {t('Uygula')}</Button>
               </form>
 
               {appliedPromo && totals && (
                 <Badge tone={totals.promo_valid ? 'success' : 'danger'}>
                   {totals.promo_valid
-                    ? `${appliedPromo} uygulandı`
-                    : totals.promo_message || 'Kod geçersiz'}
+                    ? t('{0} uygulandı', { 0: appliedPromo })
+                    : totals.promo_message || t('Kod geçersiz')}
                 </Badge>
               )}
 
@@ -280,24 +276,24 @@ export default function ClientCart() {
                 <LoadingBlock rows={4} />
               ) : totals ? (
                 <dl className="space-y-2 text-sm">
-                  <Row label="Ara toplam" value={money(totals.subtotal, totals.currency)} />
+                  <Row label={t('Ara toplam')} value={money(totals.subtotal, totals.currency)} />
                   {Number.parseFloat(totals.discount) > 0 && (
                     <Row
-                      label="İndirim"
+                      label={t('İndirim')}
                       value={`− ${money(totals.discount, totals.currency)}`}
                     />
                   )}
                   {Number.parseFloat(totals.tax) > 0 && (
                     <Row
-                      label={`Vergi (%${totals.tax_rate})`}
+                      label={t('Vergi (%{0})', { 0: totals.tax_rate })}
                       value={money(totals.tax, totals.currency)}
                     />
                   )}
                   {Number.parseFloat(totals.tax2) > 0 && (
-                    <Row label="Vergi 2" value={money(totals.tax2, totals.currency)} />
+                    <Row label={t('Vergi 2')} value={money(totals.tax2, totals.currency)} />
                   )}
                   <div className="flex justify-between border-t border-[var(--border)] pt-2 text-base font-semibold">
-                    <dt>Toplam</dt>
+                    <dt>{t('Toplam')}</dt>
                     <dd className="tabular">{money(totals.total, totals.currency)}</dd>
                   </div>
                 </dl>
@@ -305,7 +301,7 @@ export default function ClientCart() {
                 <p className="text-sm text-[var(--danger)]">
                   {preview.error instanceof ApiError
                     ? preview.error.message
-                    : 'Sepet hesaplanamadı.'}
+                    : t('Sepet hesaplanamadı.')}
                 </p>
               )}
 
@@ -316,15 +312,13 @@ export default function ClientCart() {
                 disabled={!gateway || !totals}
                 onClick={() => checkout.mutate()}
               >
-                Siparişi tamamla
-              </Button>
+                {t('Siparişi tamamla')}</Button>
               <Button
                 variant="ghost"
                 className="w-full justify-center"
                 onClick={() => cart.clear()}
               >
-                Sepeti boşalt
-              </Button>
+                {t('Sepeti boşalt')}</Button>
             </CardBody>
           </Card>
         </div>

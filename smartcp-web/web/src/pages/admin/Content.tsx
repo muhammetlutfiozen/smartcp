@@ -9,6 +9,7 @@ import {
   Badge, Button, Card, CardBody, Checkbox, Field, Input, LoadingBlock, Modal,
   Select, Tabs, Textarea,
 } from '@/components/ui'
+import { t } from '@/i18n'
 
 export default function AdminContent() {
   const [tab, setTab] = useTabParam('site')
@@ -16,18 +17,18 @@ export default function AdminContent() {
   return (
     <>
       <PageHeader
-        title="İçerik"
-        description="Tanıtım sayfası, bilgi bankası, duyurular, ağ bildirimleri ve indirmeler."
+        title={t('İçerik')}
+        description={t('Tanıtım sayfası, bilgi bankası, duyurular, ağ bildirimleri ve indirmeler.')}
       />
       <Card>
         <Tabs
           tabs={[
-            { id: 'site', label: 'Tanıtım sayfası' },
-            { id: 'knowledgebase', label: 'Bilgi bankası' },
-            { id: 'categories', label: 'BB kategorileri' },
-            { id: 'announcements', label: 'Duyurular' },
-            { id: 'network', label: 'Ağ bildirimleri' },
-            { id: 'downloads', label: 'İndirmeler' },
+            { id: 'site', label: t('Tanıtım sayfası') },
+            { id: 'knowledgebase', label: t('Bilgi bankası') },
+            { id: 'categories', label: t('BB kategorileri') },
+            { id: 'announcements', label: t('Duyurular') },
+            { id: 'network', label: t('Ağ bildirimleri') },
+            { id: 'downloads', label: t('İndirmeler') },
           ]}
           active={tab}
           onChange={setTab}
@@ -63,8 +64,7 @@ function KnowledgebasePanel() {
       <div className="flex justify-end border-b border-[var(--border)] p-4">
         <Button onClick={() => setEditing({ published: true })}>
           <Plus className="size-4" />
-          Yeni makale
-        </Button>
+          {t('Yeni makale')}</Button>
       </div>
       <ul className="divide-y divide-[var(--border)]">
         {list.data?.map((article) => (
@@ -72,29 +72,27 @@ function KnowledgebasePanel() {
             <BookOpen className="muted-text size-4" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{article.title}</p>
-              <p className="muted-text text-xs">{article.views} görüntülenme</p>
+              <p className="muted-text text-xs">{article.views} {t('görüntülenme')}</p>
             </div>
-            {!article.published && <Badge tone="neutral">Taslak</Badge>}
+            {!article.published && <Badge tone="neutral">{t('Taslak')}</Badge>}
             <Button variant="ghost" size="sm" onClick={() => setEditing(article)}>
-              Düzenle
-            </Button>
+              {t('Düzenle')}</Button>
           </li>
         ))}
         {list.data?.length === 0 && (
-          <li className="muted-text px-5 py-8 text-center text-sm">Makale yok.</li>
+          <li className="muted-text px-5 py-8 text-center text-sm">{t('Makale yok.')}</li>
         )}
       </ul>
 
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'Makaleyi düzenle' : 'Yeni makale'}
+        title={editing?.id ? t('Makaleyi düzenle') : t('Yeni makale')}
         size="xl"
         footer={
           <>
             <Button variant="ghost" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={save.isPending}
               onClick={() =>
@@ -103,21 +101,20 @@ function KnowledgebasePanel() {
                 })
               }
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </>
         }
       >
         {editing && (
           <div className="space-y-4">
-            <Field label="Başlık" htmlFor="kb-title" required>
+            <Field label={t('Başlık')} htmlFor="kb-title" required>
               <Input
                 id="kb-title"
                 value={editing.title ?? ''}
                 onChange={(event) => setEditing({ ...editing, title: event.target.value })}
               />
             </Field>
-            <Field label="İçerik" htmlFor="kb-text" required>
+            <Field label={t('İçerik')} htmlFor="kb-text" required>
               <Textarea
                 id="kb-text"
                 rows={14}
@@ -126,7 +123,7 @@ function KnowledgebasePanel() {
               />
             </Field>
             <Checkbox
-              label="Yayında"
+              label={t('Yayında')}
               checked={editing.published ?? true}
               onChange={(event) => setEditing({ ...editing, published: event.target.checked })}
             />
@@ -156,8 +153,7 @@ function AnnouncementPanel() {
       <div className="flex justify-end border-b border-[var(--border)] p-4">
         <Button onClick={() => setEditing({ published: true })}>
           <Plus className="size-4" />
-          Yeni duyuru
-        </Button>
+          {t('Yeni duyuru')}</Button>
       </div>
       <ul className="divide-y divide-[var(--border)]">
         {list.data?.map((announcement) => (
@@ -167,46 +163,43 @@ function AnnouncementPanel() {
               <p className="truncate text-sm font-medium">{announcement.title}</p>
               <p className="muted-text text-xs">{date(announcement.date)}</p>
             </div>
-            {!announcement.published && <Badge tone="neutral">Taslak</Badge>}
+            {!announcement.published && <Badge tone="neutral">{t('Taslak')}</Badge>}
             <Button variant="ghost" size="sm" onClick={() => setEditing(announcement)}>
-              Düzenle
-            </Button>
+              {t('Düzenle')}</Button>
           </li>
         ))}
         {list.data?.length === 0 && (
-          <li className="muted-text px-5 py-8 text-center text-sm">Duyuru yok.</li>
+          <li className="muted-text px-5 py-8 text-center text-sm">{t('Duyuru yok.')}</li>
         )}
       </ul>
 
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'Duyuruyu düzenle' : 'Yeni duyuru'}
+        title={editing?.id ? t('Duyuruyu düzenle') : t('Yeni duyuru')}
         size="lg"
         footer={
           <>
             <Button variant="ghost" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={save.isPending}
               onClick={() => save.mutate(editing!, { onSuccess: () => setEditing(null) })}
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </>
         }
       >
         {editing && (
           <div className="space-y-4">
-            <Field label="Başlık" htmlFor="ann-title" required>
+            <Field label={t('Başlık')} htmlFor="ann-title" required>
               <Input
                 id="ann-title"
                 value={editing.title ?? ''}
                 onChange={(event) => setEditing({ ...editing, title: event.target.value })}
               />
             </Field>
-            <Field label="İçerik" htmlFor="ann-body" required>
+            <Field label={t('İçerik')} htmlFor="ann-body" required>
               <Textarea
                 id="ann-body"
                 rows={10}
@@ -215,7 +208,7 @@ function AnnouncementPanel() {
               />
             </Field>
             <Checkbox
-              label="Yayında"
+              label={t('Yayında')}
               checked={editing.published ?? true}
               onChange={(event) => setEditing({ ...editing, published: event.target.checked })}
             />
@@ -248,8 +241,7 @@ function NetworkPanel() {
       <div className="flex justify-end border-b border-[var(--border)] p-4">
         <Button onClick={() => setEditing({ type: 'outage', priority: 'medium', status: 'reported', public: true })}>
           <Plus className="size-4" />
-          Yeni bildirim
-        </Button>
+          {t('Yeni bildirim')}</Button>
       </div>
       <ul className="divide-y divide-[var(--border)]">
         {list.data?.map((issue) => (
@@ -261,37 +253,34 @@ function NetworkPanel() {
             </div>
             <Badge tone={issue.status === 'resolved' ? 'success' : 'warning'}>{issue.status}</Badge>
             <Button variant="ghost" size="sm" onClick={() => setEditing(issue)}>
-              Düzenle
-            </Button>
+              {t('Düzenle')}</Button>
           </li>
         ))}
         {list.data?.length === 0 && (
-          <li className="muted-text px-5 py-8 text-center text-sm">Bildirim yok.</li>
+          <li className="muted-text px-5 py-8 text-center text-sm">{t('Bildirim yok.')}</li>
         )}
       </ul>
 
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'Bildirimi düzenle' : 'Yeni ağ bildirimi'}
+        title={editing?.id ? t('Bildirimi düzenle') : t('Yeni ağ bildirimi')}
         size="lg"
         footer={
           <>
             <Button variant="ghost" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={save.isPending}
               onClick={() => save.mutate(editing!, { onSuccess: () => setEditing(null) })}
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </>
         }
       >
         {editing && (
           <div className="space-y-4">
-            <Field label="Başlık" htmlFor="net-title" required>
+            <Field label={t('Başlık')} htmlFor="net-title" required>
               <Input
                 id="net-title"
                 value={editing.title ?? ''}
@@ -299,42 +288,42 @@ function NetworkPanel() {
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Tip" htmlFor="net-type">
+              <Field label={t('Tip')} htmlFor="net-type">
                 <Select
                   id="net-type"
                   value={editing.type ?? 'outage'}
                   onChange={(event) => setEditing({ ...editing, type: event.target.value })}
                 >
-                  <option value="outage">Kesinti</option>
-                  <option value="scheduled">Planlı bakım</option>
-                  <option value="degraded">Performans sorunu</option>
+                  <option value="outage">{t('Kesinti')}</option>
+                  <option value="scheduled">{t('Planlı bakım')}</option>
+                  <option value="degraded">{t('Performans sorunu')}</option>
                 </Select>
               </Field>
-              <Field label="Öncelik" htmlFor="net-priority">
+              <Field label={t('Öncelik')} htmlFor="net-priority">
                 <Select
                   id="net-priority"
                   value={editing.priority ?? 'medium'}
                   onChange={(event) => setEditing({ ...editing, priority: event.target.value })}
                 >
-                  <option value="low">Düşük</option>
-                  <option value="medium">Orta</option>
-                  <option value="high">Yüksek</option>
+                  <option value="low">{t('Düşük')}</option>
+                  <option value="medium">{t('Orta')}</option>
+                  <option value="high">{t('Yüksek')}</option>
                 </Select>
               </Field>
-              <Field label="Durum" htmlFor="net-status">
+              <Field label={t('Durum')} htmlFor="net-status">
                 <Select
                   id="net-status"
                   value={editing.status ?? 'reported'}
                   onChange={(event) => setEditing({ ...editing, status: event.target.value })}
                 >
-                  <option value="reported">Bildirildi</option>
-                  <option value="investigating">İnceleniyor</option>
-                  <option value="in_progress">Çalışılıyor</option>
-                  <option value="resolved">Çözüldü</option>
+                  <option value="reported">{t('Bildirildi')}</option>
+                  <option value="investigating">{t('İnceleniyor')}</option>
+                  <option value="in_progress">{t('Çalışılıyor')}</option>
+                  <option value="resolved">{t('Çözüldü')}</option>
                 </Select>
               </Field>
             </div>
-            <Field label="Açıklama" htmlFor="net-desc">
+            <Field label={t('Açıklama')} htmlFor="net-desc">
               <Textarea
                 id="net-desc"
                 rows={6}
@@ -343,7 +332,7 @@ function NetworkPanel() {
               />
             </Field>
             <Checkbox
-              label="Müşterilere göster"
+              label={t('Müşterilere göster')}
               checked={editing.public ?? true}
               onChange={(event) => setEditing({ ...editing, public: event.target.checked })}
             />
@@ -376,8 +365,7 @@ function DownloadPanel() {
       <div className="flex justify-end border-b border-[var(--border)] p-4">
         <Button onClick={() => setEditing({ type: 'link', clients_only: true })}>
           <Plus className="size-4" />
-          Yeni indirme
-        </Button>
+          {t('Yeni indirme')}</Button>
       </div>
       <ul className="divide-y divide-[var(--border)]">
         {list.data?.map((item) => (
@@ -387,52 +375,49 @@ function DownloadPanel() {
               <p className="truncate text-sm font-medium">{item.title}</p>
               <p className="muted-text truncate text-xs">{item.location}</p>
             </div>
-            <span className="muted-text tabular text-xs">{item.download_count} indirme</span>
+            <span className="muted-text tabular text-xs">{item.download_count} {t('indirme')}</span>
             <Button variant="ghost" size="sm" onClick={() => setEditing(item)}>
-              Düzenle
-            </Button>
+              {t('Düzenle')}</Button>
           </li>
         ))}
         {list.data?.length === 0 && (
-          <li className="muted-text px-5 py-8 text-center text-sm">İndirme yok.</li>
+          <li className="muted-text px-5 py-8 text-center text-sm">{t('İndirme yok.')}</li>
         )}
       </ul>
 
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'İndirmeyi düzenle' : 'Yeni indirme'}
+        title={editing?.id ? t('İndirmeyi düzenle') : t('Yeni indirme')}
         footer={
           <>
             <Button variant="ghost" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={save.isPending}
               onClick={() => save.mutate(editing!, { onSuccess: () => setEditing(null) })}
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </>
         }
       >
         {editing && (
           <div className="space-y-4">
-            <Field label="Başlık" htmlFor="dl-title" required>
+            <Field label={t('Başlık')} htmlFor="dl-title" required>
               <Input
                 id="dl-title"
                 value={editing.title ?? ''}
                 onChange={(event) => setEditing({ ...editing, title: event.target.value })}
               />
             </Field>
-            <Field label="Bağlantı / dosya yolu" htmlFor="dl-location" required>
+            <Field label={t('Bağlantı / dosya yolu')} htmlFor="dl-location" required>
               <Input
                 id="dl-location"
                 value={editing.location ?? ''}
                 onChange={(event) => setEditing({ ...editing, location: event.target.value })}
               />
             </Field>
-            <Field label="Açıklama" htmlFor="dl-desc">
+            <Field label={t('Açıklama')} htmlFor="dl-desc">
               <Textarea
                 id="dl-desc"
                 rows={4}
@@ -441,7 +426,7 @@ function DownloadPanel() {
               />
             </Field>
             <Checkbox
-              label="Sadece müşteriler"
+              label={t('Sadece müşteriler')}
               checked={editing.clients_only ?? true}
               onChange={(event) => setEditing({ ...editing, clients_only: event.target.checked })}
             />
@@ -476,21 +461,19 @@ function KBCategoryPanel() {
       <CardBody className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold">Bilgi bankası kategorileri</h3>
+            <h3 className="text-sm font-semibold">{t('Bilgi bankası kategorileri')}</h3>
             <p className="muted-text text-sm">
-              Makaleler müşteri panelinde bu kategorilere göre filtrelenir.
-            </p>
+              {t('Makaleler müşteri panelinde bu kategorilere göre filtrelenir.')}</p>
           </div>
           <Button
             size="sm"
             onClick={() => setEditing({ name: '', slug: '', description: '', sort_order: 0 })}
           >
-            <Plus className="size-4" /> Kategori ekle
-          </Button>
+            <Plus className="size-4" /> {t('Kategori ekle')}</Button>
         </div>
 
         {rows.length === 0 ? (
-          <p className="muted-text text-sm">Kategori yok.</p>
+          <p className="muted-text text-sm">{t('Kategori yok.')}</p>
         ) : (
           <ul className="divide-y divide-[var(--border)]">
             {rows.map((category) => (
@@ -499,18 +482,16 @@ function KBCategoryPanel() {
                   <p className="font-medium">{category.name}</p>
                   <p className="muted-text font-mono text-xs">{category.slug}</p>
                 </div>
-                {category.hidden && <Badge tone="neutral">Gizli</Badge>}
+                {category.hidden && <Badge tone="neutral">{t('Gizli')}</Badge>}
                 <Button variant="ghost" size="sm" onClick={() => setEditing({ ...category })}>
-                  Düzenle
-                </Button>
+                  {t('Düzenle')}</Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => remove.mutate(category.id)}
                   aria-label={category.name + ' kategorisini sil'}
                 >
-                  Sil
-                </Button>
+                  {t('Sil')}</Button>
               </li>
             ))}
           </ul>
@@ -520,33 +501,31 @@ function KBCategoryPanel() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'Kategoriyi düzenle' : 'Yeni kategori'}
+        title={editing?.id ? t('Kategoriyi düzenle') : t('Yeni kategori')}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={save.isPending}
               onClick={() =>
                 editing && save.mutate(editing, { onSuccess: () => setEditing(null) })
               }
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editing && (
           <div className="space-y-4">
-            <Field label="Kategori adı" htmlFor="kbc-name" required>
+            <Field label={t('Kategori adı')} htmlFor="kbc-name" required>
               <Input
                 id="kbc-name"
                 value={editing.name ?? ''}
                 onChange={(event) => setEditing({ ...editing, name: event.target.value })}
               />
             </Field>
-            <Field label="Kısa ad (slug)" htmlFor="kbc-slug" hint="Boşsa addan üretilir.">
+            <Field label={t('Kısa ad (slug)')} htmlFor="kbc-slug" hint={t('Boşsa addan üretilir.')}>
               <Input
                 id="kbc-slug"
                 className="font-mono"
@@ -554,7 +533,7 @@ function KBCategoryPanel() {
                 onChange={(event) => setEditing({ ...editing, slug: event.target.value })}
               />
             </Field>
-            <Field label="Açıklama" htmlFor="kbc-desc">
+            <Field label={t('Açıklama')} htmlFor="kbc-desc">
               <Textarea
                 id="kbc-desc"
                 rows={2}
@@ -563,7 +542,7 @@ function KBCategoryPanel() {
               />
             </Field>
             <Checkbox
-              label="Müşteri panelinde gizle"
+              label={t('Müşteri panelinde gizle')}
               checked={editing.hidden ?? false}
               onChange={(event) => setEditing({ ...editing, hidden: event.target.checked })}
             />

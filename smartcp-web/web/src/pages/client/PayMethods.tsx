@@ -3,6 +3,7 @@ import { CreditCard, Trash2 } from 'lucide-react'
 import { api, fetchData, ApiError } from '@/lib/api'
 import { PageHeader } from '@/layouts/Shell'
 import { Badge, Button, Card, EmptyState, LoadingBlock, useToast } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface PayMethod {
   id: number
@@ -29,18 +30,18 @@ export default function ClientPayMethods() {
   const remove = useMutation({
     mutationFn: (id: number) => api.delete(`/client/paymethods/${id}`),
     onSuccess: () => {
-      toast.success('Ödeme yöntemi silindi')
+      toast.success(t('Ödeme yöntemi silindi'))
       void queryClient.invalidateQueries({ queryKey: ['client', 'paymethods'] })
     },
     onError: (error) =>
-      toast.error('Silinemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Silinemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   return (
     <>
       <PageHeader
-        title="Ödeme Yöntemleri"
-        description="Otomatik yenilemelerde kullanılacak kayıtlı kartlarınız."
+        title={t('Ödeme Yöntemleri')}
+        description={t('Otomatik yenilemelerde kullanılacak kayıtlı kartlarınız.')}
       />
 
       <Card>
@@ -49,8 +50,8 @@ export default function ClientPayMethods() {
         ) : !data || data.length === 0 ? (
           <EmptyState
             icon={<CreditCard className="size-5" />}
-            title="Kayıtlı ödeme yönteminiz yok"
-            description="Bir fatura ödemesi sırasında kartınızı kaydedebilirsiniz. Kart bilgileriniz ödeme sağlayıcısında saklanır, sistemimizde tutulmaz."
+            title={t('Kayıtlı ödeme yönteminiz yok')}
+            description={t('Bir fatura ödemesi sırasında kartınızı kaydedebilirsiniz. Kart bilgileriniz ödeme sağlayıcısında saklanır, sistemimizde tutulmaz.')}
           />
         ) : (
           <ul className="divide-y divide-[var(--border)]">
@@ -59,19 +60,19 @@ export default function ClientPayMethods() {
                 <CreditCard className="muted-text size-5 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">
-                    {method.card_type || 'Kart'} •••• {method.last_four}
+                    {method.card_type || t('Kart')} •••• {method.last_four}
                   </p>
                   <p className="muted-text text-xs">
-                    Son kullanma {String(method.expiry_month).padStart(2, '0')}/{method.expiry_year} ·{' '}
+                    {t('Son kullanma')}{' '}{String(method.expiry_month).padStart(2, '0')}/{method.expiry_year} ·{' '}
                     {method.gateway}
                   </p>
                 </div>
-                {method.is_default && <Badge tone="brand">Varsayılan</Badge>}
-                {!method.valid && <Badge tone="danger">Geçersiz</Badge>}
+                {method.is_default && <Badge tone="brand">{t('Varsayılan')}</Badge>}
+                {!method.valid && <Badge tone="danger">{t('Geçersiz')}</Badge>}
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Ödeme yöntemini sil"
+                  aria-label={t('Ödeme yöntemini sil')}
                   onClick={() => remove.mutate(method.id)}
                 >
                   <Trash2 className="size-4 text-[var(--danger)]" />

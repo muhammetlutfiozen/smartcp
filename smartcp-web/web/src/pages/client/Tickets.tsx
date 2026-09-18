@@ -12,6 +12,7 @@ import {
   Badge, Button, Card, Field, Input, Modal, Select, Textarea, useToast,
 } from '@/components/ui'
 import { FileUpload, type UploadedAttachment } from '@/components/FileUpload'
+import { t } from '@/i18n'
 
 interface Ticket {
   id: number
@@ -38,7 +39,7 @@ export default function ClientTickets() {
   const columns: Column<Ticket>[] = [
     {
       key: 'subject',
-      header: 'Konu',
+      header: t('Konu'),
       render: (row) => (
         <div className="min-w-0">
           <p className="truncate font-medium">{row.subject}</p>
@@ -48,12 +49,12 @@ export default function ClientTickets() {
     },
     {
       key: 'department',
-      header: 'Departman',
+      header: t('Departman'),
       render: (row) => <span className="text-sm">{row.department?.name ?? '—'}</span>,
     },
     {
       key: 'priority',
-      header: 'Öncelik',
+      header: t('Öncelik'),
       render: (row) => {
         const info = status('priority', row.priority)
         return <Badge tone={info.tone}>{info.label}</Badge>
@@ -61,14 +62,14 @@ export default function ClientTickets() {
     },
     {
       key: 'last_reply',
-      header: 'Son yanıt',
+      header: t('Son yanıt'),
       sortable: true,
       align: 'right',
       render: (row) => <span className="muted-text text-sm">{relative(row.last_reply)}</span>,
     },
     {
       key: 'status',
-      header: 'Durum',
+      header: t('Durum'),
       align: 'right',
       render: (row) => {
         const info = status('ticket', row.status)
@@ -84,13 +85,12 @@ export default function ClientTickets() {
   return (
     <>
       <PageHeader
-        title="Destek Taleplerim"
-        description="Ekibimizle yazışmalarınız."
+        title={t('Destek Taleplerim')}
+        description={t('Ekibimizle yazışmalarınız.')}
         actions={
           <Button onClick={() => setOpen(true)}>
             <Plus className="size-4" />
-            Yeni talep
-          </Button>
+            {t('Yeni talep')}</Button>
         }
       />
 
@@ -98,29 +98,27 @@ export default function ClientTickets() {
         <div className="flex flex-wrap gap-3 border-b border-[var(--border)] p-4">
           <div className="min-w-[14rem] flex-1">
             <label htmlFor="ticket-search" className="sr-only">
-              Talep ara
-            </label>
+              {t('Talep ara')}</label>
             <Input
               id="ticket-search"
               type="search"
-              placeholder="Konu veya numara ara…"
+              placeholder={t('Konu veya numara ara…')}
               value={state.search}
               onChange={(event) => state.setSearch(event.target.value)}
             />
           </div>
           <div className="w-44">
             <label htmlFor="ticket-status" className="sr-only">
-              Duruma göre filtrele
-            </label>
+              {t('Duruma göre filtrele')}</label>
             <Select
               id="ticket-status"
               value={state.filters.status ?? ''}
               onChange={(event) => state.setFilter('status', event.target.value)}
             >
-              <option value="">Tüm talepler</option>
-              <option value="open">Sadece açık olanlar</option>
-              <option value="answered">Yanıtlandı</option>
-              <option value="closed">Kapalı</option>
+              <option value="">{t('Tüm talepler')}</option>
+              <option value="open">{t('Sadece açık olanlar')}</option>
+              <option value="answered">{t('Yanıtlandı')}</option>
+              <option value="closed">{t('Kapalı')}</option>
             </Select>
           </div>
         </div>
@@ -136,9 +134,9 @@ export default function ClientTickets() {
           rowKey={(row) => row.id}
           onRowClick={(row) => navigate(`/panel/tickets/${row.id}`)}
           empty={{
-            title: 'Destek talebiniz yok',
-            description: 'Bir sorunuz olduğunda yeni talep açabilirsiniz.',
-            action: <Button onClick={() => setOpen(true)}>Yeni talep aç</Button>,
+            title: t('Destek talebiniz yok'),
+            description: t('Bir sorunuz olduğunda yeni talep açabilirsiniz.'),
+            action: <Button onClick={() => setOpen(true)}>{t('Yeni talep aç')}</Button>,
           }}
         />
       </Card>
@@ -177,14 +175,14 @@ function NewTicketModal({ open, onClose }: { open: boolean; onClose: () => void 
         attachment_ids: attachments.map((item) => item.id),
       }),
     onSuccess: ({ data }) => {
-      toast.success('Talebiniz oluşturuldu', 'Ekibimiz en kısa sürede dönüş yapacak.')
+      toast.success(t('Talebiniz oluşturuldu'), t('Ekibimiz en kısa sürede dönüş yapacak.'))
       void queryClient.invalidateQueries({ queryKey: ['client-tickets'] })
       setAttachments([])
       onClose()
       navigate(`/panel/tickets/${data.id}`)
     },
     onError: (error) =>
-      toast.error('Talep oluşturulamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Talep oluşturulamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   const valid = form.department_id && form.subject.trim().length > 3 && form.message.trim().length > 10
@@ -193,28 +191,26 @@ function NewTicketModal({ open, onClose }: { open: boolean; onClose: () => void 
     <Modal
       open={open}
       onClose={onClose}
-      title="Yeni destek talebi"
-      description="Sorununuzu olabildiğince ayrıntılı anlatın."
+      title={t('Yeni destek talebi')}
+      description={t('Sorununuzu olabildiğince ayrıntılı anlatın.')}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Vazgeç
-          </Button>
+            {t('Vazgeç')}</Button>
           <Button disabled={!valid} loading={create.isPending} onClick={() => create.mutate()}>
-            Talebi gönder
-          </Button>
+            {t('Talebi gönder')}</Button>
         </>
       }
     >
       <div className="space-y-4">
-        <Field label="Departman" htmlFor="department" required>
+        <Field label={t('Departman')} htmlFor="department" required>
           <Select
             id="department"
             required
             value={form.department_id}
             onChange={(event) => setForm({ ...form, department_id: event.target.value })}
           >
-            <option value="">Seçiniz…</option>
+            <option value="">{t('Seçiniz…')}</option>
             {departments?.map((department) => (
               <option key={department.id} value={department.id}>
                 {department.name}
@@ -223,7 +219,7 @@ function NewTicketModal({ open, onClose }: { open: boolean; onClose: () => void 
           </Select>
         </Field>
 
-        <Field label="Konu" htmlFor="subject" required>
+        <Field label={t('Konu')} htmlFor="subject" required>
           <Input
             id="subject"
             required
@@ -232,19 +228,19 @@ function NewTicketModal({ open, onClose }: { open: boolean; onClose: () => void 
           />
         </Field>
 
-        <Field label="Öncelik" htmlFor="priority">
+        <Field label={t('Öncelik')} htmlFor="priority">
           <Select
             id="priority"
             value={form.priority}
             onChange={(event) => setForm({ ...form, priority: event.target.value })}
           >
-            <option value="low">Düşük</option>
-            <option value="medium">Orta</option>
-            <option value="high">Yüksek</option>
+            <option value="low">{t('Düşük')}</option>
+            <option value="medium">{t('Orta')}</option>
+            <option value="high">{t('Yüksek')}</option>
           </Select>
         </Field>
 
-        <Field label="Mesajınız" htmlFor="message" required>
+        <Field label={t('Mesajınız')} htmlFor="message" required>
           <Textarea
             id="message"
             rows={7}

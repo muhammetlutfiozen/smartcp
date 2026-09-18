@@ -4,6 +4,7 @@ import { Save, Mail, Users, ShieldCheck, Plus, Eye, Trash2 } from 'lucide-react'
 import { api, fetchData, ApiError } from '@/lib/api'
 import { PageHeader } from '@/layouts/Shell'
 import { useTabParam } from '@/hooks/useTabParam'
+import { BackupPanel, IPBanPanel, ListPanel, OrderStatusPanel, StoragePanel, TicketStatusPanel, TwoFactorPanel } from './ToolPages'
 import { useAuth } from '@/hooks/useAuth'
 import {
   Badge, Button, Card, CardBody, Checkbox, Field, Input, LoadingBlock,
@@ -13,6 +14,7 @@ import {
   APICredentialsPanel, CustomFieldsPanel, NotificationRulesPanel,
 } from './SettingsPanels'
 import { COUNTRIES } from '@/lib/countries'
+import { t } from '@/i18n'
 
 type SettingGroups = Record<string, Record<string, string>>
 
@@ -20,48 +22,48 @@ const GROUP_LABELS: Record<string, string> = {
   general: 'Genel',
   billing: 'Faturalama',
   automation: 'Otomasyon',
-  orders: 'Siparişler',
+  orders: t('Siparişler'),
   support: 'Destek',
-  affiliate: 'Ortaklık',
-  client: 'Müşteri Alanı',
-  domains: 'Alan Adları',
+  affiliate: t('Ortaklık'),
+  client: t('Müşteri Alanı'),
+  domains: t('Alan Adları'),
 }
 
 const FIELD_LABELS: Record<string, string> = {
-  company_name: 'Şirket adı',
-  company_address: 'Şirket adresi',
-  company_tax_id: 'Vergi numarası',
-  support_email: 'Destek e-postası',
+  company_name: t('Şirket adı'),
+  company_address: t('Şirket adresi'),
+  company_tax_id: t('Vergi numarası'),
+  support_email: t('Destek e-postası'),
   logo_url: 'Logo adresi',
-  default_currency: 'Varsayılan para birimi',
-  invoice_prefix: 'Fatura numara öneki',
-  invoice_start_number: 'Başlangıç fatura numarası',
-  invoice_generation_days: 'Fatura kesme süresi (gün önce)',
-  invoice_due_days: 'Ödeme vadesi (gün)',
+  default_currency: t('Varsayılan para birimi'),
+  invoice_prefix: t('Fatura numara öneki'),
+  invoice_start_number: t('Başlangıç fatura numarası'),
+  invoice_generation_days: t('Fatura kesme süresi (gün önce)'),
+  invoice_due_days: t('Ödeme vadesi (gün)'),
   late_fee_type: 'Gecikme bedeli tipi',
   late_fee_amount: 'Gecikme bedeli',
-  late_fee_min_days: 'Gecikme bedeli için asgari gün',
-  tax_enabled: 'Vergi hesaplaması aktif',
-  tax_type: 'Vergi tipi (dahil/hariç)',
-  tax_compound: 'Bileşik vergi',
-  suspend_days: 'Askıya alma süresi (gün)',
-  suspend_warning_days: 'Askı uyarısı (gün önce)',
-  terminate_days: 'Sonlandırma süresi (gün)',
-  auto_unsuspend: 'Ödeme sonrası otomatik aktifleştir',
-  domain_sync: 'Alan adı senkronizasyonu',
-  cc_process_days: 'Otomatik tahsilat (gün önce)',
-  cc_retry_days: 'Tekrar deneme günleri',
-  auto_accept: 'Siparişleri otomatik onayla',
-  fraud_module: 'Dolandırıcılık modülü',
-  ticket_prefix: 'Talep numara öneki',
-  auto_close_days: 'Talep otomatik kapatma (gün)',
+  late_fee_min_days: t('Gecikme bedeli için asgari gün'),
+  tax_enabled: t('Vergi hesaplaması aktif'),
+  tax_type: t('Vergi tipi (dahil/hariç)'),
+  tax_compound: t('Bileşik vergi'),
+  suspend_days: t('Askıya alma süresi (gün)'),
+  suspend_warning_days: t('Askı uyarısı (gün önce)'),
+  terminate_days: t('Sonlandırma süresi (gün)'),
+  auto_unsuspend: t('Ödeme sonrası otomatik aktifleştir'),
+  domain_sync: t('Alan adı senkronizasyonu'),
+  cc_process_days: t('Otomatik tahsilat (gün önce)'),
+  cc_retry_days: t('Tekrar deneme günleri'),
+  auto_accept: t('Siparişleri otomatik onayla'),
+  fraud_module: t('Dolandırıcılık modülü'),
+  ticket_prefix: t('Talep numara öneki'),
+  auto_close_days: t('Talep otomatik kapatma (gün)'),
   enabled: 'Program aktif',
-  commission_percent: 'Komisyon oranı (%)',
-  minimum_payout: 'Asgari ödeme tutarı',
-  delay_days: 'Komisyon bekleme süresi (gün)',
-  registration_open: 'Yeni kayıtlara açık',
-  require_email_verification: 'E-posta doğrulaması zorunlu',
-  tos_url: 'Kullanım şartları adresi',
+  commission_percent: t('Komisyon oranı (%)'),
+  minimum_payout: t('Asgari ödeme tutarı'),
+  delay_days: t('Komisyon bekleme süresi (gün)'),
+  registration_open: t('Yeni kayıtlara açık'),
+  require_email_verification: t('E-posta doğrulaması zorunlu'),
+  tos_url: t('Kullanım şartları adresi'),
 }
 
 const BOOLEAN_KEYS = new Set([
@@ -74,17 +76,27 @@ export default function AdminSettings() {
 
   return (
     <>
-      <PageHeader title="Ayarlar" description="Sistem genelindeki yapılandırma." />
+      <PageHeader title={t('Ayarlar')} description={t('Sistem genelindeki yapılandırma.')} />
       <Card>
         <Tabs
           tabs={[
-            { id: 'general', label: 'Sistem ayarları' },
-            { id: 'email', label: 'E-posta şablonları' },
-            { id: 'notifications', label: 'Bildirim kuralları' },
-            { id: 'fields', label: 'Özel alanlar' },
-            { id: 'staff', label: 'Personel ve roller' },
-            { id: 'api', label: 'API anahtarları' },
-            { id: 'tax', label: 'Para birimi ve vergi' },
+            { id: 'general', label: t('Sistem ayarları') },
+            { id: 'automation', label: t('Otomasyon') },
+            { id: 'email', label: t('E-posta şablonları') },
+            { id: 'notifications', label: t('Bildirim kuralları') },
+            { id: 'fields', label: t('Özel alanlar') },
+            { id: 'staff', label: t('Personel ve roller') },
+            { id: 'two-factor', label: '2FA' },
+            { id: 'api', label: t('API anahtarları') },
+            { id: 'tax', label: t('Para birimi ve vergi') },
+            { id: 'ticket-statuses', label: t('Talep durumları') },
+            { id: 'order-statuses', label: t('Sipariş durumları') },
+            { id: 'spam', label: t('Spam kontrolü') },
+            { id: 'banned-emails', label: t('Yasaklı e-postalar') },
+            { id: 'banned-ips', label: t('Yasaklı IP') },
+            { id: 'security-questions', label: t('Güvenlik soruları') },
+            { id: 'storage', label: t('Depolama') },
+            { id: 'backup', label: t('Yedekleme') },
           ]}
           active={tab}
           onChange={setTab}
@@ -93,7 +105,17 @@ export default function AdminSettings() {
         {tab === 'email' && <EmailTemplates />}
         {tab === 'notifications' && <NotificationRulesPanel />}
         {tab === 'fields' && <CustomFieldsPanel />}
+        {tab === 'automation' && <SystemSettings only={['automation', 'billing', 'domains']} />}
         {tab === 'staff' && <StaffPanel />}
+        {tab === 'two-factor' && <TwoFactorPanel />}
+        {tab === 'ticket-statuses' && <TicketStatusPanel />}
+        {tab === 'order-statuses' && <OrderStatusPanel />}
+        {tab === 'spam' && <ListPanel kind="spam_filter" title={t('Spam Kontrolü')} description={t('Konu ya da mesajında bu ifadeler geçen destek talepleri reddedilir. Küçük/büyük harf ayrımı yapılmaz.')} valueLabel={t('İfade')} placeholder={t('ucuz viagra')} />}
+        {tab === 'banned-emails' && <ListPanel kind="banned_email" title={t('Yasaklı E-postalar')} description={t('Bu adres ya da alan adlarıyla kayıt olunamaz ve misafir talebi açılamaz. Alan adı için @ olmadan yazın (ör. gecici-posta.com).')} valueLabel={t('E-posta veya alan adı')} placeholder="gecici-posta.com" />}
+        {tab === 'banned-ips' && <IPBanPanel />}
+        {tab === 'security-questions' && <ListPanel kind="security_question" title={t('Güvenlik Soruları')} description={t('Müşteriler profilinden birini seçip yanıtlar; parola sıfırlama e-postası gönderilmeden önce yanıt istenir.')} valueLabel={t('Soru')} placeholder={t('İlk evcil hayvanınızın adı?')} />}
+        {tab === 'storage' && <StoragePanel />}
+        {tab === 'backup' && <BackupPanel />}
         {tab === 'api' && <APICredentialsPanel />}
         {tab === 'tax' && <CurrencyTaxPanel />}
       </Card>
@@ -101,7 +123,7 @@ export default function AdminSettings() {
   )
 }
 
-function SystemSettings() {
+function SystemSettings({ only }: { only?: string[] } = {}) {
   const toast = useToast()
   const queryClient = useQueryClient()
   const { can } = useAuth()
@@ -115,12 +137,12 @@ function SystemSettings() {
   const save = useMutation({
     mutationFn: () => api.put('/admin/settings', values),
     onSuccess: () => {
-      toast.success('Ayarlar kaydedildi')
+      toast.success(t('Ayarlar kaydedildi'))
       setValues({})
       void queryClient.invalidateQueries({ queryKey: ['admin', 'settings'] })
     },
     onError: (error) =>
-      toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kaydedilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   if (isLoading || !data) return <LoadingBlock rows={8} />
@@ -134,6 +156,7 @@ function SystemSettings() {
   return (
     <CardBody className="space-y-8">
       {Object.entries(data)
+        .filter(([group]) => !only || only.includes(group))
         .sort(([a], [b]) => (GROUP_LABELS[a] ?? a).localeCompare(GROUP_LABELS[b] ?? b, 'tr'))
         .map(([group, entries]) => (
           <section key={group}>
@@ -181,8 +204,7 @@ function SystemSettings() {
             disabled={Object.keys(values).length === 0}
           >
             <Save className="size-4" />
-            Değişiklikleri kaydet
-          </Button>
+            {t('Değişiklikleri kaydet')}</Button>
         </div>
       )}
     </CardBody>
@@ -217,7 +239,7 @@ function EmailTemplates() {
   const save = useMutation({
     mutationFn: () => api.post('/admin/email-templates', editing),
     onSuccess: () => {
-      toast.success('Şablon kaydedildi')
+      toast.success(t('Şablon kaydedildi'))
       setEditing(null)
       void queryClient.invalidateQueries({ queryKey: ['admin', 'email-templates'] })
     },
@@ -225,9 +247,9 @@ function EmailTemplates() {
 
   const testSMTP = useMutation({
     mutationFn: () => api.post('/admin/email-templates/test-smtp', { to: testTo }),
-    onSuccess: () => toast.success('Test e-postası gönderildi'),
+    onSuccess: () => toast.success(t('Test e-postası gönderildi')),
     onError: (error) =>
-      toast.error('Gönderilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Gönderilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   // The preview renders the template server-side with sample values, so the
@@ -240,7 +262,7 @@ function EmailTemplates() {
       }),
     onSuccess: ({ data }) => setPreviewed(data),
     onError: (error) =>
-      toast.error('Önizleme oluşturulamadı', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Önizleme oluşturulamadı'), error instanceof ApiError ? error.message : ''),
   })
 
   if (isLoading) return <LoadingBlock rows={6} />
@@ -256,20 +278,19 @@ function EmailTemplates() {
       <CardBody className="space-y-6">
         <div className="flex flex-wrap items-end gap-3 rounded-lg border border-[var(--border)] p-4">
           <div className="min-w-[16rem] flex-1">
-            <Field label="SMTP testi" htmlFor="smtp-test" hint="Belirtilen adrese örnek bir e-posta gönderilir.">
+            <Field label={t('SMTP testi')} htmlFor="smtp-test" hint={t('Belirtilen adrese örnek bir e-posta gönderilir.')}>
               <Input
                 id="smtp-test"
                 type="email"
                 value={testTo}
-                placeholder="siz@ornek.com"
+                placeholder={t('siz@ornek.com')}
                 onChange={(event) => setTestTo(event.target.value)}
               />
             </Field>
           </div>
           <Button variant="outline" onClick={() => testSMTP.mutate()} loading={testSMTP.isPending}>
             <Mail className="size-4" />
-            Test gönder
-          </Button>
+            {t('Test gönder')}</Button>
         </div>
 
         {Object.entries(grouped).map(([type, templates]) => (
@@ -282,10 +303,9 @@ function EmailTemplates() {
                     <p className="truncate text-sm font-medium">{template.name}</p>
                     <p className="muted-text truncate text-xs">{template.subject}</p>
                   </div>
-                  {template.disabled && <Badge tone="neutral">Kapalı</Badge>}
+                  {template.disabled && <Badge tone="neutral">{t('Kapalı')}</Badge>}
                   <Button variant="ghost" size="sm" onClick={() => setEditing(template)}>
-                    Düzenle
-                  </Button>
+                    {t('Düzenle')}</Button>
                 </li>
               ))}
             </ul>
@@ -297,37 +317,34 @@ function EmailTemplates() {
         open={!!editing}
         onClose={() => setEditing(null)}
         title={editing?.name ?? ''}
-        description="Değişkenler {{.client_name}} biçiminde kullanılır."
+        description={t('Değişkenler {{.client_name}} biçiminde kullanılır.')}
         size="xl"
         footer={
           <>
             <Button variant="ghost" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               variant="secondary"
               onClick={() => preview.mutate()}
               loading={preview.isPending}
             >
               <Eye className="size-4" />
-              Önizle
-            </Button>
+              {t('Önizle')}</Button>
             <Button onClick={() => save.mutate()} loading={save.isPending}>
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </>
         }
       >
         {editing && (
           <div className="space-y-4">
-            <Field label="Konu" htmlFor="tpl-subject" required>
+            <Field label={t('Konu')} htmlFor="tpl-subject" required>
               <Input
                 id="tpl-subject"
                 value={editing.subject}
                 onChange={(event) => setEditing({ ...editing, subject: event.target.value })}
               />
             </Field>
-            <Field label="İçerik (HTML)" htmlFor="tpl-body" required>
+            <Field label={t('İçerik (HTML)')} htmlFor="tpl-body" required>
               <Textarea
                 id="tpl-body"
                 rows={16}
@@ -337,8 +354,8 @@ function EmailTemplates() {
               />
             </Field>
             <Checkbox
-              label="Şablonu devre dışı bırak"
-              description="Bu bildirim gönderilmez."
+              label={t('Şablonu devre dışı bırak')}
+              description={t('Bu bildirim gönderilmez.')}
               checked={editing.disabled}
               onChange={(event) => setEditing({ ...editing, disabled: event.target.checked })}
             />
@@ -349,13 +366,13 @@ function EmailTemplates() {
       <Modal
         open={!!previewed}
         onClose={() => setPreviewed(null)}
-        title="Şablon önizlemesi"
+        title={t('Şablon önizlemesi')}
         description={previewed?.subject}
         size="xl"
       >
         {previewed && (
           <iframe
-            title="E-posta önizlemesi"
+            title={t('E-posta önizlemesi')}
             srcDoc={previewed.body}
             sandbox=""
             className="h-[60vh] w-full rounded-lg border border-[var(--border)] bg-white"
@@ -411,43 +428,43 @@ function StaffPanel() {
   const save = useMutation({
     mutationFn: () => api.post('/admin/staff', editing),
     onSuccess: () => {
-      toast.success('Personel kaydedildi')
+      toast.success(t('Personel kaydedildi'))
       setEditing(null)
       void queryClient.invalidateQueries({ queryKey: ['admin', 'staff'] })
     },
     onError: (error) =>
-      toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kaydedilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const removeStaff = useMutation({
     mutationFn: (staffID: number) => api.delete(`/admin/staff/${staffID}`),
     onSuccess: () => {
-      toast.success('Personel silindi')
+      toast.success(t('Personel silindi'))
       void queryClient.invalidateQueries({ queryKey: ['admin', 'staff'] })
     },
     onError: (error) =>
-      toast.error('Silinemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Silinemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const saveRole = useMutation({
     mutationFn: () => api.post('/admin/roles', editingRole),
     onSuccess: () => {
-      toast.success('Rol kaydedildi')
+      toast.success(t('Rol kaydedildi'))
       setEditingRole(null)
       void queryClient.invalidateQueries({ queryKey: ['admin', 'roles'] })
     },
     onError: (error) =>
-      toast.error('Rol kaydedilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Rol kaydedilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const removeRole = useMutation({
     mutationFn: (roleID: number) => api.delete(`/admin/roles/${roleID}`),
     onSuccess: () => {
-      toast.success('Rol silindi')
+      toast.success(t('Rol silindi'))
       void queryClient.invalidateQueries({ queryKey: ['admin', 'roles'] })
     },
     onError: (error) =>
-      toast.error('Rol silinemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Rol silinemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   function togglePermission(key: string) {
@@ -468,12 +485,11 @@ function StaffPanel() {
       <CardBody className="space-y-6">
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Personel</h3>
+            <h3 className="text-sm font-semibold">{t('Personel')}</h3>
             {can('staff.manage') && (
               <Button size="sm" onClick={() => setEditing({ active: true })}>
                 <Plus className="size-4" />
-                Personel ekle
-              </Button>
+                {t('Personel ekle')}</Button>
             )}
           </div>
           <ul className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)]">
@@ -494,13 +510,12 @@ function StaffPanel() {
                 {can('staff.manage') && (
                   <>
                     <Button variant="ghost" size="sm" onClick={() => setEditing(member)}>
-                      Düzenle
-                    </Button>
+                      {t('Düzenle')}</Button>
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => removeStaff.mutate(member.id)}
-                      aria-label={`${member.username} hesabını sil`}
+                      aria-label={t('{0} hesabını sil', { 0: member.username })}
                     >
                       <Trash2 className="size-4" />
                     </Button>
@@ -513,7 +528,7 @@ function StaffPanel() {
 
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Roller</h3>
+            <h3 className="text-sm font-semibold">{t('Roller')}</h3>
             {can('staff.manage') && (
               <Button
                 size="sm"
@@ -522,8 +537,7 @@ function StaffPanel() {
                 }
               >
                 <Plus className="size-4" />
-                Rol ekle
-              </Button>
+                {t('Rol ekle')}</Button>
             )}
           </div>
           <ul className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)]">
@@ -535,7 +549,7 @@ function StaffPanel() {
                   <p className="muted-text truncate text-xs">{role.description}</p>
                 </div>
                 <Badge tone={role.is_super ? 'brand' : 'neutral'}>
-                  {role.is_super ? 'Tüm yetkiler' : `${role.permissions?.length ?? 0} yetki`}
+                  {role.is_super ? t('Tüm yetkiler') : `${role.permissions?.length ?? 0} yetki`}
                 </Badge>
                 {can('staff.manage') && (
                   <>
@@ -544,13 +558,12 @@ function StaffPanel() {
                       size="sm"
                       onClick={() => setEditingRole({ ...role, permissions: role.permissions ?? [] })}
                     >
-                      Düzenle
-                    </Button>
+                      {t('Düzenle')}</Button>
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => removeRole.mutate(role.id)}
-                      aria-label={`${role.name} rolünü sil`}
+                      aria-label={t('{0} rolünü sil', { 0: role.name })}
                     >
                       <Trash2 className="size-4" />
                     </Button>
@@ -565,29 +578,27 @@ function StaffPanel() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'Personeli düzenle' : 'Yeni personel'}
+        title={editing?.id ? t('Personeli düzenle') : t('Yeni personel')}
         footer={
           <>
             <Button variant="ghost" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button onClick={() => save.mutate()} loading={save.isPending}>
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </>
         }
       >
         {editing && (
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Ad" htmlFor="staff-first" required>
+              <Field label={t('Ad')} htmlFor="staff-first" required>
                 <Input
                   id="staff-first"
                   value={editing.first_name ?? ''}
                   onChange={(event) => setEditing({ ...editing, first_name: event.target.value })}
                 />
               </Field>
-              <Field label="Soyad" htmlFor="staff-last" required>
+              <Field label={t('Soyad')} htmlFor="staff-last" required>
                 <Input
                   id="staff-last"
                   value={editing.last_name ?? ''}
@@ -595,7 +606,7 @@ function StaffPanel() {
                 />
               </Field>
             </div>
-            <Field label="Kullanıcı adı" htmlFor="staff-username" required>
+            <Field label={t('Kullanıcı adı')} htmlFor="staff-username" required>
               <Input
                 id="staff-username"
                 autoComplete="off"
@@ -603,7 +614,7 @@ function StaffPanel() {
                 onChange={(event) => setEditing({ ...editing, username: event.target.value })}
               />
             </Field>
-            <Field label="E-posta" htmlFor="staff-email" required>
+            <Field label={t('E-posta')} htmlFor="staff-email" required>
               <Input
                 id="staff-email"
                 type="email"
@@ -612,10 +623,10 @@ function StaffPanel() {
               />
             </Field>
             <Field
-              label="Şifre"
+              label={t('Şifre')}
               htmlFor="staff-password"
               required={!editing.id}
-              hint={editing.id ? 'Boş bırakırsanız değişmez.' : undefined}
+              hint={editing.id ? t('Boş bırakırsanız değişmez.') : undefined}
             >
               <Input
                 id="staff-password"
@@ -625,13 +636,13 @@ function StaffPanel() {
                 onChange={(event) => setEditing({ ...editing, password: event.target.value })}
               />
             </Field>
-            <Field label="Rol" htmlFor="staff-role" required>
+            <Field label={t('Rol')} htmlFor="staff-role" required>
               <Select
                 id="staff-role"
                 value={String(editing.role_id ?? '')}
                 onChange={(event) => setEditing({ ...editing, role_id: Number(event.target.value) })}
               >
-                <option value="">Seçiniz…</option>
+                <option value="">{t('Seçiniz…')}</option>
                 {roles?.roles.map((role) => (
                   <option key={role.id} value={role.id}>
                     {role.name}
@@ -640,7 +651,7 @@ function StaffPanel() {
               </Select>
             </Field>
             <Checkbox
-              label="Hesap aktif"
+              label={t('Hesap aktif')}
               checked={editing.active ?? true}
               onChange={(event) => setEditing({ ...editing, active: event.target.checked })}
             />
@@ -650,23 +661,21 @@ function StaffPanel() {
       <Modal
         open={!!editingRole}
         onClose={() => setEditingRole(null)}
-        title={editingRole?.id ? 'Rolü düzenle' : 'Yeni rol'}
+        title={editingRole?.id ? t('Rolü düzenle') : t('Yeni rol')}
         size="lg"
         footer={
           <>
             <Button variant="ghost" onClick={() => setEditingRole(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button onClick={() => saveRole.mutate()} loading={saveRole.isPending}>
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </>
         }
       >
         {editingRole && (
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Rol adı" htmlFor="role-name" required>
+              <Field label={t('Rol adı')} htmlFor="role-name" required>
                 <Input
                   id="role-name"
                   value={editingRole.name ?? ''}
@@ -675,7 +684,7 @@ function StaffPanel() {
                   }
                 />
               </Field>
-              <Field label="Açıklama" htmlFor="role-desc">
+              <Field label={t('Açıklama')} htmlFor="role-desc">
                 <Input
                   id="role-desc"
                   value={editingRole.description ?? ''}
@@ -687,8 +696,8 @@ function StaffPanel() {
             </div>
 
             <Checkbox
-              label="Süper yönetici"
-              description="Tüm izinlere sahip olur; aşağıdaki seçim yok sayılır."
+              label={t('Süper yönetici')}
+              description={t('Tüm izinlere sahip olur; aşağıdaki seçim yok sayılır.')}
               checked={editingRole.is_super ?? false}
               onChange={(event) =>
                 setEditingRole({ ...editingRole, is_super: event.target.checked })
@@ -698,8 +707,7 @@ function StaffPanel() {
             {!editingRole.is_super && (
               <fieldset>
                 <legend className="data-label mb-2">
-                  İzinler ({(editingRole.permissions ?? []).length} seçili)
-                </legend>
+                  {t('İzinler (')}{(editingRole.permissions ?? []).length} {t('seçili)')}</legend>
                 <div className="max-h-72 space-y-4 overflow-y-auto rounded-lg border border-[var(--border)] p-3">
                   {Object.entries(
                     (roles?.permissions ?? []).reduce<
@@ -773,53 +781,53 @@ function CurrencyTaxPanel() {
   const updateRates = useMutation({
     mutationFn: () => api.post<{ updated: number }>('/admin/currencies/update-rates'),
     onSuccess: (result) => {
-      toast.success(`${result.data.updated} para biriminin kuru güncellendi`)
+      toast.success(t('{0} para biriminin kuru güncellendi', { 0: result.data.updated }))
       void queryClient.invalidateQueries({ queryKey: ['admin', 'currencies'] })
     },
     onError: (error) =>
-      toast.error('Kurlar güncellenemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kurlar güncellenemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const saveCurrency = useMutation({
     mutationFn: () => api.post('/admin/currencies', editingCurrency),
     onSuccess: () => {
-      toast.success('Para birimi kaydedildi')
+      toast.success(t('Para birimi kaydedildi'))
       setEditingCurrency(null)
       void queryClient.invalidateQueries({ queryKey: ['admin', 'currencies'] })
     },
     onError: (error) =>
-      toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kaydedilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const removeCurrency = useMutation({
     mutationFn: (currencyID: number) => api.delete(`/admin/currencies/${currencyID}`),
     onSuccess: () => {
-      toast.success('Para birimi silindi')
+      toast.success(t('Para birimi silindi'))
       void queryClient.invalidateQueries({ queryKey: ['admin', 'currencies'] })
     },
     onError: (error) =>
-      toast.error('Silinemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Silinemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const saveTax = useMutation({
     mutationFn: () => api.post('/admin/tax-rules', editingTax),
     onSuccess: () => {
-      toast.success('Vergi kuralı kaydedildi')
+      toast.success(t('Vergi kuralı kaydedildi'))
       setEditingTax(null)
       void queryClient.invalidateQueries({ queryKey: ['admin', 'tax-rules'] })
     },
     onError: (error) =>
-      toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kaydedilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const removeTax = useMutation({
     mutationFn: (ruleID: number) => api.delete(`/admin/tax-rules/${ruleID}`),
     onSuccess: () => {
-      toast.success('Vergi kuralı silindi')
+      toast.success(t('Vergi kuralı silindi'))
       void queryClient.invalidateQueries({ queryKey: ['admin', 'tax-rules'] })
     },
     onError: (error) =>
-      toast.error('Silinemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Silinemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   return (
@@ -827,7 +835,7 @@ function CurrencyTaxPanel() {
       <CardBody className="space-y-8">
         <section>
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold">Para birimleri</h3>
+            <h3 className="text-sm font-semibold">{t('Para birimleri')}</h3>
             <div className="flex gap-2">
               <Button
                 variant="outline"
@@ -835,8 +843,7 @@ function CurrencyTaxPanel() {
                 loading={updateRates.isPending}
                 onClick={() => updateRates.mutate()}
               >
-                Kurları güncelle
-              </Button>
+                {t('Kurları güncelle')}</Button>
               <Button
                 size="sm"
                 onClick={() =>
@@ -844,8 +851,7 @@ function CurrencyTaxPanel() {
                 }
               >
                 <Plus className="size-4" />
-                Ekle
-              </Button>
+                {t('Ekle')}</Button>
             </div>
           </div>
           <ul className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)]">
@@ -857,20 +863,19 @@ function CurrencyTaxPanel() {
                   {currency.suffix}
                 </span>
                 <span className="tabular text-sm">{Number(currency.rate).toFixed(4)}</span>
-                {currency.is_default && <Badge tone="brand">Varsayılan</Badge>}
+                {currency.is_default && <Badge tone="brand">{t('Varsayılan')}</Badge>}
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setEditingCurrency({ ...currency })}
                 >
-                  Düzenle
-                </Button>
+                  {t('Düzenle')}</Button>
                 {!currency.is_default && (
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => removeCurrency.mutate(currency.id)}
-                    aria-label={`${currency.code} para birimini sil`}
+                    aria-label={t('{0} para birimini sil', { 0: currency.code })}
                   >
                     <Trash2 className="size-4" />
                   </Button>
@@ -882,7 +887,7 @@ function CurrencyTaxPanel() {
 
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Vergi kuralları</h3>
+            <h3 className="text-sm font-semibold">{t('Vergi kuralları')}</h3>
             <Button
               size="sm"
               onClick={() =>
@@ -890,36 +895,34 @@ function CurrencyTaxPanel() {
               }
             >
               <Plus className="size-4" />
-              Kural ekle
-            </Button>
+              {t('Kural ekle')}</Button>
           </div>
           <ul className="divide-y divide-[var(--border)] rounded-lg border border-[var(--border)]">
             {taxes?.map((rule) => (
               <li key={rule.id} className="flex items-center gap-3 px-4 py-3">
                 <span className="flex-1 text-sm font-medium">{rule.name}</span>
                 <span className="muted-text text-sm">
-                  {rule.country || 'Tüm ülkeler'}
+                  {rule.country || t('Tüm ülkeler')}
                   {rule.state && ` / ${rule.state}`}
                 </span>
                 <span className="tabular text-sm font-medium">
                   %{Number(rule.rate).toFixed(0)}
                 </span>
-                <Badge tone="neutral">Seviye {rule.level}</Badge>
+                <Badge tone="neutral">{t('Seviye')}{' '}{rule.level}</Badge>
                 <Button variant="ghost" size="sm" onClick={() => setEditingTax({ ...rule })}>
-                  Düzenle
-                </Button>
+                  {t('Düzenle')}</Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => removeTax.mutate(rule.id)}
-                  aria-label={`${rule.name} kuralını sil`}
+                  aria-label={t('{0} kuralını sil', { 0: rule.name })}
                 >
                   <Trash2 className="size-4" />
                 </Button>
               </li>
             ))}
             {taxes?.length === 0 && (
-              <li className="muted-text px-4 py-6 text-center text-sm">Vergi kuralı yok.</li>
+              <li className="muted-text px-4 py-6 text-center text-sm">{t('Vergi kuralı yok.')}</li>
             )}
           </ul>
         </section>
@@ -928,21 +931,19 @@ function CurrencyTaxPanel() {
       <Modal
         open={!!editingCurrency}
         onClose={() => setEditingCurrency(null)}
-        title={editingCurrency?.id ? 'Para birimini düzenle' : 'Yeni para birimi'}
+        title={editingCurrency?.id ? t('Para birimini düzenle') : t('Yeni para birimi')}
         footer={
           <>
             <Button variant="ghost" onClick={() => setEditingCurrency(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button onClick={() => saveCurrency.mutate()} loading={saveCurrency.isPending}>
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </>
         }
       >
         {editingCurrency && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Kod" htmlFor="cur-code" required hint="ISO 4217, örn. USD">
+            <Field label={t('Kod')} htmlFor="cur-code" required hint={t('ISO 4217, örn. USD')}>
               <Input
                 id="cur-code"
                 className="font-mono"
@@ -956,7 +957,7 @@ function CurrencyTaxPanel() {
                 }
               />
             </Field>
-            <Field label="Kur" htmlFor="cur-rate" hint="Varsayılan para birimine göre">
+            <Field label={t('Kur')} htmlFor="cur-rate" hint={t('Varsayılan para birimine göre')}>
               <Input
                 id="cur-rate"
                 value={editingCurrency.rate ?? '1'}
@@ -965,7 +966,7 @@ function CurrencyTaxPanel() {
                 }
               />
             </Field>
-            <Field label="Ön ek" htmlFor="cur-prefix" hint="Örn. $">
+            <Field label={t('Ön ek')} htmlFor="cur-prefix" hint={t('Örn. $')}>
               <Input
                 id="cur-prefix"
                 value={editingCurrency.prefix ?? ''}
@@ -974,7 +975,7 @@ function CurrencyTaxPanel() {
                 }
               />
             </Field>
-            <Field label="Son ek" htmlFor="cur-suffix" hint="Örn. TL">
+            <Field label={t('Son ek')} htmlFor="cur-suffix" hint={t('Örn. TL')}>
               <Input
                 id="cur-suffix"
                 value={editingCurrency.suffix ?? ''}
@@ -983,7 +984,7 @@ function CurrencyTaxPanel() {
                 }
               />
             </Field>
-            <Field label="Biçim" htmlFor="cur-format" className="sm:col-span-2">
+            <Field label={t('Biçim')} htmlFor="cur-format" className="sm:col-span-2">
               <Select
                 id="cur-format"
                 value={String(editingCurrency.format ?? 2)}
@@ -1003,36 +1004,34 @@ function CurrencyTaxPanel() {
       <Modal
         open={!!editingTax}
         onClose={() => setEditingTax(null)}
-        title={editingTax?.id ? 'Vergi kuralını düzenle' : 'Yeni vergi kuralı'}
-        description="Ülke ve şehir eşleşen en özel kural uygulanır."
+        title={editingTax?.id ? t('Vergi kuralını düzenle') : t('Yeni vergi kuralı')}
+        description={t('Ülke ve şehir eşleşen en özel kural uygulanır.')}
         footer={
           <>
             <Button variant="ghost" onClick={() => setEditingTax(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button onClick={() => saveTax.mutate()} loading={saveTax.isPending}>
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </>
         }
       >
         {editingTax && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Kural adı" htmlFor="tax-name" required>
+            <Field label={t('Kural adı')} htmlFor="tax-name" required>
               <Input
                 id="tax-name"
                 value={editingTax.name ?? ''}
                 onChange={(event) => setEditingTax({ ...editingTax, name: event.target.value })}
               />
             </Field>
-            <Field label="Oran (%)" htmlFor="tax-rate" required>
+            <Field label={t('Oran (%)')} htmlFor="tax-rate" required>
               <Input
                 id="tax-rate"
                 value={editingTax.rate ?? ''}
                 onChange={(event) => setEditingTax({ ...editingTax, rate: event.target.value })}
               />
             </Field>
-            <Field label="Ülke" htmlFor="tax-country" hint="Boşsa tüm ülkeler">
+            <Field label={t('Ülke')} htmlFor="tax-country" hint={t('Boşsa tüm ülkeler')}>
               <Select
                 id="tax-country"
                 value={editingTax.country ?? ''}
@@ -1040,7 +1039,7 @@ function CurrencyTaxPanel() {
                   setEditingTax({ ...editingTax, country: event.target.value })
                 }
               >
-                <option value="">Tüm ülkeler</option>
+                <option value="">{t('Tüm ülkeler')}</option>
                 {COUNTRIES.map((country) => (
                   <option key={country.code} value={country.code}>
                     {country.name}
@@ -1048,7 +1047,7 @@ function CurrencyTaxPanel() {
                 ))}
               </Select>
             </Field>
-            <Field label="Şehir / eyalet" htmlFor="tax-state" hint="Boşsa tümü">
+            <Field label={t('Şehir / eyalet')} htmlFor="tax-state" hint={t('Boşsa tümü')}>
               <Input
                 id="tax-state"
                 value={editingTax.state ?? ''}
@@ -1056,10 +1055,10 @@ function CurrencyTaxPanel() {
               />
             </Field>
             <Field
-              label="Seviye"
+              label={t('Seviye')}
               htmlFor="tax-level"
               className="sm:col-span-2"
-              hint="Seviye 2 kurallar seviye 1'in üstüne bileşik uygulanabilir."
+              hint={t('Seviye 2 kurallar seviye 1\'in üstüne bileşik uygulanabilir.')}
             >
               <Select
                 id="tax-level"
@@ -1068,8 +1067,8 @@ function CurrencyTaxPanel() {
                   setEditingTax({ ...editingTax, level: Number(event.target.value) })
                 }
               >
-                <option value="1">Seviye 1</option>
-                <option value="2">Seviye 2</option>
+                <option value="1">{t('Seviye 1')}</option>
+                <option value="2">{t('Seviye 2')}</option>
               </Select>
             </Field>
           </div>

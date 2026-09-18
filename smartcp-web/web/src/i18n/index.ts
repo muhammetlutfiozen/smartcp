@@ -20,6 +20,10 @@ const dictionaries: Record<Locale, Record<string, string>> = {
   en: en as Record<string, string>,
 }
 
+export function isLocale(value: unknown): value is Locale {
+  return value === 'tr' || value === 'en'
+}
+
 function detect(): Locale {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
@@ -37,6 +41,10 @@ export function getLocale(): Locale {
   return current
 }
 
+/** setLocale persists the choice and reloads. A reload, rather than a live
+ *  re-render, is deliberate: module-level tables (status labels, option
+ *  lists) call t() once when they are built, and the query cache holds
+ *  responses whose formatted fields belong to the old language. */
 export function setLocale(locale: Locale) {
   if (locale === current) return
   current = locale
@@ -47,15 +55,16 @@ export function setLocale(locale: Locale) {
     // ignore
   }
   window.dispatchEvent(new Event('smartcp:locale'))
+  window.location.reload()
 }
 
 /** t translates a string. Placeholders are written as {name} and filled from
  *  vars, after translation, so word order can differ per language. */
-export function t(key: string, vars?: Record<string, string | number>): string {
+export function t(key: string, vars?: Record<string, string | number | null | undefined>): string {
   let out = dictionaries[current][key] ?? key
   if (vars) {
     for (const [name, value] of Object.entries(vars)) {
-      out = out.split(`{${name}}`).join(String(value))
+      out = out.split(`{${name}}`).join(value == null ? '' : String(value))
     }
   }
   return out
@@ -77,4 +86,11 @@ export function useLocale(): Locale {
 /** intlLocale is the BCP 47 tag for number and date formatting. */
 export function intlLocale(): string {
   return current === 'en' ? 'en-GB' : 'tr-TR'
+}
+
+/** applyAccountLocale switches to the language saved on the signed-in
+ *  account. It is a no-op for unknown values and for the current language,
+ *  so it never loops through the reload in setLocale. */
+export function applyAccountLocale(language: string | undefined) {
+  if (isLocale(language) && language !== current) setLocale(language)
 }

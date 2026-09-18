@@ -5,6 +5,7 @@ import { AuthShell } from './AuthShell'
 import { useAuth } from '@/hooks/useAuth'
 import { ApiError } from '@/lib/api'
 import { Button, Field, Input } from '@/components/ui'
+import { t } from '@/i18n'
 
 export function AdminLogin() {
   const { login } = useAuth()
@@ -30,21 +31,21 @@ export function AdminLogin() {
       }
       navigate('/admin', { replace: true })
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : 'Giriş yapılamadı')
+      setError(caught instanceof ApiError ? caught.message : t('Giriş yapılamadı'))
       setLoading(false)
     }
   }
 
   return (
     <AuthShell
-      title={challenge ? 'İki adımlı doğrulama' : 'Yönetim paneli'}
+      title={challenge ? t('İki adımlı doğrulama') : t('Yönetim paneli')}
       description={
         challenge
-          ? 'Doğrulama uygulamanızdaki 6 haneli kodu girin.'
-          : 'Yetkili personel girişi.'
+          ? t('Doğrulama uygulamanızdaki 6 haneli kodu girin.')
+          : t('Yetkili personel girişi.')
       }
       highlight={{
-        heading: 'Tüm operasyonunuz tek yerden yönetilir.',
+        heading: t('Tüm operasyonunuz tek yerden yönetilir.'),
         points: [
           'Müşteri, hizmet ve alan adı yönetimi',
           'Otomatik faturalama ve tahsilat',
@@ -64,7 +65,7 @@ export function AdminLogin() {
         )}
 
         {challenge ? (
-          <Field label="Doğrulama kodu" htmlFor="admin-code" required>
+          <Field label={t('Doğrulama kodu')} htmlFor="admin-code" required>
             <Input
               id="admin-code"
               inputMode="numeric"
@@ -79,7 +80,7 @@ export function AdminLogin() {
           </Field>
         ) : (
           <>
-            <Field label="Kullanıcı adı veya e-posta" htmlFor="identity" required>
+            <Field label={t('Kullanıcı adı veya e-posta')} htmlFor="identity" required>
               <Input
                 id="identity"
                 autoComplete="username"
@@ -89,7 +90,7 @@ export function AdminLogin() {
                 onChange={(event) => setIdentity(event.target.value)}
               />
             </Field>
-            <Field label="Şifre" htmlFor="admin-password" required>
+            <Field label={t('Şifre')} htmlFor="admin-password" required>
               <Input
                 id="admin-password"
                 type="password"
@@ -106,10 +107,9 @@ export function AdminLogin() {
           {challenge ? (
             <>
               <ShieldCheck className="size-4" />
-              Doğrula
-            </>
+              {t('Doğrula')}</>
           ) : (
-            'Giriş yap'
+            t('Giriş yap')
           )}
         </Button>
       </form>

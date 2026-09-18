@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Check, Search, X } from 'lucide-react'
 import { fetchData } from '@/lib/api'
 import { Input, Spinner } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface ClientRow {
   id: number
@@ -82,7 +83,7 @@ export function ClientPicker({
         <button
           type="button"
           onClick={clear}
-          aria-label="Müşteri seçimini kaldır"
+          aria-label={t('Müşteri seçimini kaldır')}
           className="rounded p-1 hover:bg-[var(--muted)]"
         >
           <X className="size-4" />
@@ -100,7 +101,7 @@ export function ClientPicker({
           className="pl-9"
           value={term}
           onChange={(event) => setTerm(event.target.value)}
-          placeholder="Ad, e-posta veya müşteri no ile ara…"
+          placeholder={t('Ad, e-posta veya müşteri no ile ara…')}
           autoComplete="off"
         />
         {results.isFetching && (
@@ -111,7 +112,7 @@ export function ClientPicker({
       {debounced.length >= 2 && (
         <ul className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-lg">
           {(results.data ?? []).length === 0 && !results.isFetching ? (
-            <li className="muted-text px-3 py-2 text-sm">Sonuç yok</li>
+            <li className="muted-text px-3 py-2 text-sm">{t('Sonuç yok')}</li>
           ) : (
             (results.data ?? []).map((client) => (
               <li key={client.id}>

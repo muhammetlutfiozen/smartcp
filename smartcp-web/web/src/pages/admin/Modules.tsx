@@ -13,6 +13,7 @@ import {
   Badge, Button, Card, CardBody, Checkbox, Field, Input, LoadingBlock, Modal,
   Select, Tabs, Textarea, useToast,
 } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface ModuleField {
   name: string
@@ -42,12 +43,12 @@ interface ModuleView {
 }
 
 const KINDS = [
-  { id: 'server', label: 'Sunucu Modülleri', icon: Server, hint: 'Hosting ve VPS sağlama' },
-  { id: 'registrar', label: 'Kayıt Firmaları', icon: Globe, hint: 'Alan adı kayıt ve transfer' },
-  { id: 'gateway', label: 'Ödeme Yöntemleri', icon: CreditCard, hint: 'Tahsilat ve iade' },
-  { id: 'notification', label: 'Bildirimler', icon: Bell, hint: 'Slack, Telegram, SMS' },
-  { id: 'fraud', label: 'Dolandırıcılık Kontrolü', icon: ShieldAlert, hint: 'Sipariş risk analizi' },
-  { id: 'addon', label: 'Eklentiler', icon: Puzzle, hint: 'Ek özellikler' },
+  { id: 'server', label: t('Sunucu Modülleri'), icon: Server, hint: t('Hosting ve VPS sağlama') },
+  { id: 'registrar', label: t('Kayıt Firmaları'), icon: Globe, hint: t('Alan adı kayıt ve transfer') },
+  { id: 'gateway', label: t('Ödeme Yöntemleri'), icon: CreditCard, hint: t('Tahsilat ve iade') },
+  { id: 'notification', label: t('Bildirimler'), icon: Bell, hint: t('Slack, Telegram, SMS') },
+  { id: 'fraud', label: t('Dolandırıcılık Kontrolü'), icon: ShieldAlert, hint: t('Sipariş risk analizi') },
+  { id: 'addon', label: t('Eklentiler'), icon: Puzzle, hint: t('Ek özellikler') },
 ]
 
 export default function AdminModules() {
@@ -66,11 +67,11 @@ export default function AdminModules() {
     mutationFn: (payload: { kind: string; module: string; active: boolean }) =>
       api.post('/admin/modules/toggle', payload),
     onSuccess: () => {
-      toast.success('Modül durumu güncellendi')
+      toast.success(t('Modül durumu güncellendi'))
       void queryClient.invalidateQueries({ queryKey: ['admin', 'modules'] })
     },
     onError: (error) =>
-      toast.error('Güncellenemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Güncellenemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const active = KINDS.find((item) => item.id === kind)
@@ -78,15 +79,15 @@ export default function AdminModules() {
   return (
     <>
       <PageHeader
-        title="Modüller"
-        description="WHMCS modüllerinin Smart CP karşılıkları. Her modül tek tıkla yapılandırılır."
+        title={t('Modüller')}
+        description={t('WHMCS modüllerinin Smart CP karşılıkları. Her modül tek tıkla yapılandırılır.')}
       />
 
       <Card>
         <Tabs
           tabs={[
             ...KINDS.map((item) => ({ id: item.id, label: item.label })),
-            { id: 'mapping', label: 'WHMCS eşlemesi' },
+            { id: 'mapping', label: t('WHMCS eşlemesi') },
           ]}
           active={kind}
           onChange={setKind}
@@ -125,11 +126,11 @@ export default function AdminModules() {
 }
 
 const KIND_LABELS: Record<string, string> = {
-  server: 'Sunucu modülleri',
-  registrar: 'Kayıt firmaları',
-  gateway: 'Ödeme yöntemleri',
-  notification: 'Bildirim kanalları',
-  fraud: 'Dolandırıcılık kontrolü',
+  server: t('Sunucu modülleri'),
+  registrar: t('Kayıt firmaları'),
+  gateway: t('Ödeme yöntemleri'),
+  notification: t('Bildirim kanalları'),
+  fraud: t('Dolandırıcılık kontrolü'),
   addon: 'Eklentiler',
 }
 
@@ -148,8 +149,7 @@ function WHMCSMapping() {
   return (
     <CardBody className="space-y-6">
       <p className="muted-text text-sm">
-        Aktarım sırasında soldaki WHMCS modül adı sağdaki Smart CP modülüne çevrilir.
-        Listede olmayan modüller <code>manual</code> olarak atanır.
+        {t('Aktarım sırasında soldaki WHMCS modül adı sağdaki Smart CP modülüne çevrilir. Listede olmayan modüller {0} olarak atanır.', { 0: 'manual' })}
       </p>
 
       {groups.map(([kind, mapping]) => {
@@ -162,8 +162,8 @@ function WHMCSMapping() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-[var(--border)] bg-[var(--surface-2)] text-left">
-                    <th className="data-label px-4 py-2">WHMCS modülü</th>
-                    <th className="data-label px-4 py-2">Smart CP karşılığı</th>
+                    <th className="data-label px-4 py-2">{t('WHMCS modülü')}</th>
+                    <th className="data-label px-4 py-2">{t('Smart CP karşılığı')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -208,10 +208,10 @@ function ModuleCard({
         </div>
         {module.configured ? (
           <Badge tone={module.active ? 'success' : 'neutral'} dot>
-            {module.active ? 'Aktif' : 'Kapalı'}
+            {module.active ? t('Aktif') : t('Kapalı')}
           </Badge>
         ) : (
-          <Badge tone="neutral">Kurulmadı</Badge>
+          <Badge tone="neutral">{t('Kurulmadı')}</Badge>
         )}
       </div>
 
@@ -219,7 +219,7 @@ function ModuleCard({
 
       {(module.whmcs_equivalent ?? []).filter(Boolean).length > 0 && (
         <p className="muted-text mt-3 text-xs">
-          WHMCS karşılığı:{' '}
+          {t('WHMCS karşılığı:')}{' '}
           <span className="font-mono">{(module.whmcs_equivalent ?? []).filter(Boolean).join(', ')}</span>
         </p>
       )}
@@ -244,7 +244,7 @@ function ModuleCard({
         <div className="mt-4 space-y-2">
           <Button variant="outline" size="sm" className="w-full justify-center" onClick={onEdit}>
             <Settings2 className="size-4" />
-            {module.configured ? 'Yapılandırmayı düzenle' : 'Yapılandır'}
+            {module.configured ? t('Yapılandırmayı düzenle') : t('Yapılandır')}
           </Button>
           {module.configured && (
             <Button
@@ -256,12 +256,10 @@ function ModuleCard({
             >
               {module.active ? (
                 <>
-                  <PowerOff className="size-4" /> Devre dışı bırak
-                </>
+                  <PowerOff className="size-4" /> {t('Devre dışı bırak')}</>
               ) : (
                 <>
-                  <Power className="size-4" /> Etkinleştir
-                </>
+                  <Power className="size-4" /> {t('Etkinleştir')}</>
               )}
             </Button>
           )}
@@ -269,8 +267,7 @@ function ModuleCard({
       )}
       {module.kind === 'server' && (
         <p className="muted-text mt-4 text-xs">
-          Sunucu modülleri “Sunucular” sayfasından yapılandırılır.
-        </p>
+          {t('Sunucu modülleri “Sunucular” sayfasından yapılandırılır.')}</p>
       )}
     </div>
   )
@@ -316,19 +313,19 @@ function ModuleModal({
         settings: values,
       }),
     onSuccess: () => {
-      toast.success('Modül kaydedildi')
+      toast.success(t('Modül kaydedildi'))
       void queryClient.invalidateQueries({ queryKey: ['admin', 'modules'] })
       onClose()
     },
     onError: (error) =>
-      toast.error('Kaydedilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Kaydedilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const test = useMutation({
     mutationFn: () => api.post<{ ok: boolean }>('/admin/modules/test', { kind, module: module?.name }),
-    onSuccess: (result) => toast.success('Test başarılı', result.message),
+    onSuccess: (result) => toast.success(t('Test başarılı'), result.message),
     onError: (error) =>
-      toast.error('Test başarısız', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Test başarısız'), error instanceof ApiError ? error.message : ''),
   })
 
   if (!module) return null
@@ -345,16 +342,13 @@ function ModuleModal({
           {module.configured && (
             <Button variant="outline" onClick={() => test.mutate()} loading={test.isPending}>
               <Play className="size-4" />
-              Bağlantıyı test et
-            </Button>
+              {t('Bağlantıyı test et')}</Button>
           )}
           <Button variant="ghost" onClick={onClose}>
-            Vazgeç
-          </Button>
+            {t('Vazgeç')}</Button>
           <Button onClick={() => save.mutate()} loading={save.isPending}>
             <CheckCircle2 className="size-4" />
-            Kaydet
-          </Button>
+            {t('Kaydet')}</Button>
         </>
       }
     >
@@ -413,7 +407,7 @@ function ModuleModal({
                   type={field.type === 'password' ? 'password' : field.type === 'number' ? 'number' : 'text'}
                   autoComplete="off"
                   value={String(value ?? '')}
-                  placeholder={field.sensitive ? 'Değiştirmek için yeni değeri girin' : undefined}
+                  placeholder={field.sensitive ? t('Değiştirmek için yeni değeri girin') : undefined}
                   onChange={(event) =>
                     setValues((current) => ({ ...current, [field.name]: event.target.value }))
                   }
@@ -425,15 +419,15 @@ function ModuleModal({
 
         <div className="space-y-2 border-t border-[var(--border)] pt-4">
           <Checkbox
-            label="Modül aktif"
-            description="Kapalıyken müşterilere gösterilmez."
+            label={t('Modül aktif')}
+            description={t('Kapalıyken müşterilere gösterilmez.')}
             checked={active}
             onChange={(event) => setActive(event.target.checked)}
           />
           {(kind === 'gateway' || kind === 'registrar') && (
             <Checkbox
-              label="Test / sandbox modu"
-              description="Gerçek para hareketi veya kayıt yapılmaz."
+              label={t('Test / sandbox modu')}
+              description={t('Gerçek para hareketi veya kayıt yapılmaz.')}
               checked={testMode}
               onChange={(event) => setTestMode(event.target.checked)}
             />

@@ -19,6 +19,7 @@ import { cycleLabel } from '@/lib/status'
 import { cn } from '@/lib/cn'
 import { ThemeToggle } from '@/layouts/Shell'
 import { Button, Input, Spinner } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface Block {
   id: number
@@ -78,8 +79,8 @@ interface DomainResult {
 }
 
 const CYCLES = [
-  { key: 'monthly', label: 'Aylık' },
-  { key: 'annually', label: 'Yıllık' },
+  { key: 'monthly', label: t('Aylık') },
+  { key: 'annually', label: t('Yıllık') },
 ] as const
 
 /** icon resolves a lucide icon by the name the operator typed, falling back to
@@ -128,19 +129,18 @@ export default function Landing() {
 
   const { company, copy } = data
   const nav = [
-    { href: '#ozellikler', label: 'Özellikler' },
-    ...(copy.plans_visible !== 'false' ? [{ href: '#paketler', label: 'Paketler' }] : []),
+    { href: '#ozellikler', label: t('Özellikler') },
+    ...(copy.plans_visible !== 'false' ? [{ href: '#paketler', label: t('Paketler') }] : []),
     ...(copy.domain_search_visible !== 'false'
-      ? [{ href: '#alan-adi', label: 'Alan adı' }]
+      ? [{ href: '#alan-adi', label: t('Alan adı') }]
       : []),
-    { href: '#sss', label: 'S.S.S.' },
+    { href: '#sss', label: t('S.S.S.') },
   ]
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
       <a href="#icerik" className="skip-link">
-        Ana içeriğe atla
-      </a>
+        {t('Ana içeriğe atla')}</a>
 
       {/* ---------------------------------------------------------------- */}
       {/* Header                                                            */}
@@ -158,7 +158,7 @@ export default function Landing() {
             <span className="truncate">{company.name}</span>
           </Link>
 
-          <nav aria-label="Site menüsü" className="ml-4 hidden gap-1 md:flex">
+          <nav aria-label={t('Site menüsü')} className="ml-4 hidden gap-1 md:flex">
             {nav.map((item) => (
               <a
                 key={item.href}
@@ -176,20 +176,18 @@ export default function Landing() {
               to="/login"
               className="hidden rounded-lg px-3 py-2 text-sm font-medium hover:bg-[var(--muted)] sm:block"
             >
-              Giriş yap
-            </Link>
+              {t('Giriş yap')}</Link>
             <Link
               to="/register"
               className="hidden rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 sm:block"
             >
-              Kayıt ol
-            </Link>
+              {t('Kayıt ol')}</Link>
             <Button
               variant="ghost"
               size="icon"
               className="md:hidden"
               aria-expanded={menuOpen}
-              aria-label="Menüyü aç"
+              aria-label={t('Menüyü aç')}
               onClick={() => setMenuOpen((value) => !value)}
             >
               {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -199,7 +197,7 @@ export default function Landing() {
 
         {menuOpen && (
           <nav
-            aria-label="Site menüsü"
+            aria-label={t('Site menüsü')}
             className="border-t border-[var(--border)] px-4 py-3 md:hidden"
           >
             {nav.map((item) => (
@@ -217,14 +215,12 @@ export default function Landing() {
                 to="/login"
                 className="flex-1 rounded-lg border border-[var(--border)] px-3 py-2.5 text-center text-sm font-medium"
               >
-                Giriş yap
-              </Link>
+                {t('Giriş yap')}</Link>
               <Link
                 to="/register"
                 className="flex-1 rounded-lg bg-[var(--primary)] px-3 py-2.5 text-center text-sm font-medium text-white"
               >
-                Kayıt ol
-              </Link>
+                {t('Kayıt ol')}</Link>
             </div>
           </nav>
         )}
@@ -345,7 +341,7 @@ export default function Landing() {
 
               <div
                 role="tablist"
-                aria-label="Faturalama dönemi"
+                aria-label={t('Faturalama dönemi')}
                 className="mx-auto mt-8 flex w-fit rounded-xl border border-[var(--border)] bg-[var(--card)] p-1"
               >
                 {CYCLES.map((item) => (
@@ -389,8 +385,7 @@ export default function Landing() {
                         >
                           {plan.featured && (
                             <span className="absolute -top-3 left-6 rounded-full bg-[var(--primary)] px-3 py-1 text-xs font-semibold text-white">
-                              En çok tercih edilen
-                            </span>
+                              {t('En çok tercih edilen')}</span>
                           )}
                           <h4 className="text-lg font-semibold">{plan.name}</h4>
                           {plan.short_description && (
@@ -409,8 +404,7 @@ export default function Landing() {
                           </p>
                           {cycle !== 'monthly' && (
                             <p className="mt-1 text-xs text-[var(--muted-fg)]">
-                              aylık {money(price.monthly_equivalent, data.currency.code)} karşılığı
-                            </p>
+                              {t('aylık')}{' '}{money(price.monthly_equivalent, data.currency.code)} {t('karşılığı')}</p>
                           )}
 
                           {(plan.features ?? []).length > 0 && (
@@ -433,8 +427,7 @@ export default function Landing() {
                                 : 'border border-[var(--border)] hover:bg-[var(--muted)]',
                             )}
                           >
-                            Paketi seç
-                          </Link>
+                            {t('Paketi seç')}</Link>
                         </article>
                       )
                     })}
@@ -544,50 +537,44 @@ export default function Landing() {
             )}
           </div>
 
-          <nav aria-label="Hizmetler">
-            <p className="text-sm font-semibold">Hizmetler</p>
+          <nav aria-label={t('Hizmetler')}>
+            <p className="text-sm font-semibold">{t('Hizmetler')}</p>
             <ul className="mt-3 space-y-2 text-sm text-[var(--muted-fg)]">
               <li>
                 <a href="#paketler" className="hover:text-[var(--fg)]">
-                  Hosting paketleri
-                </a>
+                  {t('Hosting paketleri')}</a>
               </li>
               <li>
                 <a href="#alan-adi" className="hover:text-[var(--fg)]">
-                  Alan adı kaydı
-                </a>
+                  {t('Alan adı kaydı')}</a>
               </li>
               <li>
                 <Link to="/panel/store" className="hover:text-[var(--fg)]">
-                  Mağaza
-                </Link>
+                  {t('Mağaza')}</Link>
               </li>
             </ul>
           </nav>
 
-          <nav aria-label="Destek">
-            <p className="text-sm font-semibold">Destek</p>
+          <nav aria-label={t('Destek')}>
+            <p className="text-sm font-semibold">{t('Destek')}</p>
             <ul className="mt-3 space-y-2 text-sm text-[var(--muted-fg)]">
               <li>
                 <Link to="/panel/knowledgebase" className="hover:text-[var(--fg)]">
-                  Bilgi bankası
-                </Link>
+                  {t('Bilgi bankası')}</Link>
               </li>
               <li>
                 <Link to="/panel/network-status" className="hover:text-[var(--fg)]">
-                  Ağ durumu
-                </Link>
+                  {t('Ağ durumu')}</Link>
               </li>
               <li>
                 <Link to="/panel/tickets" className="hover:text-[var(--fg)]">
-                  Destek talebi
-                </Link>
+                  {t('Destek talebi')}</Link>
               </li>
             </ul>
           </nav>
 
           <div>
-            <p className="text-sm font-semibold">İletişim</p>
+            <p className="text-sm font-semibold">{t('İletişim')}</p>
             <ul className="mt-3 space-y-2 text-sm text-[var(--muted-fg)]">
               {company.support_email && (
                 <li>
@@ -613,8 +600,7 @@ export default function Landing() {
 
         <div className="border-t border-[var(--border)] px-4 py-5">
           <p className="mx-auto max-w-6xl text-center text-xs text-[var(--muted-fg)]">
-            © {new Date().getFullYear()} {company.name}. Tüm hakları saklıdır.
-          </p>
+            © {new Date().getFullYear()} {company.name}{t('. Tüm hakları saklıdır.')}</p>
         </div>
       </footer>
     </div>
@@ -648,21 +634,19 @@ function DomainSection({ title, text }: { title?: string; text?: string }) {
       >
         <div className="relative flex-1">
           <label htmlFor="landing-domain" className="sr-only">
-            Aranacak alan adı
-          </label>
+            {t('Aranacak alan adı')}</label>
           <Globe className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[var(--muted-fg)]" />
           <Input
             id="landing-domain"
             className="h-12 pl-10"
             value={query}
-            placeholder="ornek.com veya ornek"
+            placeholder={t('ornek.com veya ornek')}
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
         <Button type="submit" className="h-12 px-6" loading={isFetching}>
           <Search className="size-4" />
-          Ara
-        </Button>
+          {t('Ara')}</Button>
       </form>
 
       {data && data.length > 0 && (
@@ -673,18 +657,16 @@ function DomainSection({ title, text }: { title?: string; text?: string }) {
               {result.available ? (
                 <>
                   <span className="text-sm tabular-nums">
-                    {money(result.register_price, result.currency)}/yıl
-                  </span>
+                    {money(result.register_price, result.currency)}{t('/yıl')}</span>
                   <Link
                     to="/register"
                     className="rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-white"
                   >
-                    Satın al
-                  </Link>
+                    {t('Satın al')}</Link>
                 </>
               ) : (
                 <span className="text-sm text-[var(--muted-fg)]">
-                  {result.reason || 'Alınmış'}
+                  {result.reason || t('Alınmış')}
                 </span>
               )}
             </li>

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { fetchData } from '@/lib/api'
 import { ThemeToggle } from '@/layouts/Shell'
+import { t } from '@/i18n'
 
 interface Bootstrap {
   company_name: string
@@ -43,8 +44,7 @@ export function AuthShell({
           <div className="mb-8 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <span className="flex size-9 items-center justify-center rounded-xl bg-[var(--primary)] text-sm font-bold text-white">
-                S
-              </span>
+                S</span>
               <span className="font-semibold">{company}</span>
             </div>
             <ThemeToggle />
@@ -73,10 +73,9 @@ export function AuthShell({
         />
         <div className="relative text-white">
           <p className="font-mono text-xs tracking-[0.2em] uppercase opacity-70">
-            Hosting Kontrol Paneli
-          </p>
+            {t('Hosting Kontrol Paneli')}</p>
           <h2 className="mt-4 max-w-md text-3xl leading-tight font-semibold">
-            {highlight?.heading ?? 'Hosting işinizin tamamı tek panelde.'}
+            {highlight?.heading ?? t('Hosting işinizin tamamı tek panelde.')}
           </h2>
           <ul className="mt-8 space-y-3 text-sm opacity-90">
             {(

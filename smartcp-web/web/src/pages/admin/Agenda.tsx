@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useTabParam } from '@/hooks/useTabParam'
+import { t } from '@/i18n'
 import { CalendarDays, CheckCircle2, Circle, Plus, Trash2 } from 'lucide-react'
 import { PageHeader } from '@/layouts/Shell'
 import {
@@ -12,6 +14,7 @@ import {
   LoadingBlock,
   Modal,
   Select,
+  Tabs,
   Textarea,
   type Tone,
 } from '@/components/ui'
@@ -39,28 +42,40 @@ interface CalendarEvent {
 }
 
 const TODO_STATUSES: Record<string, { label: string; tone: Tone }> = {
-  new: { label: 'Yeni', tone: 'info' },
-  in_progress: { label: 'Devam ediyor', tone: 'warning' },
-  completed: { label: 'Tamamlandı', tone: 'success' },
-  postponed: { label: 'Ertelendi', tone: 'neutral' },
+  new: { label: t('Yeni'), tone: 'info' },
+  in_progress: { label: t('Devam ediyor'), tone: 'warning' },
+  completed: { label: t('Tamamlandı'), tone: 'success' },
+  postponed: { label: t('Ertelendi'), tone: 'neutral' },
 }
 
 const PRIORITIES: Record<string, { label: string; tone: Tone }> = {
-  low: { label: 'Düşük', tone: 'neutral' },
-  medium: { label: 'Orta', tone: 'info' },
-  high: { label: 'Yüksek', tone: 'danger' },
+  low: { label: t('Düşük'), tone: 'neutral' },
+  medium: { label: t('Orta'), tone: 'info' },
+  high: { label: t('Yüksek'), tone: 'danger' },
 }
 
 export default function AdminAgenda() {
+  // ?tab=todos / ?tab=calendar deep-link from the sidebar; "all" keeps the
+  // original side-by-side layout.
+  const [tab, setTab] = useTabParam('all')
   return (
     <>
       <PageHeader
-        title="Ajanda"
-        description="Kendi yapılacaklar listeniz ve ekip takvimi."
+        title={t('Ajanda')}
+        description={t('Kendi yapılacaklar listeniz ve ekip takvimi.')}
       />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <TodoList />
-        <CalendarList />
+      <Tabs
+        tabs={[
+          { id: 'all', label: t('Tümü') },
+          { id: 'todos', label: t('Yapılacaklar') },
+          { id: 'calendar', label: t('Takvim') },
+        ]}
+        active={tab}
+        onChange={setTab}
+      />
+      <div className={tab === 'all' ? 'mt-4 grid gap-6 lg:grid-cols-2' : 'mt-4'}>
+        {tab !== 'calendar' && <TodoList />}
+        {tab !== 'todos' && <CalendarList />}
       </div>
     </>
   )
@@ -81,8 +96,8 @@ function TodoList() {
   return (
     <Card>
       <CardHeader
-        title="Yapılacaklar"
-        description="Yalnızca size görünür."
+        title={t('Yapılacaklar')}
+        description={t('Yalnızca size görünür.')}
         action={
           <Button
             size="sm"
@@ -90,8 +105,7 @@ function TodoList() {
               setEditing({ title: '', notes: '', status: 'new', priority: 'medium', due_date: '' })
             }
           >
-            <Plus className="size-4" /> Ekle
-          </Button>
+            <Plus className="size-4" /> {t('Ekle')}</Button>
         }
       />
 
@@ -99,7 +113,7 @@ function TodoList() {
         <LoadingBlock rows={4} />
       ) : rows.length === 0 ? (
         <CardBody>
-          <p className="muted-text text-sm">Yapılacak iş yok.</p>
+          <p className="muted-text text-sm">{t('Yapılacak iş yok.')}</p>
         </CardBody>
       ) : (
         <ul className="divide-y divide-[var(--border)]">
@@ -111,7 +125,7 @@ function TodoList() {
                 <button
                   type="button"
                   onClick={() => cycleStatus(todo)}
-                  aria-label={`${todo.title} durumunu değiştir`}
+                  aria-label={t('{0} durumunu değiştir', { 0: todo.title })}
                   className="shrink-0"
                 >
                   {todo.status === 'completed' ? (
@@ -131,7 +145,7 @@ function TodoList() {
                     {todo.title}
                   </p>
                   <p className="muted-text text-xs">
-                    {todo.due_date ? `Son tarih ${date(todo.due_date)}` : 'Tarihsiz'}
+                    {todo.due_date ? t('Son tarih {0}', { 0: date(todo.due_date) }) : t('Tarihsiz')}
                   </p>
                 </div>
                 <Badge tone={priority.tone}>{priority.label}</Badge>
@@ -146,13 +160,12 @@ function TodoList() {
                     })
                   }
                 >
-                  Düzenle
-                </Button>
+                  {t('Düzenle')}</Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => remove.mutate(todo.id)}
-                  aria-label={`${todo.title} işini sil`}
+                  aria-label={t('{0} işini sil', { 0: todo.title })}
                 >
                   <Trash2 className="size-4" />
                 </Button>
@@ -165,12 +178,11 @@ function TodoList() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'İşi düzenle' : 'Yeni iş'}
+        title={editing?.id ? t('İşi düzenle') : t('Yeni iş')}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={save.isPending}
               onClick={() =>
@@ -184,14 +196,13 @@ function TodoList() {
                 )
               }
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editing && (
           <div className="space-y-4">
-            <Field label="Başlık" htmlFor="td-title" required>
+            <Field label={t('Başlık')} htmlFor="td-title" required>
               <Input
                 id="td-title"
                 value={editing.title ?? ''}
@@ -199,7 +210,7 @@ function TodoList() {
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Durum" htmlFor="td-status">
+              <Field label={t('Durum')} htmlFor="td-status">
                 <Select
                   id="td-status"
                   value={editing.status ?? 'new'}
@@ -212,7 +223,7 @@ function TodoList() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Öncelik" htmlFor="td-priority">
+              <Field label={t('Öncelik')} htmlFor="td-priority">
                 <Select
                   id="td-priority"
                   value={editing.priority ?? 'medium'}
@@ -225,7 +236,7 @@ function TodoList() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Son tarih" htmlFor="td-due">
+              <Field label={t('Son tarih')} htmlFor="td-due">
                 <Input
                   id="td-due"
                   type="date"
@@ -234,7 +245,7 @@ function TodoList() {
                 />
               </Field>
             </div>
-            <Field label="Not" htmlFor="td-notes">
+            <Field label={t('Not')} htmlFor="td-notes">
               <Textarea
                 id="td-notes"
                 rows={3}
@@ -265,8 +276,8 @@ function CalendarList() {
   return (
     <Card>
       <CardHeader
-        title="Takvim"
-        description="Bakım pencereleri, toplantılar ve hatırlatmalar."
+        title={t('Takvim')}
+        description={t('Bakım pencereleri, toplantılar ve hatırlatmalar.')}
         action={
           <Button
             size="sm"
@@ -274,8 +285,7 @@ function CalendarList() {
               setEditing({ title: '', description: '', start: '', end: '', colour: '#2563EB' })
             }
           >
-            <Plus className="size-4" /> Ekle
-          </Button>
+            <Plus className="size-4" /> {t('Ekle')}</Button>
         }
       />
 
@@ -285,7 +295,7 @@ function CalendarList() {
         <CardBody>
           <div className="flex items-center gap-2">
             <CalendarDays className="muted-text size-5" />
-            <p className="muted-text text-sm">Takvimde kayıt yok.</p>
+            <p className="muted-text text-sm">{t('Takvimde kayıt yok.')}</p>
           </div>
         </CardBody>
       ) : (
@@ -315,13 +325,12 @@ function CalendarList() {
                   })
                 }
               >
-                Düzenle
-              </Button>
+                {t('Düzenle')}</Button>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => remove.mutate(event.id)}
-                aria-label={`${event.title} kaydını sil`}
+                aria-label={t('{0} kaydını sil', { 0: event.title })}
               >
                 <Trash2 className="size-4" />
               </Button>
@@ -333,12 +342,11 @@ function CalendarList() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?.id ? 'Kaydı düzenle' : 'Yeni takvim kaydı'}
+        title={editing?.id ? t('Kaydı düzenle') : t('Yeni takvim kaydı')}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={save.isPending}
               onClick={() =>
@@ -353,14 +361,13 @@ function CalendarList() {
                 )
               }
             >
-              Kaydet
-            </Button>
+              {t('Kaydet')}</Button>
           </div>
         }
       >
         {editing && (
           <div className="space-y-4">
-            <Field label="Başlık" htmlFor="ce-title" required>
+            <Field label={t('Başlık')} htmlFor="ce-title" required>
               <Input
                 id="ce-title"
                 value={editing.title ?? ''}
@@ -368,7 +375,7 @@ function CalendarList() {
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Başlangıç" htmlFor="ce-start" required>
+              <Field label={t('Başlangıç')} htmlFor="ce-start" required>
                 <Input
                   id="ce-start"
                   type="datetime-local"
@@ -376,7 +383,7 @@ function CalendarList() {
                   onChange={(event) => setEditing({ ...editing, start: event.target.value })}
                 />
               </Field>
-              <Field label="Bitiş" htmlFor="ce-end">
+              <Field label={t('Bitiş')} htmlFor="ce-end">
                 <Input
                   id="ce-end"
                   type="datetime-local"
@@ -384,7 +391,7 @@ function CalendarList() {
                   onChange={(event) => setEditing({ ...editing, end: event.target.value })}
                 />
               </Field>
-              <Field label="Renk" htmlFor="ce-colour">
+              <Field label={t('Renk')} htmlFor="ce-colour">
                 <Input
                   id="ce-colour"
                   type="color"
@@ -394,7 +401,7 @@ function CalendarList() {
                 />
               </Field>
             </div>
-            <Field label="Açıklama" htmlFor="ce-desc">
+            <Field label={t('Açıklama')} htmlFor="ce-desc">
               <Textarea
                 id="ce-desc"
                 rows={3}

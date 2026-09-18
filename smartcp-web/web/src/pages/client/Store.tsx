@@ -12,6 +12,7 @@ import {
   Badge, Button, Card, CardBody, CardHeader, Input, LoadingBlock,
   Select, Spinner, useToast,
 } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface CyclePrice {
   cycle: string
@@ -58,8 +59,8 @@ export default function ClientStore() {
   return (
     <>
       <PageHeader
-        title="Yeni Sipariş"
-        description="Paketlerimizi inceleyin ve alan adınızı bulun."
+        title={t('Yeni Sipariş')}
+        description={t('Paketlerimizi inceleyin ve alan adınızı bulun.')}
         actions={
           <Link
             to="/panel/cart"
@@ -72,7 +73,7 @@ export default function ClientStore() {
             )}
           >
             <ShoppingCart className="size-4" />
-            Sepet{cart.count > 0 ? ` (${cart.count})` : ''}
+            {t('Sepet')}{cart.count > 0 ? ` (${cart.count})` : ''}
           </Link>
         }
       />
@@ -82,17 +83,16 @@ export default function ClientStore() {
       <TLDPricing />
 
       <div className="mt-8 mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Hosting paketleri</h2>
+        <h2 className="text-lg font-semibold">{t('Hosting paketleri')}</h2>
         <div className="w-48">
           <label htmlFor="cycle" className="sr-only">
-            Faturalama dönemi
-          </label>
+            {t('Faturalama dönemi')}</label>
           <Select id="cycle" value={cycle} onChange={(event) => setCycle(event.target.value)}>
-            <option value="monthly">Aylık</option>
-            <option value="quarterly">3 Aylık</option>
-            <option value="semiannually">6 Aylık</option>
-            <option value="annually">Yıllık</option>
-            <option value="biennially">2 Yıllık</option>
+            <option value="monthly">{t('Aylık')}</option>
+            <option value="quarterly">{t('3 Aylık')}</option>
+            <option value="semiannually">{t('6 Aylık')}</option>
+            <option value="annually">{t('Yıllık')}</option>
+            <option value="biennially">{t('2 Yıllık')}</option>
           </Select>
         </div>
       </div>
@@ -132,7 +132,7 @@ function PlanCard({ product, cycle }: { product: CatalogueProduct; cycle: string
     return (
       <Card className="p-5">
         <h4 className="font-semibold">{product.name}</h4>
-        <p className="muted-text mt-2 text-sm">Bu dönem için fiyat tanımlı değil.</p>
+        <p className="muted-text mt-2 text-sm">{t('Bu dönem için fiyat tanımlı değil.')}</p>
       </Card>
     )
   }
@@ -147,7 +147,7 @@ function PlanCard({ product, cycle }: { product: CatalogueProduct; cycle: string
       <div className="p-5">
         <div className="flex items-start justify-between gap-2">
           <h4 className="text-lg font-semibold">{product.name}</h4>
-          {product.featured && <Badge tone="brand">Popüler</Badge>}
+          {product.featured && <Badge tone="brand">{t('Popüler')}</Badge>}
         </div>
         {product.short_description && (
           <p className="muted-text mt-1 text-sm">{product.short_description}</p>
@@ -158,11 +158,10 @@ function PlanCard({ product, cycle }: { product: CatalogueProduct; cycle: string
           <span className="muted-text ml-1.5 text-sm">/ {cycleLabel(cycle)}</span>
           {cycle !== 'monthly' && (
             <p className="muted-text mt-1 text-xs">
-              Aylık {money(price.monthly_equivalent)} karşılığı
-            </p>
+              {t('Aylık')}{' '}{money(price.monthly_equivalent)} {t('karşılığı')}</p>
           )}
           {Number(price.setup) > 0 && (
-            <p className="muted-text mt-1 text-xs">+ {money(price.setup)} kurulum</p>
+            <p className="muted-text mt-1 text-xs">+ {money(price.setup)} {t('kurulum')}</p>
           )}
         </div>
 
@@ -185,8 +184,7 @@ function PlanCard({ product, cycle }: { product: CatalogueProduct; cycle: string
           onClick={() => navigate(`/panel/store/product/${product.id}`)}
         >
           <ShoppingCart className="size-4" />
-          Yapılandır ve seç
-        </Button>
+          {t('Yapılandır ve seç')}</Button>
       </div>
     </Card>
   )
@@ -205,7 +203,7 @@ function DomainSearchPanel() {
       years: 1,
       label: result.domain,
     })
-    toast.success('Sepete eklendi', `${result.domain} · 1 yıl`)
+    toast.success(t('Sepete eklendi'), t('{0} · 1 yıl', { 0: result.domain }))
   }
 
   const { data, isFetching } = useQuery({
@@ -217,8 +215,8 @@ function DomainSearchPanel() {
   return (
     <Card>
       <CardHeader
-        title="Alan adı arayın"
-        description="Hayalinizdeki alan adı müsait mi, hemen kontrol edin."
+        title={t('Alan adı arayın')}
+        description={t('Hayalinizdeki alan adı müsait mi, hemen kontrol edin.')}
       />
       <CardBody className="space-y-4">
         <form
@@ -230,25 +228,23 @@ function DomainSearchPanel() {
         >
           <div className="min-w-[16rem] flex-1">
             <label htmlFor="domain-query" className="sr-only">
-              Aranacak alan adı
-            </label>
+              {t('Aranacak alan adı')}</label>
             <Input
               id="domain-query"
               value={query}
-              placeholder="ornek.com veya ornek"
+              placeholder={t('ornek.com veya ornek')}
               onChange={(event) => setQuery(event.target.value)}
             />
           </div>
           <Button type="submit" loading={isFetching}>
             <Search className="size-4" />
-            Ara
-          </Button>
+            {t('Ara')}</Button>
         </form>
 
         {isFetching && (
           <div className="flex items-center gap-2">
             <Spinner />
-            <span className="muted-text text-sm">Kayıt firmalarına soruluyor…</span>
+            <span className="muted-text text-sm">{t('Kayıt firmalarına soruluyor…')}</span>
           </div>
         )}
 
@@ -264,15 +260,13 @@ function DomainSearchPanel() {
                 {result.available ? (
                   <>
                     <span className="tabular text-sm">
-                      {money(result.register_price, result.currency)}/yıl
-                    </span>
-                    <Badge tone="success">Müsait</Badge>
+                      {money(result.register_price, result.currency)}{t('/yıl')}</span>
+                    <Badge tone="success">{t('Müsait')}</Badge>
                     <Button size="sm" variant="secondary" onClick={() => addDomain(result)}>
-                      <Plus className="size-4" /> Sepete ekle
-                    </Button>
+                      <Plus className="size-4" /> {t('Sepete ekle')}</Button>
                   </>
                 ) : (
-                  <Badge tone="neutral">{result.reason || 'Alınmış'}</Badge>
+                  <Badge tone="neutral">{result.reason || t('Alınmış')}</Badge>
                 )}
               </li>
             ))}
@@ -319,17 +313,17 @@ function TLDPricing() {
   return (
     <Card className="mt-4">
       <CardHeader
-        title="Alan adı fiyatları"
-        description="Yıllık fiyatlar; yenileme ve transfer ücretleri ayrı gösterilir."
+        title={t('Alan adı fiyatları')}
+        description={t('Yıllık fiyatlar; yenileme ve transfer ücretleri ayrı gösterilir.')}
       />
       <div className="overflow-x-auto">
         <table className="w-full min-w-max text-sm">
           <thead>
             <tr className="border-b border-[var(--border)] text-left">
-              <th className="data-label px-5 py-2.5">Uzantı</th>
-              <th className="data-label px-5 py-2.5 text-right">Kayıt</th>
-              <th className="data-label px-5 py-2.5 text-right">Transfer</th>
-              <th className="data-label px-5 py-2.5 text-right">Yenileme</th>
+              <th className="data-label px-5 py-2.5">{t('Uzantı')}</th>
+              <th className="data-label px-5 py-2.5 text-right">{t('Kayıt')}</th>
+              <th className="data-label px-5 py-2.5 text-right">{t('Transfer')}</th>
+              <th className="data-label px-5 py-2.5 text-right">{t('Yenileme')}</th>
             </tr>
           </thead>
           <tbody>
@@ -358,7 +352,7 @@ function TLDPricing() {
       {priced.length > 6 && (
         <div className="border-t border-[var(--border)] p-3 text-center">
           <Button variant="ghost" size="sm" onClick={() => setOpen((value) => !value)}>
-            {open ? 'Daha az göster' : `Tüm ${priced.length} uzantıyı göster`}
+            {open ? t('Daha az göster') : t('Tüm {0} uzantıyı göster', { 0: priced.length })}
           </Button>
         </div>
       )}

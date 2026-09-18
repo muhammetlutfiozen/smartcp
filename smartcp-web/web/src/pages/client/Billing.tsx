@@ -8,6 +8,7 @@ import { useList, useListState } from '@/hooks/useList'
 import { fetchData } from '@/lib/api'
 import { useAuth } from '@/hooks/useAuth'
 import { date, money } from '@/lib/format'
+import { t } from '@/i18n'
 
 interface Transaction {
   id: number
@@ -38,13 +39,13 @@ export default function ClientBilling() {
   return (
     <>
       <PageHeader
-        title="Ödeme Geçmişi"
-        description="Yaptığınız ödemeler ve hesabınızdaki bakiye hareketleri."
+        title={t('Ödeme Geçmişi')}
+        description={t('Yaptığınız ödemeler ve hesabınızdaki bakiye hareketleri.')}
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <Stat
-          label="Kullanılabilir bakiye"
+          label={t('Kullanılabilir bakiye')}
           value={money(client?.credit ?? '0', client?.currency)}
           icon={<Wallet className="size-4" />}
         />
@@ -53,8 +54,8 @@ export default function ClientBilling() {
       <Card>
         <Tabs
           tabs={[
-            { id: 'odemeler', label: 'Ödemeler' },
-            { id: 'bakiye', label: 'Bakiye hareketleri' },
+            { id: 'odemeler', label: t('Ödemeler') },
+            { id: 'bakiye', label: t('Bakiye hareketleri') },
           ]}
           active={tab}
           onChange={setTab}
@@ -76,27 +77,27 @@ function TransactionList() {
   const columns: Column<Transaction>[] = [
     {
       key: 'date',
-      header: 'Tarih',
+      header: t('Tarih'),
       render: (row) => <span className="tabular text-sm">{date(row.date)}</span>,
     },
     {
       key: 'description',
-      header: 'Açıklama',
+      header: t('Açıklama'),
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate text-sm">{row.description || 'Ödeme'}</p>
+          <p className="truncate text-sm">{row.description || t('Ödeme')}</p>
           <p className="muted-text truncate font-mono text-xs">{row.transaction_id}</p>
         </div>
       ),
     },
     {
       key: 'gateway',
-      header: 'Yöntem',
+      header: t('Yöntem'),
       render: (row) => <span className="muted-text text-sm">{row.gateway}</span>,
     },
     {
       key: 'amount_in',
-      header: 'Tutar',
+      header: t('Tutar'),
       align: 'right',
       render: (row) => (
         <span className="tabular text-sm font-medium">
@@ -108,7 +109,7 @@ function TransactionList() {
       key: 'refunded',
       header: '',
       align: 'right',
-      render: (row) => (row.refunded ? <Badge tone="info">İade edildi</Badge> : null),
+      render: (row) => (row.refunded ? <Badge tone="info">{t('İade edildi')}</Badge> : null),
     },
   ]
 
@@ -121,8 +122,8 @@ function TransactionList() {
       onPageChange={state.setPage}
       rowKey={(row) => row.id}
       empty={{
-        title: 'Ödeme kaydı yok',
-        description: 'Tamamlanan ödemeleriniz burada listelenir.',
+        title: t('Ödeme kaydı yok'),
+        description: t('Tamamlanan ödemeleriniz burada listelenir.'),
       }}
     />
   )
@@ -140,7 +141,7 @@ function CreditList() {
   if (rows.length === 0) {
     return (
       <CardBody>
-        <p className="muted-text text-sm">Bakiye hareketi yok.</p>
+        <p className="muted-text text-sm">{t('Bakiye hareketi yok.')}</p>
       </CardBody>
     )
   }
@@ -152,7 +153,7 @@ function CreditList() {
         return (
           <li key={credit.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium">{credit.description || 'Bakiye hareketi'}</p>
+              <p className="text-sm font-medium">{credit.description || t('Bakiye hareketi')}</p>
               <p className="muted-text text-xs">{date(credit.date)}</p>
             </div>
             <span

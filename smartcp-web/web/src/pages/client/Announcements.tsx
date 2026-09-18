@@ -4,6 +4,7 @@ import { Card, EmptyState, LoadingBlock } from '@/components/ui'
 import { useList, useListState } from '@/hooks/useList'
 import { Pagination } from '@/components/DataTable'
 import { date } from '@/lib/format'
+import { t } from '@/i18n'
 
 interface Announcement {
   id: number
@@ -24,7 +25,7 @@ export default function ClientAnnouncements() {
 
   return (
     <>
-      <PageHeader title="Duyurular" description="Hizmetlerimizle ilgili haberler." />
+      <PageHeader title={t('Duyurular')} description={t('Hizmetlerimizle ilgili haberler.')} />
 
       {loading ? (
         <LoadingBlock />
@@ -32,8 +33,8 @@ export default function ClientAnnouncements() {
         <Card className="p-6">
           <EmptyState
             icon={<Megaphone className="size-6" />}
-            title="Henüz duyuru yok"
-            description="Yeni bir duyuru yayımlandığında burada görünecek."
+            title={t('Henüz duyuru yok')}
+            description={t('Yeni bir duyuru yayımlandığında burada görünecek.')}
           />
         </Card>
       ) : (

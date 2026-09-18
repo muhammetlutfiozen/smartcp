@@ -346,6 +346,7 @@ func mountAdmin(api chi.Router, adm *admin.Handler, authn *middleware.Authentica
 			g.Get("/logs/activity", adm.ActivityLog)
 			g.Get("/logs/modules", adm.ModuleLog)
 			g.Get("/logs/emails", adm.EmailLog)
+			g.Get("/logs/logins", adm.LoginLog)
 		})
 	})
 }

@@ -14,6 +14,7 @@ import {
   Badge, Button, Card, CardBody, CardHeader, Checkbox, Field, Input, LoadingBlock,
   Modal, Select, Textarea, useToast,
 } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface TicketResponse {
   ticket: {
@@ -104,13 +105,13 @@ export default function AdminTicketDetail() {
       void invalidate()
     },
     onError: (error) =>
-      toast.error('Gönderilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Gönderilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const update = useMutation({
     mutationFn: (payload: Record<string, unknown>) => api.put(`/admin/tickets/${id}`, payload),
     onSuccess: () => {
-      toast.success('Talep güncellendi')
+      toast.success(t('Talep güncellendi'))
       void invalidate()
     },
   })
@@ -128,13 +129,13 @@ export default function AdminTicketDetail() {
   const merge = useMutation({
     mutationFn: () => api.post(`/admin/tickets/${id}/merge`, { target_id: Number(mergeTarget) }),
     onSuccess: () => {
-      toast.success('Talepler birleştirildi')
+      toast.success(t('Talepler birleştirildi'))
       setMergeOpen(false)
       setMergeTarget('')
       void invalidate()
     },
     onError: (error) =>
-      toast.error('Birleştirilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Birleştirilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   if (isLoading || !data) {
@@ -158,8 +159,7 @@ export default function AdminTicketDetail() {
         description={`${ticket.number} · ${ticket.department?.name ?? ''}`}
         breadcrumb={
           <Link to="/admin/tickets" className="hover:underline">
-            ← Destek
-          </Link>
+            {t('← Destek')}</Link>
         }
         actions={
           <>
@@ -169,8 +169,7 @@ export default function AdminTicketDetail() {
             {can('tickets.manage') && (
               <Button variant="outline" size="sm" onClick={() => setMergeOpen(true)}>
                 <Merge className="size-4" />
-                Birleştir
-              </Button>
+                {t('Birleştir')}</Button>
             )}
           </>
         }
@@ -179,28 +178,26 @@ export default function AdminTicketDetail() {
       <Modal
         open={mergeOpen}
         onClose={() => setMergeOpen(false)}
-        title="Talebi birleştir"
-        description="Bu talebin yanıtları hedef talebe taşınır ve bu talep kapatılır."
+        title={t('Talebi birleştir')}
+        description={t('Bu talebin yanıtları hedef talebe taşınır ve bu talep kapatılır.')}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setMergeOpen(false)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               loading={merge.isPending}
               disabled={!mergeTarget}
               onClick={() => merge.mutate()}
             >
-              Birleştir
-            </Button>
+              {t('Birleştir')}</Button>
           </div>
         }
       >
         <Field
-          label="Hedef talep numarası"
+          label={t('Hedef talep numarası')}
           htmlFor="merge-target"
           required
-          hint="Yanıtların taşınacağı talebin kayıt numarası (id)."
+          hint={t('Yanıtların taşınacağı talebin kayıt numarası (id).')}
         >
           <Input
             id="merge-target"
@@ -214,7 +211,7 @@ export default function AdminTicketDetail() {
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-4">
           <Message
-            author={clientName || ticket.client?.email || 'Misafir'}
+            author={clientName || ticket.client?.email || t('Misafir')}
             body={ticket.message}
             at={ticket.created_at}
             kind="client"
@@ -223,7 +220,7 @@ export default function AdminTicketDetail() {
           {(ticket.replies ?? []).map((item) => (
             <Message
               key={item.id}
-              author={item.name || (item.admin_id ? 'Personel' : clientName)}
+              author={item.name || (item.admin_id ? t('Personel') : clientName)}
               body={item.message}
               at={item.date}
               kind={item.internal ? 'internal' : item.admin_id ? 'staff' : 'client'}
@@ -234,11 +231,11 @@ export default function AdminTicketDetail() {
           {can('tickets.reply') && (
             <Card>
               <CardHeader
-                title="Yanıt yaz"
+                title={t('Yanıt yaz')}
                 action={
                   replies && replies.length > 0 ? (
                     <Select
-                      aria-label="Hazır yanıt ekle"
+                      aria-label={t('Hazır yanıt ekle')}
                       className="h-9 w-52"
                       value=""
                       onChange={(event) => {
@@ -246,7 +243,7 @@ export default function AdminTicketDetail() {
                         if (found) setMessage((current) => current + found.reply)
                       }}
                     >
-                      <option value="">Hazır yanıt ekle…</option>
+                      <option value="">{t('Hazır yanıt ekle…')}</option>
                       {replies.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.name}
@@ -258,25 +255,24 @@ export default function AdminTicketDetail() {
               />
               <CardBody className="space-y-3">
                 <label htmlFor="admin-reply" className="sr-only">
-                  Yanıtınız
-                </label>
+                  {t('Yanıtınız')}</label>
                 <Textarea
                   id="admin-reply"
                   rows={6}
                   value={message}
                   onChange={(event) => setMessage(event.target.value)}
-                  placeholder="Müşteriye yanıtınızı yazın…"
+                  placeholder={t('Müşteriye yanıtınızı yazın…')}
                 />
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap gap-4">
                     <Checkbox
-                      label="Dahili not"
-                      description="Müşteriye gösterilmez"
+                      label={t('Dahili not')}
+                      description={t('Müşteriye gösterilmez')}
                       checked={internal}
                       onChange={(event) => setInternal(event.target.checked)}
                     />
                     <Checkbox
-                      label="Yanıtladıktan sonra kapat"
+                      label={t('Yanıtladıktan sonra kapat')}
                       checked={closeAfter}
                       onChange={(event) => setCloseAfter(event.target.checked)}
                     />
@@ -293,8 +289,7 @@ export default function AdminTicketDetail() {
                     onClick={() => reply.mutate()}
                   >
                     <Send className="size-4" />
-                    Gönder
-                  </Button>
+                    {t('Gönder')}</Button>
                 </div>
               </CardBody>
             </Card>
@@ -303,7 +298,7 @@ export default function AdminTicketDetail() {
 
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Talep bilgileri" />
+            <CardHeader title={t('Talep bilgileri')} />
             <CardBody className="space-y-4">
               {ticket.client_id && (
                 <Link
@@ -317,35 +312,35 @@ export default function AdminTicketDetail() {
 
               {can('tickets.manage') && (
                 <>
-                  <Field label="Durum" htmlFor="tkt-status-select">
+                  <Field label={t('Durum')} htmlFor="tkt-status-select">
                     <Select
                       id="tkt-status-select"
                       value={ticket.status}
                       onChange={(event) => update.mutate({ status: event.target.value })}
                     >
-                      <option value="open">Açık</option>
-                      <option value="answered">Yanıtlandı</option>
-                      <option value="customer_reply">Müşteri yanıtı</option>
-                      <option value="in_progress">İşlemde</option>
-                      <option value="on_hold">Beklemede</option>
-                      <option value="closed">Kapalı</option>
+                      <option value="open">{t('Açık')}</option>
+                      <option value="answered">{t('Yanıtlandı')}</option>
+                      <option value="customer_reply">{t('Müşteri yanıtı')}</option>
+                      <option value="in_progress">{t('İşlemde')}</option>
+                      <option value="on_hold">{t('Beklemede')}</option>
+                      <option value="closed">{t('Kapalı')}</option>
                     </Select>
                   </Field>
 
-                  <Field label="Öncelik" htmlFor="tkt-priority">
+                  <Field label={t('Öncelik')} htmlFor="tkt-priority">
                     <Select
                       id="tkt-priority"
                       value={ticket.priority}
                       onChange={(event) => update.mutate({ priority: event.target.value })}
                     >
-                      <option value="low">Düşük</option>
-                      <option value="medium">Orta</option>
-                      <option value="high">Yüksek</option>
+                      <option value="low">{t('Düşük')}</option>
+                      <option value="medium">{t('Orta')}</option>
+                      <option value="high">{t('Yüksek')}</option>
                     </Select>
                   </Field>
 
                   {staff && (
-                    <Field label="Atanan personel" htmlFor="tkt-assignee">
+                    <Field label={t('Atanan personel')} htmlFor="tkt-assignee">
                       <Select
                         id="tkt-assignee"
                         value={ticket.assigned_to ?? ''}
@@ -355,7 +350,7 @@ export default function AdminTicketDetail() {
                           })
                         }
                       >
-                        <option value="">Atanmamış</option>
+                        <option value="">{t('Atanmamış')}</option>
                         {staff.map((member) => (
                           <option key={member.id} value={member.id}>
                             {member.first_name} {member.last_name}
@@ -370,10 +365,10 @@ export default function AdminTicketDetail() {
           </Card>
 
           <Card>
-            <CardHeader title="Dahili notlar" />
+            <CardHeader title={t('Dahili notlar')} />
             <CardBody className="space-y-3">
               {data.notes.length === 0 && (
-                <p className="muted-text text-sm">Not yok.</p>
+                <p className="muted-text text-sm">{t('Not yok.')}</p>
               )}
               {(data.notes ?? []).map((item) => (
                 <div key={item.id} className="rounded-lg bg-[var(--muted)] p-3">
@@ -382,13 +377,12 @@ export default function AdminTicketDetail() {
                 </div>
               ))}
               <label htmlFor="ticket-note" className="sr-only">
-                Yeni dahili not
-              </label>
+                {t('Yeni dahili not')}</label>
               <Textarea
                 id="ticket-note"
                 rows={3}
                 value={note}
-                placeholder="Ekip için not…"
+                placeholder={t('Ekip için not…')}
                 onChange={(event) => setNote(event.target.value)}
               />
               <Button
@@ -400,8 +394,7 @@ export default function AdminTicketDetail() {
                 onClick={() => addNote.mutate()}
               >
                 <StickyNote className="size-4" />
-                Not ekle
-              </Button>
+                {t('Not ekle')}</Button>
             </CardBody>
           </Card>
         </div>
@@ -435,8 +428,8 @@ function Message({
           <p className="truncate text-sm font-medium">{author}</p>
           <p className="muted-text text-xs">{dateTime(at)}</p>
         </div>
-        {kind === 'internal' && <Badge tone="warning">Dahili not</Badge>}
-        {kind === 'staff' && <Badge tone="info">Personel</Badge>}
+        {kind === 'internal' && <Badge tone="warning">{t('Dahili not')}</Badge>}
+        {kind === 'staff' && <Badge tone="info">{t('Personel')}</Badge>}
       </header>
       <div className="px-5 py-4 text-sm leading-relaxed whitespace-pre-line">{body}</div>
       <AttachmentList attachments={attachments} scope="admin" />

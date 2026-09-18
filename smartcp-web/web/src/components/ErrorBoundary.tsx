@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface Props {
   children: ReactNode
@@ -23,7 +24,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('Sayfa hatası', error, info.componentStack)
+    console.error(t('Sayfa hatası'), error, info.componentStack)
   }
 
   componentDidUpdate(previous: Props) {
@@ -39,18 +40,16 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-[var(--danger-bg)] text-[var(--danger)]">
           <AlertTriangle className="size-6" />
         </div>
-        <h2 className="text-lg font-semibold">Bu sayfa görüntülenirken bir hata oluştu</h2>
+        <h2 className="text-lg font-semibold">{t('Bu sayfa görüntülenirken bir hata oluştu')}</h2>
         <p className="muted-text mt-2 text-sm">
-          Sorun kaydedildi. Sayfayı yenileyebilir ya da başka bir bölüme geçebilirsiniz.
-        </p>
+          {t('Sorun kaydedildi. Sayfayı yenileyebilir ya da başka bir bölüme geçebilirsiniz.')}</p>
         <p className="mt-3 rounded-lg bg-[var(--surface-2)] px-3 py-2 text-left font-mono text-xs">
           {this.state.error.message}
         </p>
         <div className="mt-5 flex justify-center gap-2">
           <Button variant="outline" onClick={() => this.setState({ error: null })}>
-            Tekrar dene
-          </Button>
-          <Button onClick={() => window.location.reload()}>Sayfayı yenile</Button>
+            {t('Tekrar dene')}</Button>
+          <Button onClick={() => window.location.reload()}>{t('Sayfayı yenile')}</Button>
         </div>
       </div>
     )

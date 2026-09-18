@@ -6,6 +6,7 @@ import { money, relative } from '@/lib/format'
 import { status } from '@/lib/status'
 import { PageHeader } from '@/layouts/Shell'
 import { Badge, Card, CardHeader, EmptyState, LoadingBlock } from '@/components/ui'
+import { t } from '@/i18n'
 
 interface SearchResults {
   clients: { id: number; first_name: string; last_name: string; company_name: string; email: string; status: string }[]
@@ -34,7 +35,7 @@ export default function AdminSearch() {
 
   return (
     <>
-      <PageHeader title="Arama sonuçları" description={`"${query}" için ${total} sonuç`} />
+      <PageHeader title={t('Arama sonuçları')} description={t('"{0}" için {1} sonuç', { 0: query, 1: total })} />
 
       {isLoading ? (
         <Card>
@@ -43,15 +44,15 @@ export default function AdminSearch() {
       ) : total === 0 ? (
         <Card>
           <EmptyState
-            title="Sonuç bulunamadı"
-            description="Farklı bir anahtar kelime deneyin: e-posta, alan adı, fatura numarası veya talep numarası."
+            title={t('Sonuç bulunamadı')}
+            description={t('Farklı bir anahtar kelime deneyin: e-posta, alan adı, fatura numarası veya talep numarası.')}
           />
         </Card>
       ) : (
         <div className="space-y-6">
           {data!.clients.length > 0 && (
             <Card>
-              <CardHeader title="Müşteriler" />
+              <CardHeader title={t('Müşteriler')} />
               <ul className="divide-y divide-[var(--border)]">
                 {data!.clients.map((client) => (
                   <li key={client.id}>
@@ -78,7 +79,7 @@ export default function AdminSearch() {
 
           {data!.services.length > 0 && (
             <Card>
-              <CardHeader title="Hizmetler" />
+              <CardHeader title={t('Hizmetler')} />
               <ul className="divide-y divide-[var(--border)]">
                 {data!.services.map((service) => (
                   <li key={service.id}>
@@ -103,7 +104,7 @@ export default function AdminSearch() {
 
           {data!.domains.length > 0 && (
             <Card>
-              <CardHeader title="Alan adları" />
+              <CardHeader title={t('Alan adları')} />
               <ul className="divide-y divide-[var(--border)]">
                 {data!.domains.map((domain) => (
                   <li key={domain.id} className="flex items-center gap-3 px-5 py-3">
@@ -120,7 +121,7 @@ export default function AdminSearch() {
 
           {data!.invoices.length > 0 && (
             <Card>
-              <CardHeader title="Faturalar" />
+              <CardHeader title={t('Faturalar')} />
               <ul className="divide-y divide-[var(--border)]">
                 {data!.invoices.map((invoice) => (
                   <li key={invoice.id}>
@@ -143,7 +144,7 @@ export default function AdminSearch() {
 
           {data!.tickets.length > 0 && (
             <Card>
-              <CardHeader title="Destek talepleri" />
+              <CardHeader title={t('Destek talepleri')} />
               <ul className="divide-y divide-[var(--border)]">
                 {data!.tickets.map((ticket) => (
                   <li key={ticket.id}>

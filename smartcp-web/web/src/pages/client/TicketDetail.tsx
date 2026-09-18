@@ -12,6 +12,7 @@ import {
 } from '@/components/ui'
 import { FileUpload, type UploadedAttachment } from '@/components/FileUpload'
 import { AttachmentList, type Attachment } from '@/components/AttachmentList'
+import { t } from '@/i18n'
 
 interface Ticket {
   id: number
@@ -61,13 +62,13 @@ export default function ClientTicketDetail() {
       void queryClient.invalidateQueries({ queryKey: ['client', 'ticket', id] })
     },
     onError: (error) =>
-      toast.error('Yanıt gönderilemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('Yanıt gönderilemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const close = useMutation({
     mutationFn: () => api.post(`/client/tickets/${id}/close`),
     onSuccess: () => {
-      toast.success('Talep kapatıldı')
+      toast.success(t('Talep kapatıldı'))
       void queryClient.invalidateQueries({ queryKey: ['client', 'ticket', id] })
     },
   })
@@ -75,7 +76,7 @@ export default function ClientTicketDetail() {
   const rate = useMutation({
     mutationFn: (value: number) => api.post(`/client/tickets/${id}/rate`, { rating: value, feedback: '' }),
     onSuccess: () => {
-      toast.success('Değerlendirmeniz için teşekkürler')
+      toast.success(t('Değerlendirmeniz için teşekkürler'))
       void queryClient.invalidateQueries({ queryKey: ['client', 'ticket', id] })
     },
   })
@@ -98,8 +99,7 @@ export default function ClientTicketDetail() {
         description={`${ticket.number} · ${ticket.department?.name ?? ''}`}
         breadcrumb={
           <Link to="/panel/tickets" className="hover:underline">
-            ← Destek Taleplerim
-          </Link>
+            {t('← Destek Taleplerim')}</Link>
         }
         actions={
           <>
@@ -109,8 +109,7 @@ export default function ClientTicketDetail() {
             {!closed && (
               <Button variant="outline" onClick={() => close.mutate()} loading={close.isPending}>
                 <CheckCircle2 className="size-4" />
-                Talebi kapat
-              </Button>
+                {t('Talebi kapat')}</Button>
             )}
           </>
         }
@@ -118,7 +117,7 @@ export default function ClientTicketDetail() {
 
       <div className="space-y-4">
         <Message
-          author={'Siz'}
+          author={t('Siz')}
           body={ticket.message}
           at={ticket.created_at}
           fromStaff={false}
@@ -127,7 +126,7 @@ export default function ClientTicketDetail() {
         {(ticket.replies ?? []).map((item) => (
           <Message
             key={item.id}
-            author={item.admin_id ? item.name || 'Destek Ekibi' : 'Siz'}
+            author={item.admin_id ? item.name || t('Destek Ekibi') : t('Siz')}
             body={item.message}
             at={item.date}
             fromStaff={!!item.admin_id}
@@ -138,21 +137,20 @@ export default function ClientTicketDetail() {
 
       {closed ? (
         <Card className="mt-6">
-          <CardHeader title="Bu talep kapatıldı" />
+          <CardHeader title={t('Bu talep kapatıldı')} />
           <CardBody className="space-y-4">
             {ticket.rating > 0 ? (
               <p className="text-sm">
-                Değerlendirmeniz: <strong>{ticket.rating}/5</strong> — teşekkür ederiz.
-              </p>
+                {t('Değerlendirmeniz:')}{' '}<strong>{ticket.rating}/5</strong> {t('— teşekkür ederiz.')}</p>
             ) : (
               <>
-                <p className="muted-text text-sm">Aldığınız desteği değerlendirin:</p>
+                <p className="muted-text text-sm">{t('Aldığınız desteği değerlendirin:')}</p>
                 <div className="flex gap-1">
                   {[1, 2, 3, 4, 5].map((value) => (
                     <button
                       key={value}
                       onClick={() => rate.mutate(value)}
-                      aria-label={`${value} yıldız ver`}
+                      aria-label={t('{0} yıldız ver', { 0: value })}
                       className="rounded p-1 transition-transform hover:scale-110"
                     >
                       <Star className="size-6 text-[var(--accent)]" />
@@ -165,16 +163,15 @@ export default function ClientTicketDetail() {
         </Card>
       ) : (
         <Card className="mt-6">
-          <CardHeader title="Yanıt yaz" />
+          <CardHeader title={t('Yanıt yaz')} />
           <CardBody className="space-y-3">
             <label htmlFor="reply" className="sr-only">
-              Yanıtınız
-            </label>
+              {t('Yanıtınız')}</label>
             <Textarea
               id="reply"
               rows={5}
               value={message}
-              placeholder="Yanıtınızı yazın…"
+              placeholder={t('Yanıtınızı yazın…')}
               onChange={(event) => setMessage(event.target.value)}
             />
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -189,8 +186,7 @@ export default function ClientTicketDetail() {
                 onClick={() => reply.mutate()}
               >
                 <Send className="size-4" />
-                Gönder
-              </Button>
+                {t('Gönder')}</Button>
             </div>
           </CardBody>
         </Card>
@@ -234,7 +230,7 @@ function Message({
           <p className="truncate text-sm font-medium">{author}</p>
           <p className="muted-text text-xs">{dateTime(at)}</p>
         </div>
-        {fromStaff && <Badge tone="info">Destek Ekibi</Badge>}
+        {fromStaff && <Badge tone="info">{t('Destek Ekibi')}</Badge>}
       </header>
       <div className="px-5 py-4 text-sm leading-relaxed whitespace-pre-line">{body}</div>
       <AttachmentList attachments={attachments} scope="client" />

@@ -8,6 +8,7 @@ import { useList, useListState } from '@/hooks/useList'
 import { Badge, Button, Card, Modal, Tabs, useToast } from '@/components/ui'
 import { date, money, number } from '@/lib/format'
 import { useAuth } from '@/hooks/useAuth'
+import { t } from '@/i18n'
 
 interface Affiliate {
   id: number
@@ -31,21 +32,21 @@ interface Withdrawal {
 }
 
 export default function AdminAffiliates() {
-  const [tab, setTab] = useTabParam('ortaklar')
+  const [tab, setTab] = useTabParam('affiliates')
 
   return (
     <>
-      <PageHeader title="Ortaklık" description="Referans programı ve komisyon ödemeleri." />
+      <PageHeader title={t('Ortaklık')} description={t('Referans programı ve komisyon ödemeleri.')} />
       <Card>
         <Tabs
           tabs={[
-            { id: 'ortaklar', label: 'Ortaklar' },
-            { id: 'odemeler', label: 'Ödeme talepleri' },
+            { id: 'affiliates', label: t('Ortaklar') },
+            { id: 'withdrawals', label: t('Ödeme talepleri') },
           ]}
           active={tab}
           onChange={setTab}
         />
-        {tab === 'ortaklar' ? <AffiliateList /> : <WithdrawalList />}
+        {tab === 'affiliates' ? <AffiliateList /> : <WithdrawalList />}
       </Card>
     </>
   )
@@ -58,7 +59,7 @@ function AffiliateList() {
   const columns: Column<Affiliate>[] = [
     {
       key: 'client',
-      header: 'Ortak',
+      header: t('Ortak'),
       render: (row) => (
         <div className="min-w-0">
           <p className="truncate font-medium">
@@ -72,14 +73,14 @@ function AffiliateList() {
     },
     {
       key: 'visitors',
-      header: 'Ziyaretçi',
+      header: t('Ziyaretçi'),
       sortable: true,
       align: 'right',
       render: (row) => <span className="tabular text-sm">{number(row.visitors)}</span>,
     },
     {
       key: 'commission_rate',
-      header: 'Komisyon',
+      header: t('Komisyon'),
       align: 'right',
       render: (row) => (
         <span className="tabular text-sm">%{Number(row.commission_rate).toFixed(0)}</span>
@@ -87,7 +88,7 @@ function AffiliateList() {
     },
     {
       key: 'balance',
-      header: 'Bakiye',
+      header: t('Bakiye'),
       sortable: true,
       align: 'right',
       render: (row) => (
@@ -96,16 +97,16 @@ function AffiliateList() {
     },
     {
       key: 'withdrawn',
-      header: 'Ödenen',
+      header: t('Ödenen'),
       align: 'right',
       render: (row) => <span className="tabular muted-text text-sm">{money(row.withdrawn)}</span>,
     },
     {
       key: 'active',
-      header: 'Durum',
+      header: t('Durum'),
       align: 'right',
       render: (row) => (
-        <Badge tone={row.active ? 'success' : 'neutral'}>{row.active ? 'Aktif' : 'Pasif'}</Badge>
+        <Badge tone={row.active ? 'success' : 'neutral'}>{row.active ? t('Aktif') : t('Pasif')}</Badge>
       ),
     },
   ]
@@ -120,7 +121,7 @@ function AffiliateList() {
       sort={state.sort}
       onSortChange={state.setSort}
       rowKey={(row) => row.id}
-      empty={{ title: 'Ortak yok' }}
+      empty={{ title: t('Ortak yok') }}
     />
   )
 }
@@ -137,35 +138,35 @@ function WithdrawalList() {
     mutationFn: (payload: { id: number; status: string }) =>
       api.post(`/admin/withdrawals/${payload.id}`, { status: payload.status, notes: '' }),
     onSuccess: () => {
-      toast.success('Talep işlendi')
+      toast.success(t('Talep işlendi'))
       setSelected(null)
       void queryClient.invalidateQueries({ queryKey: ['admin-withdrawals'] })
     },
     onError: (error) =>
-      toast.error('İşlenemedi', error instanceof ApiError ? error.message : ''),
+      toast.error(t('İşlenemedi'), error instanceof ApiError ? error.message : ''),
   })
 
   const columns: Column<Withdrawal>[] = [
     {
       key: 'date',
-      header: 'Tarih',
+      header: t('Tarih'),
       sortable: true,
       render: (row) => <span className="tabular text-sm">{date(row.date)}</span>,
     },
     {
       key: 'amount',
-      header: 'Tutar',
+      header: t('Tutar'),
       align: 'right',
       render: (row) => <span className="tabular font-medium">{money(row.amount)}</span>,
     },
     {
       key: 'method',
-      header: 'Yöntem',
+      header: t('Yöntem'),
       render: (row) => <span className="text-sm">{row.method}</span>,
     },
     {
       key: 'status',
-      header: 'Durum',
+      header: t('Durum'),
       align: 'right',
       render: (row) => (
         <Badge
@@ -174,12 +175,12 @@ function WithdrawalList() {
           }
         >
           {row.status === 'paid'
-            ? 'Ödendi'
+            ? t('Ödendi')
             : row.status === 'rejected'
-              ? 'Reddedildi'
+              ? t('Reddedildi')
               : row.status === 'approved'
-                ? 'Onaylandı'
-                : 'Talep edildi'}
+                ? t('Onaylandı')
+                : t('Talep edildi')}
         </Badge>
       ),
     },
@@ -195,13 +196,13 @@ function WithdrawalList() {
         onPageChange={state.setPage}
         rowKey={(row) => row.id}
         onRowClick={can('affiliates.manage') ? setSelected : undefined}
-        empty={{ title: 'Ödeme talebi yok' }}
+        empty={{ title: t('Ödeme talebi yok') }}
       />
 
       <Modal
         open={!!selected}
         onClose={() => setSelected(null)}
-        title="Ödeme talebi"
+        title={t('Ödeme talebi')}
         description={selected ? `${money(selected.amount)} · ${selected.method}` : undefined}
         footer={
           selected && (
@@ -211,14 +212,12 @@ function WithdrawalList() {
                 onClick={() => process.mutate({ id: selected.id, status: 'rejected' })}
                 loading={process.isPending}
               >
-                Reddet
-              </Button>
+                {t('Reddet')}</Button>
               <Button
                 onClick={() => process.mutate({ id: selected.id, status: 'paid' })}
                 loading={process.isPending}
               >
-                Ödendi olarak işaretle
-              </Button>
+                {t('Ödendi olarak işaretle')}</Button>
             </>
           )
         }
@@ -226,11 +225,11 @@ function WithdrawalList() {
         {selected && (
           <dl className="space-y-3 text-sm">
             <div className="flex justify-between">
-              <dt className="muted-text">Tarih</dt>
+              <dt className="muted-text">{t('Tarih')}</dt>
               <dd>{date(selected.date)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="muted-text">Tutar</dt>
+              <dt className="muted-text">{t('Tutar')}</dt>
               <dd className="font-medium">{money(selected.amount)}</dd>
             </div>
             {Object.entries(selected.details ?? {}).map(([key, value]) => (

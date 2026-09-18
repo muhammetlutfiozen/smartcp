@@ -1,11 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { Menu, Moon, Sun, Monitor, LogOut, ChevronDown, UserCog, X } from 'lucide-react'
+import { Menu, Moon, Sun, Monitor, LogOut, ChevronDown, UserCog, X, Languages } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { initials } from '@/lib/format'
 import { useTheme } from '@/hooks/useTheme'
 import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui'
+import { t, getLocale, setLocale, LOCALES } from '@/i18n'
+import { api, tokens } from '@/lib/api'
 
 export interface NavItem {
   to: string
@@ -162,8 +164,7 @@ export function Shell({
   return (
     <div className="min-h-screen">
       <a href="#main" className="skip-link">
-        Ana içeriğe atla
-      </a>
+        {t('Ana içeriğe atla')}</a>
 
       {sidebarOpen && (
         <div
@@ -179,13 +180,12 @@ export function Shell({
           'bg-[var(--sidebar)] transition-transform duration-200 lg:translate-x-0',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         )}
-        aria-label="Ana gezinme"
+        aria-label={t('Ana gezinme')}
       >
         <div className="flex h-14 items-center justify-between gap-2 border-b border-[var(--border)] px-4">
           <NavLink to={brandHref} className="flex items-center gap-2.5 font-semibold">
             <span className="flex size-8 items-center justify-center rounded-lg bg-[var(--primary)] text-sm font-bold text-white">
-              S
-            </span>
+              S</span>
             <span className="truncate">{brandLabel}</span>
           </NavLink>
           <Button
@@ -193,7 +193,7 @@ export function Shell({
             size="icon"
             className="lg:hidden"
             onClick={() => setSidebarOpen(false)}
-            aria-label="Menüyü kapat"
+            aria-label={t('Menüyü kapat')}
           >
             <X className="size-4" />
           </Button>
@@ -229,11 +229,12 @@ export function Shell({
             size="icon"
             className="lg:hidden"
             onClick={() => setSidebarOpen(true)}
-            aria-label="Menüyü aç"
+            aria-label={t('Menüyü aç')}
           >
             <Menu className="size-5" />
           </Button>
           <div className="flex flex-1 items-center gap-2">{headerActions}</div>
+          <LanguageToggle />
           <ThemeToggle />
         </header>
 
@@ -268,15 +269,13 @@ function UserMenu({
             className="flex w-full items-center gap-2 px-3 py-2.5 text-sm hover:bg-[var(--muted)]"
           >
             <UserCog className="size-4" />
-            Profilim
-          </NavLink>
+            {t('Profilim')}</NavLink>
           <button
             onClick={onLogout}
             className="flex w-full items-center gap-2 px-3 py-2.5 text-sm text-[var(--danger)] hover:bg-[var(--muted)]"
           >
             <LogOut className="size-4" />
-            Oturumu kapat
-          </button>
+            {t('Oturumu kapat')}</button>
         </div>
       )}
       <button
@@ -288,7 +287,7 @@ function UserMenu({
           {initials(name)}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium">{name || 'Kullanıcı'}</span>
+          <span className="block truncate text-sm font-medium">{name || t('Kullanıcı')}</span>
           <span className="muted-text block truncate text-xs">{email}</span>
         </span>
         <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} />
@@ -300,10 +299,10 @@ function UserMenu({
 export function ThemeToggle() {
   const { theme, cycle } = useTheme()
   const label =
-    theme === 'light' ? 'Açık tema' : theme === 'dark' ? 'Koyu tema' : 'Sistem teması'
+    theme === 'light' ? t('Açık tema') : theme === 'dark' ? t('Koyu tema') : t('Sistem teması')
 
   return (
-    <Button variant="ghost" size="icon" onClick={cycle} aria-label={`${label} — değiştir`} title={label}>
+    <Button variant="ghost" size="icon" onClick={cycle} aria-label={t('{0} — değiştir', { 0: label })} title={label}>
       {theme === 'light' ? (
         <Sun className="size-4" />
       ) : theme === 'dark' ? (
@@ -338,5 +337,31 @@ export function PageHeader({
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
     </div>
+  )
+}
+
+/** LanguageToggle switches the UI language. The choice is saved on the
+ *  account first, when signed in, so it follows the user to other devices;
+ *  setLocale then reloads the page in the new language. */
+export function LanguageToggle() {
+  const locale = getLocale()
+  const next = LOCALES[(LOCALES.findIndex((entry) => entry.code === locale) + 1) % LOCALES.length]
+
+  const change = async () => {
+    if (tokens.access) {
+      try {
+        await api.put('/me/language', { language: next.code })
+      } catch {
+        // Not fatal: the local preference still applies on this device.
+      }
+    }
+    setLocale(next.code)
+  }
+
+  return (
+    <Button variant="ghost" size="sm" onClick={() => void change()} aria-label={t('Dil: {0}', { 0: next.label })} title={next.label}>
+      <Languages className="size-4" />
+      <span className="text-xs font-medium uppercase">{locale}</span>
+    </Button>
   )
 }

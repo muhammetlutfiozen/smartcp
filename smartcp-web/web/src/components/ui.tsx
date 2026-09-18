@@ -16,6 +16,7 @@ import {
 import { createPortal } from 'react-dom'
 import { Loader2, X } from 'lucide-react'
 import { cn } from '@/lib/cn'
+import { t } from '@/i18n'
 
 /* ------------------------------------------------------------------ Button */
 
@@ -261,7 +262,7 @@ export function Spinner({ className }: { className?: string }) {
   return (
     <Loader2
       className={cn('size-5 animate-spin text-[var(--muted-fg)]', className)}
-      aria-label="Yükleniyor"
+      aria-label={t('Yükleniyor')}
     />
   )
 }
@@ -370,7 +371,7 @@ export function Modal({
             <h2 className="text-base font-semibold">{title}</h2>
             {description && <p className="muted-text mt-0.5 text-sm">{description}</p>}
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Kapat">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={t('Kapat')}>
             <X className="size-4" />
           </Button>
         </div>
@@ -454,7 +455,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <button
               onClick={() => setToasts((c) => c.filter((i) => i.id !== toast.id))}
               className="muted-text hover:text-[var(--fg)]"
-              aria-label="Bildirimi kapat"
+              aria-label={t('Bildirimi kapat')}
             >
               <X className="size-4" />
             </button>
@@ -562,7 +563,7 @@ export function ProgressBar({
   tone?: Tone
 }) {
   if (value === null) {
-    return <span className="muted-text text-xs">Sınırsız</span>
+    return <span className="muted-text text-xs">{t('Sınırsız')}</span>
   }
   const resolved: Tone = tone ?? (value >= 90 ? 'danger' : value >= 75 ? 'warning' : 'success')
   const barColor =

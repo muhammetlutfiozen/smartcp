@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Paperclip, X } from 'lucide-react'
 import { ApiError, tokens } from '@/lib/api'
 import { Button, Spinner, useToast } from '@/components/ui'
+import { t } from '@/i18n'
 
 export interface UploadedAttachment {
   id: number
@@ -60,7 +61,7 @@ export function FileUpload({
         added.push(await upload(file, scope))
       } catch (error) {
         toast.error(
-          `${file.name} yüklenemedi`,
+          t('{0} yüklenemedi', { 0: file.name }),
           error instanceof ApiError ? error.message : '',
         )
       }
@@ -88,8 +89,7 @@ export function FileUpload({
         onClick={() => inputRef.current?.click()}
       >
         {busy ? <Spinner className="size-4" /> : <Paperclip className="size-4" />}
-        Dosya ekle
-      </Button>
+        {t('Dosya ekle')}</Button>
 
       {attachments.length > 0 && (
         <ul className="flex flex-wrap gap-2">
@@ -103,7 +103,7 @@ export function FileUpload({
               <span className="muted-text">{readableSize(attachment.size)}</span>
               <button
                 type="button"
-                aria-label={`${attachment.filename} ekini kaldır`}
+                aria-label={t('{0} ekini kaldır', { 0: attachment.filename })}
                 onClick={() =>
                   onChange(attachments.filter((item) => item.id !== attachment.id))
                 }

@@ -13,6 +13,7 @@ import {
   ProgressBar, Textarea, Select, useToast, buttonClass,
 } from '@/components/ui'
 import { AddonPanel, UpgradePanel } from '@/components/ServicePlan'
+import { t } from '@/i18n'
 
 interface ServiceResponse {
   service: {
@@ -54,31 +55,31 @@ export default function ClientServiceDetail() {
 
   const power = useMutation({
     mutationFn: (action: string) => api.post(`/client/services/${id}/power`, { action }),
-    onSuccess: () => toast.success('İşlem gönderildi', 'Sunucunuz kısa süre içinde yanıt verecek.'),
-    onError: (error) => toast.error('İşlem başarısız', describe(error)),
+    onSuccess: () => toast.success(t('İşlem gönderildi'), t('Sunucunuz kısa süre içinde yanıt verecek.')),
+    onError: (error) => toast.error(t('İşlem başarısız'), describe(error)),
   })
 
   const console_ = useMutation({
     mutationFn: () => api.post<{ url: string }>(`/client/services/${id}/console`),
     onSuccess: ({ data: result }) => window.open(result.url, '_blank', 'noopener'),
-    onError: (error) => toast.error('Konsol açılamadı', describe(error)),
+    onError: (error) => toast.error(t('Konsol açılamadı'), describe(error)),
   })
 
   const resetPassword = useMutation({
     mutationFn: () => api.post(`/client/services/${id}/password`, {}),
-    onSuccess: () => toast.success('Şifre sıfırlandı', 'Yeni şifre e-posta adresinize gönderildi.'),
-    onError: (error) => toast.error('Şifre sıfırlanamadı', describe(error)),
+    onSuccess: () => toast.success(t('Şifre sıfırlandı'), t('Yeni şifre e-posta adresinize gönderildi.')),
+    onError: (error) => toast.error(t('Şifre sıfırlanamadı'), describe(error)),
   })
 
   const cancel = useMutation({
     mutationFn: () =>
       api.post(`/client/services/${id}/cancel`, { reason: cancelReason, type: cancelType }),
     onSuccess: () => {
-      toast.success('İptal talebiniz alındı', 'Ekibimiz talebinizi inceleyecek.')
+      toast.success(t('İptal talebiniz alındı'), t('Ekibimiz talebinizi inceleyecek.'))
       setCancelOpen(false)
       void queryClient.invalidateQueries({ queryKey: ['client', 'service', id] })
     },
-    onError: (error) => toast.error('Talep gönderilemedi', describe(error)),
+    onError: (error) => toast.error(t('Talep gönderilemedi'), describe(error)),
   })
 
   if (isLoading || !data) {
@@ -97,12 +98,11 @@ export default function ClientServiceDetail() {
   return (
     <>
       <PageHeader
-        title={service.domain || service.product?.name || 'Hizmet'}
+        title={service.domain || service.product?.name || t('Hizmet')}
         description={service.product?.name}
         breadcrumb={
           <Link to="/panel/services" className="hover:underline">
-            ← Hizmetlerim
-          </Link>
+            {t('← Hizmetlerim')}</Link>
         }
         actions={
           <>
@@ -117,8 +117,7 @@ export default function ClientServiceDetail() {
                 className={buttonClass('primary')}
               >
                 <ExternalLink className="size-4" />
-                Panele git
-              </a>
+                {t('Panele git')}</a>
             )}
           </>
         }
@@ -127,23 +126,23 @@ export default function ClientServiceDetail() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
-            <CardHeader title="Hizmet bilgileri" />
+            <CardHeader title={t('Hizmet bilgileri')} />
             <CardBody>
               <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-                <Detail label="Alan adı" value={service.domain || '—'} mono />
-                <Detail label="Kullanıcı adı" value={service.username || '—'} mono />
-                <Detail label="Sunucu IP" value={service.dedicated_ip || '—'} mono />
-                <Detail label="Paket" value={service.product?.name ?? '—'} />
-                <Detail label="Faturalama" value={cycleLabel(service.billing_cycle)} />
+                <Detail label={t('Alan adı')} value={service.domain || '—'} mono />
+                <Detail label={t('Kullanıcı adı')} value={service.username || '—'} mono />
+                <Detail label={t('Sunucu IP')} value={service.dedicated_ip || '—'} mono />
+                <Detail label={t('Paket')} value={service.product?.name ?? '—'} />
+                <Detail label={t('Faturalama')} value={cycleLabel(service.billing_cycle)} />
                 <Detail
-                  label="Tutar"
+                  label={t('Tutar')}
                   value={money(service.recurring_amount, service.currency)}
                 />
-                <Detail label="Kayıt tarihi" value={date(service.reg_date)} />
-                <Detail label="Sonraki ödeme" value={date(service.next_due_date)} />
+                <Detail label={t('Kayıt tarihi')} value={date(service.reg_date)} />
+                <Detail label={t('Sonraki ödeme')} value={date(service.next_due_date)} />
                 {(service.ns1 || service.ns2) && (
                   <Detail
-                    label="İsim sunucuları"
+                    label={t('İsim sunucuları')}
                     value={[service.ns1, service.ns2].filter(Boolean).join(', ')}
                     mono
                     wide
@@ -155,12 +154,11 @@ export default function ClientServiceDetail() {
 
           {(service.disk_limit_mb > 0 || service.bw_limit_mb > 0) && (
             <Card>
-              <CardHeader title="Kaynak kullanımı" description="Sunucudan alınan son ölçüm." />
+              <CardHeader title={t('Kaynak kullanımı')} description={t('Sunucudan alınan son ölçüm.')} />
               <CardBody className="grid gap-6 sm:grid-cols-2">
                 <div>
                   <div className="muted-text mb-2 flex items-center gap-2 text-sm">
-                    <HardDrive className="size-4" /> Disk
-                  </div>
+                    <HardDrive className="size-4" /> {t('Disk')}</div>
                   <ProgressBar
                     value={usageRatio(service.disk_usage_mb, service.disk_limit_mb)}
                     label={`${megabytes(service.disk_usage_mb)} / ${megabytes(service.disk_limit_mb)}`}
@@ -168,8 +166,7 @@ export default function ClientServiceDetail() {
                 </div>
                 <div>
                   <div className="muted-text mb-2 flex items-center gap-2 text-sm">
-                    <Activity className="size-4" /> Trafik
-                  </div>
+                    <Activity className="size-4" /> {t('Trafik')}</div>
                   <ProgressBar
                     value={usageRatio(service.bw_usage_mb, service.bw_limit_mb)}
                     label={`${megabytes(service.bw_usage_mb)} / ${megabytes(service.bw_limit_mb)}`}
@@ -184,10 +181,10 @@ export default function ClientServiceDetail() {
           <UpgradePanel serviceID={id ?? ''} active={service.status === 'active'} />
 
           <Card>
-            <CardHeader title="Bu hizmete ait faturalar" />
+            <CardHeader title={t('Bu hizmete ait faturalar')} />
             {(data.invoices ?? []).length === 0 ? (
               <CardBody>
-                <p className="muted-text text-sm">Henüz fatura yok.</p>
+                <p className="muted-text text-sm">{t('Henüz fatura yok.')}</p>
               </CardBody>
             ) : (
               <ul className="divide-y divide-[var(--border)]">
@@ -218,7 +215,7 @@ export default function ClientServiceDetail() {
 
         <div className="space-y-6">
           <Card>
-            <CardHeader title="İşlemler" />
+            <CardHeader title={t('İşlemler')} />
             <CardBody className="space-y-2">
               {isVPS && service.status === 'active' && (
                 <>
@@ -228,24 +225,21 @@ export default function ClientServiceDetail() {
                     onClick={() => power.mutate('boot')}
                     loading={power.isPending}
                   >
-                    <Power className="size-4" /> Başlat
-                  </Button>
+                    <Power className="size-4" /> {t('Başlat')}</Button>
                   <Button
                     variant="outline"
                     className="w-full justify-start"
                     onClick={() => power.mutate('reboot')}
                     loading={power.isPending}
                   >
-                    <RotateCcw className="size-4" /> Yeniden başlat
-                  </Button>
+                    <RotateCcw className="size-4" /> {t('Yeniden başlat')}</Button>
                   <Button
                     variant="outline"
                     className="w-full justify-start"
                     onClick={() => power.mutate('shutdown')}
                     loading={power.isPending}
                   >
-                    <Power className="size-4" /> Kapat
-                  </Button>
+                    <Power className="size-4" /> {t('Kapat')}</Button>
                   {can('console') && (
                     <Button
                       variant="outline"
@@ -253,8 +247,7 @@ export default function ClientServiceDetail() {
                       onClick={() => console_.mutate()}
                       loading={console_.isPending}
                     >
-                      <Monitor className="size-4" /> Konsola bağlan
-                    </Button>
+                      <Monitor className="size-4" /> {t('Konsola bağlan')}</Button>
                   )}
                 </>
               )}
@@ -266,8 +259,7 @@ export default function ClientServiceDetail() {
                   onClick={() => resetPassword.mutate()}
                   loading={resetPassword.isPending}
                 >
-                  <KeyRound className="size-4" /> Şifreyi sıfırla
-                </Button>
+                  <KeyRound className="size-4" /> {t('Şifreyi sıfırla')}</Button>
               )}
 
               {(service.status === 'active' || service.status === 'suspended') && (
@@ -276,8 +268,7 @@ export default function ClientServiceDetail() {
                   className="w-full justify-start text-[var(--danger)]"
                   onClick={() => setCancelOpen(true)}
                 >
-                  <Ban className="size-4" /> İptal talebi oluştur
-                </Button>
+                  <Ban className="size-4" /> {t('İptal talebi oluştur')}</Button>
               )}
             </CardBody>
           </Card>
@@ -287,46 +278,44 @@ export default function ClientServiceDetail() {
       <Modal
         open={cancelOpen}
         onClose={() => setCancelOpen(false)}
-        title="Hizmet iptal talebi"
-        description="Talebiniz ekibimiz tarafından incelenecek."
+        title={t('Hizmet iptal talebi')}
+        description={t('Talebiniz ekibimiz tarafından incelenecek.')}
         footer={
           <>
             <Button variant="ghost" onClick={() => setCancelOpen(false)}>
-              Vazgeç
-            </Button>
+              {t('Vazgeç')}</Button>
             <Button
               variant="danger"
               onClick={() => cancel.mutate()}
               loading={cancel.isPending}
               disabled={cancelReason.trim().length < 5}
             >
-              İptal talebini gönder
-            </Button>
+              {t('İptal talebini gönder')}</Button>
           </>
         }
       >
         <div className="space-y-4">
-          <Field label="İptal zamanı" htmlFor="cancel-type" required>
+          <Field label={t('İptal zamanı')} htmlFor="cancel-type" required>
             <Select
               id="cancel-type"
               value={cancelType}
               onChange={(event) => setCancelType(event.target.value)}
             >
-              <option value="end_of_billing">Fatura dönemi sonunda</option>
-              <option value="immediate">Hemen</option>
+              <option value="end_of_billing">{t('Fatura dönemi sonunda')}</option>
+              <option value="immediate">{t('Hemen')}</option>
             </Select>
           </Field>
           <Field
-            label="İptal sebebi"
+            label={t('İptal sebebi')}
             htmlFor="cancel-reason"
             required
-            hint="Hizmetimizi geliştirmemize yardımcı olur."
+            hint={t('Hizmetimizi geliştirmemize yardımcı olur.')}
           >
             <Textarea
               id="cancel-reason"
               value={cancelReason}
               onChange={(event) => setCancelReason(event.target.value)}
-              placeholder="Neden iptal etmek istiyorsunuz?"
+              placeholder={t('Neden iptal etmek istiyorsunuz?')}
             />
           </Field>
         </div>

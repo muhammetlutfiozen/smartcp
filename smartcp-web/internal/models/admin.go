@@ -27,6 +27,7 @@ type Admin struct {
 	LockedUntil         *time.Time `json:"-"`
 	LastLoginAt         *time.Time `json:"last_login_at"`
 	LastLoginIP         string     `gorm:"size:45" json:"last_login_ip"`
+	LastSeenAt          *time.Time `gorm:"index" json:"last_seen_at"` // last authenticated request, throttled
 	LegacyID            uint       `gorm:"index" json:"legacy_id,omitempty"`
 
 	Role *AdminRole `gorm:"foreignKey:RoleID" json:"role,omitempty"`
