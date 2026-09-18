@@ -100,7 +100,7 @@ export default function ClientServiceDetail() {
         title={service.domain || service.product?.name || 'Hizmet'}
         description={service.product?.name}
         breadcrumb={
-          <Link to="/panel/hizmetler" className="hover:underline">
+          <Link to="/panel/services" className="hover:underline">
             ← Hizmetlerim
           </Link>
         }
@@ -111,7 +111,7 @@ export default function ClientServiceDetail() {
             </Badge>
             {can('sso') && service.status === 'active' && (
               <a
-                href={`/panel/panel-git/musteri-hizmet/${service.id}`}
+                href={`/panel/panel-login/musteri-hizmet/${service.id}`}
                 target="_blank"
                 rel="noopener"
                 className={buttonClass('primary')}
@@ -196,7 +196,7 @@ export default function ClientServiceDetail() {
                   return (
                     <li key={invoice.id}>
                       <Link
-                        to={`/panel/faturalar/${invoice.id}`}
+                        to={`/panel/invoices/${invoice.id}`}
                         className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-[var(--muted)]/50"
                       >
                         <span className="font-mono text-sm">{invoice.number}</span>

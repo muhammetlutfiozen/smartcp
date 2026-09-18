@@ -130,12 +130,12 @@ export default function AdminDomainDetail() {
       <PageHeader
         title={form.domain}
         description={
-          <Link to={`/admin/musteriler/${form.client_id}`} className="hover:underline">
+          <Link to={`/admin/clients/${form.client_id}`} className="hover:underline">
             Müşteri #{form.client_id}
           </Link>
         }
         breadcrumb={
-          <Link to="/admin/alan-adlari" className="hover:underline">
+          <Link to="/admin/domains" className="hover:underline">
             ← Alan Adları
           </Link>
         }

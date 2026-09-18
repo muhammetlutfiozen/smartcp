@@ -43,7 +43,7 @@ export default function AdminClients() {
         <Tabs
           tabs={[
             { id: 'musteriler', label: 'Müşteriler' },
-            { id: 'gruplar', label: 'Müşteri grupları' },
+            { id: 'groups', label: 'Müşteri grupları' },
           ]}
           active={tab}
           onChange={setTab}
@@ -57,7 +57,7 @@ export default function AdminClients() {
 function NewClientButton() {
   const navigate = useNavigate()
   return (
-    <Button onClick={() => navigate('/admin/musteriler?yeni=1')}>
+    <Button onClick={() => navigate('/admin/clients?yeni=1')}>
       <Plus className="size-4" />
       Yeni müşteri
     </Button>
@@ -169,7 +169,7 @@ function ClientList() {
           sort={state.sort}
           onSortChange={state.setSort}
           rowKey={(row) => row.id}
-          onRowClick={(row) => navigate(`/admin/musteriler/${row.id}`)}
+          onRowClick={(row) => navigate(`/admin/clients/${row.id}`)}
           empty={{ title: 'Müşteri bulunamadı' }}
         />
     </>

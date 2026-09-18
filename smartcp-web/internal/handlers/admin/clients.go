@@ -331,6 +331,6 @@ func (h *Handler) ServiceClientURL(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.OK(w, map[string]string{
-		"url": h.cfg.App.ClientURL + "/hizmetler/" + strconv.FormatUint(uint64(id), 10),
+		"url": h.svc.ClientLink("/services/" + strconv.FormatUint(uint64(id), 10)),
 	})
 }

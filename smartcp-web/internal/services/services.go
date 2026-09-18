@@ -164,6 +164,18 @@ func (c *Container) Tx(ctx context.Context, fn func(tx *gorm.DB) error) error {
 	return c.DB.WithContext(ctx).Transaction(fn)
 }
 
+// ClientLink builds an absolute URL into the customer area. Every e-mail and
+// notification goes through here, so the /panel prefix and the route names
+// live in exactly one place.
+func (c *Container) ClientLink(path string) string {
+	return c.Cfg.App.ClientURL + "/panel" + path
+}
+
+// AdminLink builds an absolute URL into the staff area.
+func (c *Container) AdminLink(path string) string {
+	return c.Cfg.App.URL + "/admin" + path
+}
+
 // Now returns the current time in the configured application timezone.
 func (c *Container) Now() time.Time {
 	loc, err := time.LoadLocation(c.Cfg.App.Timezone)

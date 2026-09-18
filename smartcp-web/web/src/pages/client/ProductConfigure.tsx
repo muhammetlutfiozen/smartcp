@@ -150,7 +150,7 @@ export default function ClientProductConfigure() {
       label: product.name,
     })
     toast.success('Sepete eklendi', product.name)
-    navigate(goToCart ? '/panel/sepet' : '/panel/magaza')
+    navigate(goToCart ? '/panel/cart' : '/panel/store')
   }
 
   return (
@@ -159,7 +159,7 @@ export default function ClientProductConfigure() {
         title={product.name}
         description={product.short_description}
         breadcrumb={
-          <Link to="/panel/magaza" className="hover:underline">
+          <Link to="/panel/store" className="hover:underline">
             ← Mağaza
           </Link>
         }

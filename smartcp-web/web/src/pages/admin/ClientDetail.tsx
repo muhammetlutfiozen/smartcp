@@ -103,7 +103,7 @@ export default function AdminClientDetail() {
         title={displayName}
         description={`${client.client_number} · ${client.email}`}
         breadcrumb={
-          <Link to="/admin/musteriler" className="hover:underline">
+          <Link to="/admin/clients" className="hover:underline">
             ← Müşteriler
           </Link>
         }
@@ -205,9 +205,9 @@ export default function AdminClientDetail() {
           <Tabs
             tabs={[
               { id: 'ozet', label: 'Özet' },
-              { id: 'hizmetler', label: 'Hizmetler', badge: summary.active_services },
-              { id: 'alanadlari', label: 'Alan adları', badge: summary.active_domains },
-              { id: 'faturalar', label: 'Faturalar', badge: summary.unpaid_invoices },
+              { id: 'services', label: 'Hizmetler', badge: summary.active_services },
+              { id: 'domains', label: 'Alan adları', badge: summary.active_domains },
+              { id: 'invoices', label: 'Faturalar', badge: summary.unpaid_invoices },
               { id: 'talepler', label: 'Talepler', badge: summary.open_tickets },
             ]}
             active={tab}
@@ -226,11 +226,11 @@ export default function AdminClientDetail() {
             </CardBody>
           )}
 
-          {tab === 'hizmetler' && (
+          {tab === 'services' && (
             <ItemList
               items={(data.services ?? []).map((service) => ({
                 id: service.id,
-                to: `/admin/hizmetler/${service.id}`,
+                to: `/admin/services/${service.id}`,
                 primary: service.domain || '—',
                 secondary: service.product?.name ?? '',
                 meta: date(service.next_due_date),
@@ -240,11 +240,11 @@ export default function AdminClientDetail() {
             />
           )}
 
-          {tab === 'alanadlari' && (
+          {tab === 'domains' && (
             <ItemList
               items={(data.domains ?? []).map((domain) => ({
                 id: domain.id,
-                to: `/admin/alan-adlari`,
+                to: `/admin/domains`,
                 primary: domain.domain,
                 secondary: '',
                 meta: date(domain.expiry_date),
@@ -254,11 +254,11 @@ export default function AdminClientDetail() {
             />
           )}
 
-          {tab === 'faturalar' && (
+          {tab === 'invoices' && (
             <ItemList
               items={(data.invoices ?? []).map((invoice) => ({
                 id: invoice.id,
-                to: `/admin/faturalar/${invoice.id}`,
+                to: `/admin/invoices/${invoice.id}`,
                 primary: invoice.number,
                 secondary: date(invoice.invoice_date),
                 meta: money(invoice.total, invoice.currency),
@@ -272,7 +272,7 @@ export default function AdminClientDetail() {
             <ItemList
               items={(data.tickets ?? []).map((ticket) => ({
                 id: ticket.id,
-                to: `/admin/destek/${ticket.id}`,
+                to: `/admin/tickets/${ticket.id}`,
                 primary: ticket.subject,
                 secondary: ticket.number,
                 meta: date(ticket.last_reply),

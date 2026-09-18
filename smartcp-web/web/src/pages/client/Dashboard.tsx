@@ -58,7 +58,7 @@ export default function ClientDashboard() {
         title={`Merhaba, ${client?.first_name ?? ''}`}
         description="Hesabınızın güncel durumu."
         actions={
-          <Link to="/panel/magaza">
+          <Link to="/panel/store">
             <Button variant="accent">Yeni sipariş</Button>
           </Link>
         }
@@ -74,7 +74,7 @@ export default function ClientDashboard() {
             Vadesi geçmiş faturanız var. Hizmetlerinizin kesintiye uğramaması için lütfen ödemenizi
             tamamlayın.
           </p>
-          <Link to="/panel/faturalar">
+          <Link to="/panel/invoices">
             <Button size="sm" variant="danger">
               Faturaları gör
             </Button>
@@ -110,7 +110,7 @@ export default function ClientDashboard() {
           <CardHeader
             title="Hizmetlerim"
             action={
-              <Link to="/panel/hizmetler" className="text-sm text-[var(--primary)] hover:underline">
+              <Link to="/panel/services" className="text-sm text-[var(--primary)] hover:underline">
                 Tümü <ArrowRight className="inline size-3" />
               </Link>
             }
@@ -121,7 +121,7 @@ export default function ClientDashboard() {
               title="Henüz hizmetiniz yok"
               description="Mağazadan bir paket seçerek başlayabilirsiniz."
               action={
-                <Link to="/panel/magaza">
+                <Link to="/panel/store">
                   <Button size="sm">Paketleri incele</Button>
                 </Link>
               }
@@ -133,7 +133,7 @@ export default function ClientDashboard() {
                 return (
                   <li key={service.id}>
                     <Link
-                      to={`/panel/hizmetler/${service.id}`}
+                      to={`/panel/services/${service.id}`}
                       className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-[var(--muted)]/50"
                     >
                       <div className="min-w-0 flex-1">
@@ -169,7 +169,7 @@ export default function ClientDashboard() {
                   return (
                     <li key={invoice.id}>
                       <Link
-                        to={`/panel/faturalar/${invoice.id}`}
+                        to={`/panel/invoices/${invoice.id}`}
                         className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-[var(--muted)]/50"
                       >
                         <div className="min-w-0">
@@ -225,7 +225,7 @@ export default function ClientDashboard() {
           <CardHeader
             title="Alan adlarım"
             action={
-              <Link to="/panel/alan-adlari" className="text-sm text-[var(--primary)] hover:underline">
+              <Link to="/panel/domains" className="text-sm text-[var(--primary)] hover:underline">
                 Tümü <ArrowRight className="inline size-3" />
               </Link>
             }
@@ -237,7 +237,7 @@ export default function ClientDashboard() {
               return (
                 <li key={domain.id}>
                   <Link
-                    to={`/panel/alan-adlari/${domain.id}`}
+                    to={`/panel/domains/${domain.id}`}
                     className="flex items-center gap-3 px-5 py-3 hover:bg-[var(--muted)]/50"
                   >
                     <Globe className="muted-text size-4 shrink-0" />

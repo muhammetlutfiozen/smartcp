@@ -147,7 +147,7 @@ export default function AdminDomains() {
           sort={state.sort}
           onSortChange={state.setSort}
           rowKey={(row) => row.id}
-          onRowClick={(row) => navigate(`/admin/alan-adlari/${row.id}`)}
+          onRowClick={(row) => navigate(`/admin/domains/${row.id}`)}
           empty={{ title: 'Alan adı bulunamadı' }}
           dense
         />

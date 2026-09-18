@@ -43,8 +43,8 @@ func (s *PaymentService) gatewayConfig(ctx context.Context, name string, invoice
 		Name:      row.DisplayName,
 		TestMode:  row.TestMode,
 		Params:    modules.Params(s.c.Cipher.DecryptMap(row.Settings)),
-		ReturnURL: base + "/odeme/donus?invoice=" + ref + "&gateway=" + name,
-		CancelURL: base + "/faturalar/" + ref + "?durum=iptal",
+		ReturnURL: base + "/panel/payment/return?invoice=" + ref + "&gateway=" + name,
+		CancelURL: base + "/panel/invoices/" + ref + "?status=cancelled",
 		NotifyURL: strings.TrimRight(s.c.Cfg.App.URL, "/") + "/api/v1/webhooks/gateway/" + name,
 	}
 	return mod, cfg, nil

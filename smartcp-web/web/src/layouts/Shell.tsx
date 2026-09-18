@@ -132,7 +132,7 @@ export function Shell({
           <UserMenu
             name={actor?.name ?? ''}
             email={actor?.email ?? ''}
-            profileHref={actor?.scope === 'client' ? '/panel/profil' : '/admin/profilim'}
+            profileHref={actor?.scope === 'client' ? '/panel/profile' : '/admin/profile'}
             onLogout={logout}
           />
         </div>

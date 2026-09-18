@@ -69,7 +69,7 @@ const BOOLEAN_KEYS = new Set([
 ])
 
 export default function AdminSettings() {
-  const [tab, setTab] = useState('genel')
+  const [tab, setTab] = useState('general')
 
   return (
     <>
@@ -77,24 +77,24 @@ export default function AdminSettings() {
       <Card>
         <Tabs
           tabs={[
-            { id: 'genel', label: 'Sistem ayarları' },
-            { id: 'eposta', label: 'E-posta şablonları' },
+            { id: 'general', label: 'Sistem ayarları' },
+            { id: 'email', label: 'E-posta şablonları' },
             { id: 'bildirim', label: 'Bildirim kuralları' },
-            { id: 'alanlar', label: 'Özel alanlar' },
-            { id: 'personel', label: 'Personel ve roller' },
+            { id: 'fields', label: 'Özel alanlar' },
+            { id: 'staff', label: 'Personel ve roller' },
             { id: 'api', label: 'API anahtarları' },
-            { id: 'vergi', label: 'Para birimi ve vergi' },
+            { id: 'tax', label: 'Para birimi ve vergi' },
           ]}
           active={tab}
           onChange={setTab}
         />
-        {tab === 'genel' && <SystemSettings />}
-        {tab === 'eposta' && <EmailTemplates />}
+        {tab === 'general' && <SystemSettings />}
+        {tab === 'email' && <EmailTemplates />}
         {tab === 'bildirim' && <NotificationRulesPanel />}
-        {tab === 'alanlar' && <CustomFieldsPanel />}
-        {tab === 'personel' && <StaffPanel />}
+        {tab === 'fields' && <CustomFieldsPanel />}
+        {tab === 'staff' && <StaffPanel />}
         {tab === 'api' && <APICredentialsPanel />}
-        {tab === 'vergi' && <CurrencyTaxPanel />}
+        {tab === 'tax' && <CurrencyTaxPanel />}
       </Card>
     </>
   )

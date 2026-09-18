@@ -90,7 +90,7 @@ export default function AdminDashboard() {
         <div className="mb-6 grid gap-3 sm:grid-cols-2">
           {counts.servers_down > 0 && (
             <Link
-              to="/admin/sunucular"
+              to="/admin/servers"
               className="flex items-center gap-3 rounded-xl border border-[var(--danger)]/30 bg-[var(--danger-bg)] px-4 py-3 transition-opacity hover:opacity-90"
             >
               <AlertTriangle className="size-5 shrink-0 text-[var(--danger)]" />
@@ -102,7 +102,7 @@ export default function AdminDashboard() {
           )}
           {counts.overdue_invoices > 0 && (
             <Link
-              to="/admin/faturalar?durum=overdue"
+              to="/admin/invoices?durum=overdue"
               className="flex items-center gap-3 rounded-xl border border-[var(--warning)]/30 bg-[var(--warning-bg)] px-4 py-3 transition-opacity hover:opacity-90"
             >
               <Receipt className="size-5 shrink-0 text-[var(--warning)]" />
@@ -224,7 +224,7 @@ export default function AdminDashboard() {
           <CardHeader
             title="Son siparişler"
             action={
-              <Link to="/admin/siparisler" className="text-sm text-[var(--primary)] hover:underline">
+              <Link to="/admin/orders" className="text-sm text-[var(--primary)] hover:underline">
                 Tümü <ArrowRight className="inline size-3" />
               </Link>
             }
@@ -238,7 +238,7 @@ export default function AdminDashboard() {
               return (
                 <li key={order.id}>
                   <Link
-                    to="/admin/siparisler"
+                    to="/admin/orders"
                     className="flex items-center gap-3 px-5 py-3 hover:bg-[var(--muted)]/50"
                   >
                     <div className="min-w-0 flex-1">
@@ -261,7 +261,7 @@ export default function AdminDashboard() {
           <CardHeader
             title="Bekleyen destek talepleri"
             action={
-              <Link to="/admin/destek" className="text-sm text-[var(--primary)] hover:underline">
+              <Link to="/admin/tickets" className="text-sm text-[var(--primary)] hover:underline">
                 Tümü <ArrowRight className="inline size-3" />
               </Link>
             }
@@ -272,7 +272,7 @@ export default function AdminDashboard() {
               return (
                 <li key={ticket.id}>
                   <Link
-                    to={`/admin/destek/${ticket.id}`}
+                    to={`/admin/tickets/${ticket.id}`}
                     className="flex items-center gap-3 px-5 py-3 hover:bg-[var(--muted)]/50"
                   >
                     <div className="min-w-0 flex-1">
@@ -300,7 +300,7 @@ export default function AdminDashboard() {
             {(data.overdue_invoices ?? []).map((invoice) => (
               <li key={invoice.id}>
                 <Link
-                  to={`/admin/faturalar/${invoice.id}`}
+                  to={`/admin/invoices/${invoice.id}`}
                   className="flex items-center gap-3 px-5 py-3 hover:bg-[var(--muted)]/50"
                 >
                   <div className="min-w-0 flex-1">
@@ -326,7 +326,7 @@ export default function AdminDashboard() {
           <CardHeader
             title="Sunucu durumu"
             action={
-              <Link to="/admin/sunucular" className="text-sm text-[var(--primary)] hover:underline">
+              <Link to="/admin/servers" className="text-sm text-[var(--primary)] hover:underline">
                 Tümü <ArrowRight className="inline size-3" />
               </Link>
             }

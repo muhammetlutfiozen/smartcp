@@ -53,7 +53,7 @@ export default function AdminTransactions() {
       render: (row) =>
         row.invoice_id > 0 ? (
           <Link
-            to={`/admin/faturalar/${row.invoice_id}`}
+            to={`/admin/invoices/${row.invoice_id}`}
             className="text-sm text-[var(--primary)] hover:underline"
             onClick={(event) => event.stopPropagation()}
           >

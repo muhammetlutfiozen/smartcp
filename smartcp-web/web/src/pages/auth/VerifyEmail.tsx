@@ -46,7 +46,7 @@ export function VerifyEmail() {
             <CheckCircle2 className="size-5 text-[var(--success)]" />
             <p className="text-sm font-medium">E-posta adresiniz doğrulandı.</p>
           </div>
-          <Link to="/giris" className="font-medium text-[var(--primary)] hover:underline">
+          <Link to="/login" className="font-medium text-[var(--primary)] hover:underline">
             Giriş yapın →
           </Link>
         </div>
@@ -57,7 +57,7 @@ export function VerifyEmail() {
             <XCircle className="size-5 text-[var(--danger)]" />
             <p className="text-sm">{message}</p>
           </div>
-          <Link to="/giris" className="font-medium text-[var(--primary)] hover:underline">
+          <Link to="/login" className="font-medium text-[var(--primary)] hover:underline">
             ← Giriş ekranına dön
           </Link>
         </div>

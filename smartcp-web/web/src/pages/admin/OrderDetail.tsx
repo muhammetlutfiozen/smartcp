@@ -115,12 +115,12 @@ export default function AdminOrderDetail() {
       <PageHeader
         title={`Sipariş ${order.number}`}
         description={
-          <Link to={`/admin/musteriler/${order.client_id}`} className="hover:underline">
+          <Link to={`/admin/clients/${order.client_id}`} className="hover:underline">
             {clientName || order.client?.email}
           </Link>
         }
         breadcrumb={
-          <Link to="/admin/siparisler" className="hover:underline">
+          <Link to="/admin/orders" className="hover:underline">
             ← Siparişler
           </Link>
         }
@@ -150,7 +150,7 @@ export default function AdminOrderDetail() {
                       <p>{item.description}</p>
                       {item.service_id > 0 && (
                         <Link
-                          to={`/admin/hizmetler/${item.service_id}`}
+                          to={`/admin/services/${item.service_id}`}
                           className="text-xs text-[var(--primary)] hover:underline"
                         >
                           Hizmet #{item.service_id}
@@ -158,7 +158,7 @@ export default function AdminOrderDetail() {
                       )}
                       {item.domain_id > 0 && (
                         <Link
-                          to={`/admin/alan-adlari/${item.domain_id}`}
+                          to={`/admin/domains/${item.domain_id}`}
                           className="text-xs text-[var(--primary)] hover:underline"
                         >
                           Alan adı #{item.domain_id}
@@ -209,7 +209,7 @@ export default function AdminOrderDetail() {
             <CardBody className="space-y-2">
               {order.invoice_id > 0 && (
                 <Link
-                  to={`/admin/faturalar/${order.invoice_id}`}
+                  to={`/admin/invoices/${order.invoice_id}`}
                   className="flex w-full items-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm hover:bg-[var(--muted)]"
                 >
                   <Receipt className="size-4" />

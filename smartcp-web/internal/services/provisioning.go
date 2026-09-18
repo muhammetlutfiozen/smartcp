@@ -274,7 +274,7 @@ func (s *ProvisioningService) Create(ctx context.Context, serviceID uint) error 
 	s.sendWelcome(ctx, svc, result)
 	s.c.Notify.Client(ctx, svc.ClientID, "Hizmetiniz hazır: "+svc.Domain,
 		"Giriş bilgileri e-posta ile gönderildi.", "success",
-		"/panel/hizmetler/"+strconv.FormatUint(uint64(svc.ID), 10))
+		"/panel/services/"+strconv.FormatUint(uint64(svc.ID), 10))
 	s.c.Notify.Dispatch(ctx, EventServiceCreated, modules.Notification{
 		Title:   "Hizmet oluşturuldu: " + svc.Domain,
 		Message: result.Message,
@@ -311,7 +311,7 @@ func (s *ProvisioningService) sendWelcome(ctx context.Context, svc *models.Servi
 		"product_name":     product.Name,
 		"ns1":              svc.NS1,
 		"ns2":              svc.NS2,
-		"panel_url":        s.c.Cfg.App.ClientURL + "/hizmetler/" + strconv.FormatUint(uint64(svc.ID), 10),
+		"panel_url":        s.c.ClientLink("/services/" + strconv.FormatUint(uint64(svc.ID), 10)),
 	})
 }
 
@@ -352,7 +352,7 @@ func (s *ProvisioningService) Suspend(ctx context.Context, serviceID uint, reaso
 		"service_domain": svc.Domain, "suspend_reason": reason,
 	})
 	s.c.Notify.Client(ctx, svc.ClientID, "Hizmetiniz askıya alındı: "+svc.Domain, reason,
-		"error", "/panel/hizmetler/"+strconv.FormatUint(uint64(svc.ID), 10))
+		"error", "/panel/services/"+strconv.FormatUint(uint64(svc.ID), 10))
 	s.c.Notify.Dispatch(ctx, EventServiceSuspended, modules.Notification{
 		Title: "Hizmet askıya alındı: " + svc.Domain, Message: reason,
 		Level: modules.LevelWarning, URL: s.adminServiceURL(svc.ID),
@@ -886,7 +886,7 @@ func (s *ProvisioningService) bumpServerCount(ctx context.Context, serverID *uin
 }
 
 func (s *ProvisioningService) adminServiceURL(id uint) string {
-	return s.c.Cfg.App.URL + "/admin/hizmetler/" + strconv.FormatUint(uint64(id), 10)
+	return s.c.AdminLink("/services/" + strconv.FormatUint(uint64(id), 10))
 }
 
 func flattenJSON(m models.JSONMap) map[string]string {

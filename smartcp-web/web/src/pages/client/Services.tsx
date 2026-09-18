@@ -117,7 +117,7 @@ export default function ClientServices() {
           sort={state.sort}
           onSortChange={state.setSort}
           rowKey={(row) => row.id}
-          onRowClick={(row) => navigate(`/panel/hizmetler/${row.id}`)}
+          onRowClick={(row) => navigate(`/panel/services/${row.id}`)}
           empty={{
             title: 'Hizmet bulunamadı',
             description: 'Filtreleri temizleyin veya mağazadan yeni bir paket alın.',

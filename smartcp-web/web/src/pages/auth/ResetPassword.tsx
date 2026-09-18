@@ -26,7 +26,7 @@ export function ResetPassword() {
     try {
       await api.post('/auth/reset-password', { token, password }, { anonymous: true })
       toast.success('Şifreniz güncellendi', 'Yeni şifrenizle giriş yapabilirsiniz.')
-      navigate('/giris', { replace: true })
+      navigate('/login', { replace: true })
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : 'Şifre güncellenemedi')
       setLoading(false)
@@ -36,7 +36,7 @@ export function ResetPassword() {
   if (!token) {
     return (
       <AuthShell title="Geçersiz bağlantı" description="Sıfırlama bağlantısı eksik veya hatalı.">
-        <Link to="/sifremi-unuttum" className="font-medium text-[var(--primary)] hover:underline">
+        <Link to="/forgot-password" className="font-medium text-[var(--primary)] hover:underline">
           Yeni bağlantı isteyin
         </Link>
       </AuthShell>

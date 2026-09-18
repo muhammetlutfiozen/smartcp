@@ -61,6 +61,7 @@ const AdminAffiliates = lazy(() => import('@/pages/admin/Affiliates'))
 const AdminContent = lazy(() => import('@/pages/admin/Content'))
 const AdminAddons = lazy(() => import('@/pages/admin/Addons'))
 const PanelRedirect = lazy(() => import('@/pages/admin/PanelRedirect'))
+const PaymentReturn = lazy(() => import('@/pages/client/PaymentReturn'))
 const AdminTransactions = lazy(() => import('@/pages/admin/Transactions'))
 const AdminSearch = lazy(() => import('@/pages/admin/Search'))
 const AdminProfile = lazy(() => import('@/pages/admin/Profile'))
@@ -88,7 +89,7 @@ function RequireAuth({ scope, children }: { scope: 'client' | 'admin'; children:
 
   const authorised = scope === 'admin' ? isAdmin : isClient
   if (!actor || !authorised) {
-    const loginPath = scope === 'admin' ? '/admin/giris' : '/giris'
+    const loginPath = scope === 'admin' ? '/admin/login' : '/login'
     return <Navigate to={loginPath} state={{ from: location.pathname }} replace />
   }
   return <>{children}</>
@@ -111,81 +112,82 @@ export function App() {
         <Route path="/" element={<Landing />} />
 
         {/* Public authentication */}
-        <Route path="/giris" element={<RedirectIfAuthed><ClientLogin /></RedirectIfAuthed>} />
-        <Route path="/kayit" element={<RedirectIfAuthed><Register /></RedirectIfAuthed>} />
-        <Route path="/sifremi-unuttum" element={<ForgotPassword />} />
-        <Route path="/sifre-sifirla" element={<ResetPassword />} />
-        <Route path="/dogrula" element={<VerifyEmail />} />
-        <Route path="/admin/giris" element={<RedirectIfAuthed><AdminLogin /></RedirectIfAuthed>} />
+        <Route path="/login" element={<RedirectIfAuthed><ClientLogin /></RedirectIfAuthed>} />
+        <Route path="/register" element={<RedirectIfAuthed><Register /></RedirectIfAuthed>} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/verify" element={<VerifyEmail />} />
+        <Route path="/admin/login" element={<RedirectIfAuthed><AdminLogin /></RedirectIfAuthed>} />
 
         {/* Client area */}
         <Route
-          path="/panel/panel-git/:kind/:id"
+          path="/panel/panel-login/:kind/:id"
           element={<RequireAuth scope="client"><PanelRedirect /></RequireAuth>}
         />
         <Route path="/panel" element={<RequireAuth scope="client"><ClientLayout /></RequireAuth>}>
           <Route index element={<ClientDashboard />} />
-          <Route path="hizmetler" element={<ClientServices />} />
-          <Route path="hizmetler/:id" element={<ClientServiceDetail />} />
-          <Route path="alan-adlari" element={<ClientDomains />} />
-          <Route path="alan-adlari/:id" element={<ClientDomainDetail />} />
-          <Route path="faturalar" element={<ClientInvoices />} />
-          <Route path="faturalar/:id" element={<ClientInvoiceDetail />} />
-          <Route path="destek" element={<ClientTickets />} />
-          <Route path="destek/:id" element={<ClientTicketDetail />} />
-          <Route path="magaza" element={<ClientStore />} />
-          <Route path="magaza/urun/:id" element={<ClientProductConfigure />} />
-          <Route path="sepet" element={<ClientCart />} />
-          <Route path="paketler" element={<ClientBundles />} />
-          <Route path="odeme-gecmisi" element={<ClientBilling />} />
-          <Route path="profil" element={<ClientProfile />} />
-          <Route path="ortaklik" element={<ClientAffiliate />} />
-          <Route path="odeme-yontemleri" element={<ClientPayMethods />} />
-          <Route path="eposta-gecmisi" element={<ClientEmails />} />
-          <Route path="teklifler" element={<ClientQuotes />} />
-          <Route path="bilgi-bankasi" element={<ClientKnowledgebase />} />
-          <Route path="duyurular" element={<ClientAnnouncements />} />
-          <Route path="ag-durumu" element={<ClientNetworkStatus />} />
-          <Route path="indirmeler" element={<ClientDownloads />} />
+          <Route path="services" element={<ClientServices />} />
+          <Route path="services/:id" element={<ClientServiceDetail />} />
+          <Route path="domains" element={<ClientDomains />} />
+          <Route path="domains/:id" element={<ClientDomainDetail />} />
+          <Route path="invoices" element={<ClientInvoices />} />
+          <Route path="invoices/:id" element={<ClientInvoiceDetail />} />
+          <Route path="payment/return" element={<PaymentReturn />} />
+          <Route path="tickets" element={<ClientTickets />} />
+          <Route path="tickets/:id" element={<ClientTicketDetail />} />
+          <Route path="store" element={<ClientStore />} />
+          <Route path="store/product/:id" element={<ClientProductConfigure />} />
+          <Route path="cart" element={<ClientCart />} />
+          <Route path="bundles" element={<ClientBundles />} />
+          <Route path="billing" element={<ClientBilling />} />
+          <Route path="profile" element={<ClientProfile />} />
+          <Route path="affiliate" element={<ClientAffiliate />} />
+          <Route path="payment-methods" element={<ClientPayMethods />} />
+          <Route path="emails" element={<ClientEmails />} />
+          <Route path="quotes" element={<ClientQuotes />} />
+          <Route path="knowledgebase" element={<ClientKnowledgebase />} />
+          <Route path="announcements" element={<ClientAnnouncements />} />
+          <Route path="network-status" element={<ClientNetworkStatus />} />
+          <Route path="downloads" element={<ClientDownloads />} />
         </Route>
 
         {/* Admin area */}
         {/* Opened in a new tab by the "Panele gir" links; no shell around it. */}
         <Route
-          path="/admin/panel-git/:kind/:id"
+          path="/admin/panel-login/:kind/:id"
           element={<RequireAuth scope="admin"><PanelRedirect /></RequireAuth>}
         />
         <Route path="/admin" element={<RequireAuth scope="admin"><AdminLayout /></RequireAuth>}>
           <Route index element={<AdminDashboard />} />
-          <Route path="musteriler" element={<AdminClients />} />
-          <Route path="musteriler/:id" element={<AdminClientDetail />} />
-          <Route path="hizmetler" element={<AdminServices />} />
-          <Route path="hizmetler/:id" element={<AdminServiceDetail />} />
-          <Route path="alan-adlari" element={<AdminDomains />} />
-          <Route path="alan-adlari/:id" element={<AdminDomainDetail />} />
-          <Route path="siparisler" element={<AdminOrders />} />
-          <Route path="siparisler/:id" element={<AdminOrderDetail />} />
-          <Route path="faturalar" element={<AdminInvoices />} />
-          <Route path="faturalar/:id" element={<AdminInvoiceDetail />} />
-          <Route path="destek" element={<AdminTickets />} />
-          <Route path="destek/:id" element={<AdminTicketDetail />} />
-          <Route path="urunler" element={<AdminProducts />} />
-          <Route path="sunucular" element={<AdminServers />} />
-          <Route path="moduller" element={<AdminModules />} />
-          <Route path="eklentiler" element={<AdminAddons />} />
-          <Route path="eklentiler/:slug" element={<AdminAddons />} />
-          <Route path="ayarlar" element={<AdminSettings />} />
-          <Route path="raporlar" element={<AdminReports />} />
-          <Route path="gunlukler" element={<AdminLogs />} />
-          <Route path="otomasyon" element={<AdminAutomation />} />
-          <Route path="ortaklik" element={<AdminAffiliates />} />
-          <Route path="icerik" element={<AdminContent />} />
-          <Route path="islemler" element={<AdminTransactions />} />
-          <Route path="arama" element={<AdminSearch />} />
-          <Route path="profilim" element={<AdminProfile />} />
-          <Route path="araclar" element={<AdminTools />} />
-          <Route path="teklifler" element={<AdminQuotes />} />
-          <Route path="ajanda" element={<AdminAgenda />} />
+          <Route path="clients" element={<AdminClients />} />
+          <Route path="clients/:id" element={<AdminClientDetail />} />
+          <Route path="services" element={<AdminServices />} />
+          <Route path="services/:id" element={<AdminServiceDetail />} />
+          <Route path="domains" element={<AdminDomains />} />
+          <Route path="domains/:id" element={<AdminDomainDetail />} />
+          <Route path="orders" element={<AdminOrders />} />
+          <Route path="orders/:id" element={<AdminOrderDetail />} />
+          <Route path="invoices" element={<AdminInvoices />} />
+          <Route path="invoices/:id" element={<AdminInvoiceDetail />} />
+          <Route path="tickets" element={<AdminTickets />} />
+          <Route path="tickets/:id" element={<AdminTicketDetail />} />
+          <Route path="products" element={<AdminProducts />} />
+          <Route path="servers" element={<AdminServers />} />
+          <Route path="modules" element={<AdminModules />} />
+          <Route path="addons" element={<AdminAddons />} />
+          <Route path="addons/:slug" element={<AdminAddons />} />
+          <Route path="settings" element={<AdminSettings />} />
+          <Route path="reports" element={<AdminReports />} />
+          <Route path="logs" element={<AdminLogs />} />
+          <Route path="automation" element={<AdminAutomation />} />
+          <Route path="affiliates" element={<AdminAffiliates />} />
+          <Route path="content" element={<AdminContent />} />
+          <Route path="transactions" element={<AdminTransactions />} />
+          <Route path="search" element={<AdminSearch />} />
+          <Route path="profile" element={<AdminProfile />} />
+          <Route path="tools" element={<AdminTools />} />
+          <Route path="quotes" element={<AdminQuotes />} />
+          <Route path="calendar" element={<AdminAgenda />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />

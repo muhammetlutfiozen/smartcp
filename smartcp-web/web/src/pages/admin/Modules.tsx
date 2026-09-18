@@ -85,12 +85,12 @@ export default function AdminModules() {
         <Tabs
           tabs={[
             ...KINDS.map((item) => ({ id: item.id, label: item.label })),
-            { id: 'esleme', label: 'WHMCS eşlemesi' },
+            { id: 'mapping', label: 'WHMCS eşlemesi' },
           ]}
           active={kind}
           onChange={setKind}
         />
-        {kind === 'esleme' ? (
+        {kind === 'mapping' ? (
           <WHMCSMapping />
         ) : (
         <CardBody>

@@ -97,7 +97,7 @@ export default function ClientCart() {
     onSuccess: ({ data }) => {
       cart.clear()
       toast.success('Siparişiniz alındı', 'Ödeme adımına yönlendiriliyorsunuz.')
-      navigate(`/panel/faturalar/${data.invoice.id}`)
+      navigate(`/panel/invoices/${data.invoice.id}`)
     },
     onError: (error) =>
       toast.error('Sipariş oluşturulamadı', error instanceof ApiError ? error.message : ''),
@@ -113,7 +113,7 @@ export default function ClientCart() {
             title="Sepetiniz boş"
             description="Mağazadan bir paket veya alan adı ekleyin."
             action={
-              <Button onClick={() => navigate('/panel/magaza')}>Mağazaya git</Button>
+              <Button onClick={() => navigate('/panel/store')}>Mağazaya git</Button>
             }
           />
         </Card>
@@ -130,7 +130,7 @@ export default function ClientCart() {
         title="Sepetim"
         description={`${cart.items.length} kalem`}
         breadcrumb={
-          <Link to="/panel/magaza" className="hover:underline">
+          <Link to="/panel/store" className="hover:underline">
             ← Alışverişe devam et
           </Link>
         }

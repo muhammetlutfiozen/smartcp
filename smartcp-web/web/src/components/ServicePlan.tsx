@@ -83,7 +83,7 @@ export function UpgradePanel({ serviceID, active }: { serviceID: string; active:
       toast.success('Paket değişikliği alındı', 'Ödeme sonrası uygulanacak.')
       queryClient.invalidateQueries({ queryKey: ['client', 'service', serviceID] })
       setChosen(null)
-      if (result?.invoice?.id) navigate(`/panel/faturalar/${result.invoice.id}`)
+      if (result?.invoice?.id) navigate(`/panel/invoices/${result.invoice.id}`)
     },
     onError: (error) =>
       toast.error('Değişiklik yapılamadı', error instanceof ApiError ? error.message : ''),
@@ -214,7 +214,7 @@ export function AddonPanel({ serviceID, active }: { serviceID: string; active: b
     onSuccess: ({ data: result }) => {
       toast.success('Ek hizmet siparişi alındı', 'Ödeme sonrası etkinleşecek.')
       queryClient.invalidateQueries({ queryKey: ['client', 'service', serviceID, 'addons'] })
-      if (result?.invoice?.id) navigate(`/panel/faturalar/${result.invoice.id}`)
+      if (result?.invoice?.id) navigate(`/panel/invoices/${result.invoice.id}`)
     },
     onError: (error) =>
       toast.error('Sipariş oluşturulamadı', error instanceof ApiError ? error.message : ''),

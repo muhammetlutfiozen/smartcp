@@ -51,7 +51,7 @@ export function ClientLogin() {
           <p className="muted-text">
             Hesabınız yok mu?{' '}
             {bootstrap?.registration_open ? (
-              <Link to="/kayit" className="font-medium text-[var(--primary)] hover:underline">
+              <Link to="/register" className="font-medium text-[var(--primary)] hover:underline">
                 Ücretsiz kayıt olun
               </Link>
             ) : (
@@ -109,7 +109,7 @@ export function ClientLogin() {
               />
             </Field>
             <div className="flex justify-end">
-              <Link to="/sifremi-unuttum" className="text-sm text-[var(--primary)] hover:underline">
+              <Link to="/forgot-password" className="text-sm text-[var(--primary)] hover:underline">
                 Şifremi unuttum
               </Link>
             </div>

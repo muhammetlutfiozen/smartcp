@@ -97,7 +97,7 @@ export default function ClientTicketDetail() {
         title={ticket.subject}
         description={`${ticket.number} · ${ticket.department?.name ?? ''}`}
         breadcrumb={
-          <Link to="/panel/destek" className="hover:underline">
+          <Link to="/panel/tickets" className="hover:underline">
             ← Destek Taleplerim
           </Link>
         }

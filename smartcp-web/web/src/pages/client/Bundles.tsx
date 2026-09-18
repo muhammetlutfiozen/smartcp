@@ -70,7 +70,7 @@ export default function ClientBundles() {
     onSuccess: ({ data: result }) => {
       toast.success('Siparişiniz alındı', 'Ödeme adımına yönlendiriliyorsunuz.')
       setOrdering(null)
-      navigate(`/panel/faturalar/${result.invoice.id}`)
+      navigate(`/panel/invoices/${result.invoice.id}`)
     },
     onError: (error) =>
       toast.error('Sipariş oluşturulamadı', error instanceof ApiError ? error.message : ''),

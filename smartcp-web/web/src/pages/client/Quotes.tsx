@@ -68,7 +68,7 @@ export default function ClientQuotes() {
       toast.success('Teklif kabul edildi', 'Faturanız oluşturuldu.')
       queryClient.invalidateQueries({ queryKey: ['client-quotes'] })
       setOpen(null)
-      if (result?.invoice?.id) navigate(`/panel/faturalar/${result.invoice.id}`)
+      if (result?.invoice?.id) navigate(`/panel/invoices/${result.invoice.id}`)
     },
     onError: (error) =>
       toast.error('Teklif kabul edilemedi', error instanceof ApiError ? error.message : ''),

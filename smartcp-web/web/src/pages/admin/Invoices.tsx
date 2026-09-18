@@ -26,7 +26,7 @@ interface Invoice {
 }
 
 export default function AdminInvoices() {
-  const [tab, setTab] = useState('faturalar')
+  const [tab, setTab] = useState('invoices')
 
   return (
     <>
@@ -37,13 +37,13 @@ export default function AdminInvoices() {
       <Card>
         <Tabs
           tabs={[
-            { id: 'faturalar', label: 'Faturalar' },
+            { id: 'invoices', label: 'Faturalar' },
             { id: 'kalemler', label: 'Faturalanabilir kalemler' },
           ]}
           active={tab}
           onChange={setTab}
         />
-        {tab === 'faturalar' ? <InvoiceList /> : <BillableItems />}
+        {tab === 'invoices' ? <InvoiceList /> : <BillableItems />}
       </Card>
     </>
   )
@@ -158,7 +158,7 @@ function InvoiceList() {
           sort={state.sort}
           onSortChange={state.setSort}
           rowKey={(row) => row.id}
-          onRowClick={(row) => navigate(`/admin/faturalar/${row.id}`)}
+          onRowClick={(row) => navigate(`/admin/invoices/${row.id}`)}
           empty={{ title: 'Fatura bulunamadı' }}
           dense
         />

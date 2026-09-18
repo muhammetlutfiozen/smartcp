@@ -141,12 +141,12 @@ func (s *ClientService) Register(ctx context.Context, in RegisterInput) (*models
 	if requireVerify {
 		go s.c.Mail.SendTemplate(context.WithoutCancel(ctx), "client_email_verify", client.ID, map[string]any{
 			"client_name": client.FullName(),
-			"verify_url":  s.c.Cfg.App.ClientURL + "/dogrula?token=" + user.VerifyToken,
+			"verify_url":  s.c.Cfg.App.ClientURL + "/verify?token=" + user.VerifyToken,
 		})
 	} else {
 		go s.c.Mail.SendTemplate(context.WithoutCancel(ctx), "client_welcome", client.ID, map[string]any{
 			"client_name": client.FullName(),
-			"login_url":   s.c.Cfg.App.ClientURL + "/giris",
+			"login_url":   s.c.Cfg.App.ClientURL + "/login",
 		})
 	}
 
@@ -350,7 +350,7 @@ func (s *ClientService) RequestPasswordReset(ctx context.Context, email string) 
 	}
 	go s.c.Mail.SendTemplate(context.WithoutCancel(ctx), "password_reset", clientID, map[string]any{
 		"client_name": user.FullName(),
-		"reset_url":   s.c.Cfg.App.ClientURL + "/sifre-sifirla?token=" + token,
+		"reset_url":   s.c.Cfg.App.ClientURL + "/reset-password?token=" + token,
 		"expires_at":  expires.Format("02.01.2006 15:04"),
 	})
 	return nil

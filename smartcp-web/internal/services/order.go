@@ -528,13 +528,13 @@ func (s *OrderService) Place(ctx context.Context, in PlaceInput) (*PlaceResult, 
 	go s.c.Mail.SendTemplate(context.WithoutCancel(ctx), "order_confirmation", client.ID, map[string]any{
 		"order_number": order.Number,
 		"order_total":  s.c.Pricing.Format(totals.Total, currency),
-		"invoice_link": s.c.Cfg.App.ClientURL + "/faturalar/" + strconv.FormatUint(uint64(invoice.ID), 10),
+		"invoice_link": s.c.ClientLink("/invoices/" + strconv.FormatUint(uint64(invoice.ID), 10)),
 	})
 	s.c.Notify.Dispatch(ctx, EventOrderPlaced, modules.Notification{
 		Title:   "Yeni sipariş: " + order.Number,
 		Message: fmt.Sprintf("%s — %s %s", client.DisplayName(), totals.Total.StringFixed(2), currency.Code),
 		Level:   modules.LevelSuccess,
-		URL:     s.c.Cfg.App.URL + "/admin/siparisler/" + strconv.FormatUint(uint64(order.ID), 10),
+		URL:     s.c.AdminLink("/orders/" + strconv.FormatUint(uint64(order.ID), 10)),
 	})
 
 	// An offline payment (bank transfer, cash) leaves the order waiting for
@@ -546,7 +546,7 @@ func (s *OrderService) Place(ctx context.Context, in PlaceInput) (*PlaceResult, 
 			Message: fmt.Sprintf("%s — %s %s, %s ile ödenecek", client.DisplayName(),
 				totals.Total.StringFixed(2), currency.Code, gw.Meta().DisplayName),
 			Level: modules.LevelWarning,
-			URL:   s.c.Cfg.App.URL + "/admin/siparisler/" + strconv.FormatUint(uint64(order.ID), 10),
+			URL:   s.c.AdminLink("/orders/" + strconv.FormatUint(uint64(order.ID), 10)),
 		})
 	}
 
@@ -919,7 +919,7 @@ func (s *OrderService) Accept(ctx context.Context, orderID uint, autoProvision b
 			Title:   "Elle kurulum bekleyen sipariş: " + order.Number,
 			Message: strings.Join(manual, "\n"),
 			Level:   modules.LevelWarning,
-			URL:     s.c.Cfg.App.URL + "/admin/siparisler/" + strconv.FormatUint(uint64(order.ID), 10),
+			URL:     s.c.AdminLink("/orders/" + strconv.FormatUint(uint64(order.ID), 10)),
 		})
 	}
 

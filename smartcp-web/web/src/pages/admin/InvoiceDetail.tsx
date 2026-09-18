@@ -152,12 +152,12 @@ export default function AdminInvoiceDetail() {
       <PageHeader
         title={`Fatura ${invoice.number}`}
         description={
-          <Link to={`/admin/musteriler/${invoice.client_id}`} className="hover:underline">
+          <Link to={`/admin/clients/${invoice.client_id}`} className="hover:underline">
             {clientName}
           </Link>
         }
         breadcrumb={
-          <Link to="/admin/faturalar" className="hover:underline">
+          <Link to="/admin/invoices" className="hover:underline">
             ← Faturalar
           </Link>
         }

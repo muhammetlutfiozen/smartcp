@@ -131,7 +131,7 @@ export default function ClientDomains() {
           sort={state.sort}
           onSortChange={state.setSort}
           rowKey={(row) => row.id}
-          onRowClick={(row) => navigate(`/panel/alan-adlari/${row.id}`)}
+          onRowClick={(row) => navigate(`/panel/domains/${row.id}`)}
           empty={{ title: 'Alan adı bulunamadı' }}
         />
       </Card>

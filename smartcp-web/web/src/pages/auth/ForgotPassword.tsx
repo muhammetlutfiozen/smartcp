@@ -29,7 +29,7 @@ export function ForgotPassword() {
       title="Şifrenizi mi unuttunuz?"
       description="E-posta adresinizi girin, sıfırlama bağlantısı gönderelim."
       footer={
-        <Link to="/giris" className="font-medium text-[var(--primary)] hover:underline">
+        <Link to="/login" className="font-medium text-[var(--primary)] hover:underline">
           ← Giriş ekranına dön
         </Link>
       }

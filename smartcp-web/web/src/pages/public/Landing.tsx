@@ -173,13 +173,13 @@ export default function Landing() {
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle />
             <Link
-              to="/giris"
+              to="/login"
               className="hidden rounded-lg px-3 py-2 text-sm font-medium hover:bg-[var(--muted)] sm:block"
             >
               Giriş yap
             </Link>
             <Link
-              to="/kayit"
+              to="/register"
               className="hidden rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 sm:block"
             >
               Kayıt ol
@@ -214,13 +214,13 @@ export default function Landing() {
             ))}
             <div className="mt-2 flex gap-2 border-t border-[var(--border)] pt-3">
               <Link
-                to="/giris"
+                to="/login"
                 className="flex-1 rounded-lg border border-[var(--border)] px-3 py-2.5 text-center text-sm font-medium"
               >
                 Giriş yap
               </Link>
               <Link
-                to="/kayit"
+                to="/register"
                 className="flex-1 rounded-lg bg-[var(--primary)] px-3 py-2.5 text-center text-sm font-medium text-white"
               >
                 Kayıt ol
@@ -425,7 +425,7 @@ export default function Landing() {
                           )}
 
                           <Link
-                            to={`/panel/magaza/urun/${plan.id}`}
+                            to={`/panel/store/product/${plan.id}`}
                             className={cn(
                               'mt-6 inline-flex h-11 items-center justify-center rounded-xl px-5 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]',
                               plan.featured
@@ -521,7 +521,7 @@ export default function Landing() {
                 <p className="mx-auto mt-3 max-w-xl text-[var(--muted-fg)]">{copy.cta_text}</p>
               )}
               <Link
-                to="/kayit"
+                to="/register"
                 className="mt-8 inline-flex h-12 items-center gap-2 rounded-xl bg-[var(--accent)] px-6 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
               >
                 {copy.cta_label}
@@ -558,7 +558,7 @@ export default function Landing() {
                 </a>
               </li>
               <li>
-                <Link to="/panel/magaza" className="hover:text-[var(--fg)]">
+                <Link to="/panel/store" className="hover:text-[var(--fg)]">
                   Mağaza
                 </Link>
               </li>
@@ -569,17 +569,17 @@ export default function Landing() {
             <p className="text-sm font-semibold">Destek</p>
             <ul className="mt-3 space-y-2 text-sm text-[var(--muted-fg)]">
               <li>
-                <Link to="/panel/bilgi-bankasi" className="hover:text-[var(--fg)]">
+                <Link to="/panel/knowledgebase" className="hover:text-[var(--fg)]">
                   Bilgi bankası
                 </Link>
               </li>
               <li>
-                <Link to="/panel/ag-durumu" className="hover:text-[var(--fg)]">
+                <Link to="/panel/network-status" className="hover:text-[var(--fg)]">
                   Ağ durumu
                 </Link>
               </li>
               <li>
-                <Link to="/panel/destek" className="hover:text-[var(--fg)]">
+                <Link to="/panel/tickets" className="hover:text-[var(--fg)]">
                   Destek talebi
                 </Link>
               </li>
@@ -676,7 +676,7 @@ function DomainSection({ title, text }: { title?: string; text?: string }) {
                     {money(result.register_price, result.currency)}/yıl
                   </span>
                   <Link
-                    to="/kayit"
+                    to="/register"
                     className="rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-white"
                   >
                     Satın al

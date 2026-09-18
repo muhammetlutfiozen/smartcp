@@ -85,7 +85,7 @@ export default function AdminServiceDetail() {
         title={service.domain || 'Hizmet'}
         description={`${service.product?.name ?? ''} · ${clientName}`}
         breadcrumb={
-          <Link to="/admin/hizmetler" className="hover:underline">
+          <Link to="/admin/services" className="hover:underline">
             ← Hizmetler
           </Link>
         }
@@ -96,7 +96,7 @@ export default function AdminServiceDetail() {
             </Badge>
             {can('services.provision') && service.status === 'active' && (
               <a
-                href={`/admin/panel-git/hizmet/${service.id}`}
+                href={`/admin/panel-login/hizmet/${service.id}`}
                 target="_blank"
                 rel="noopener"
                 className={buttonClass('outline')}

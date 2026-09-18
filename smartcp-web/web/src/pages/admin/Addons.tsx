@@ -64,7 +64,7 @@ export default function AdminAddons() {
             title="Henüz etkin eklenti yok"
             description="Modüller sayfasındaki Eklentiler sekmesinden bir eklentiyi yapılandırıp etkinleştirin; ekranı burada görünür."
             action={
-              <Link to="/admin/moduller">
+              <Link to="/admin/modules">
                 <Button variant="outline">Modüllere git</Button>
               </Link>
             }

@@ -31,7 +31,7 @@ export function Register() {
     try {
       await api.post('/auth/register', { ...form, is_company: isCompany, marketing_opt_in: optIn }, { anonymous: true })
       toast.success('Hesabınız oluşturuldu', 'E-posta adresinize doğrulama bağlantısı gönderildi.')
-      navigate('/giris', { replace: true })
+      navigate('/login', { replace: true })
     } catch (caught) {
       if (caught instanceof ApiError) {
         setErrors(caught.fields)
@@ -50,7 +50,7 @@ export function Register() {
       footer={
         <p className="muted-text">
           Zaten hesabınız var mı?{' '}
-          <Link to="/giris" className="font-medium text-[var(--primary)] hover:underline">
+          <Link to="/login" className="font-medium text-[var(--primary)] hover:underline">
             Giriş yapın
           </Link>
         </p>

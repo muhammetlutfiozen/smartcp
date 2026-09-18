@@ -56,7 +56,7 @@ export default function AdminSearch() {
                 {data!.clients.map((client) => (
                   <li key={client.id}>
                     <Link
-                      to={`/admin/musteriler/${client.id}`}
+                      to={`/admin/clients/${client.id}`}
                       className="flex items-center gap-3 px-5 py-3 hover:bg-[var(--muted)]/50"
                     >
                       <Users className="muted-text size-4" />
@@ -83,7 +83,7 @@ export default function AdminSearch() {
                 {data!.services.map((service) => (
                   <li key={service.id}>
                     <Link
-                      to={`/admin/hizmetler/${service.id}`}
+                      to={`/admin/services/${service.id}`}
                       className="flex items-center gap-3 px-5 py-3 hover:bg-[var(--muted)]/50"
                     >
                       <Server className="muted-text size-4" />
@@ -125,7 +125,7 @@ export default function AdminSearch() {
                 {data!.invoices.map((invoice) => (
                   <li key={invoice.id}>
                     <Link
-                      to={`/admin/faturalar/${invoice.id}`}
+                      to={`/admin/invoices/${invoice.id}`}
                       className="flex items-center gap-3 px-5 py-3 hover:bg-[var(--muted)]/50"
                     >
                       <Receipt className="muted-text size-4" />
@@ -148,7 +148,7 @@ export default function AdminSearch() {
                 {data!.tickets.map((ticket) => (
                   <li key={ticket.id}>
                     <Link
-                      to={`/admin/destek/${ticket.id}`}
+                      to={`/admin/tickets/${ticket.id}`}
                       className="flex items-center gap-3 px-5 py-3 hover:bg-[var(--muted)]/50"
                     >
                       <LifeBuoy className="muted-text size-4" />

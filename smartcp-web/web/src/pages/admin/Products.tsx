@@ -36,7 +36,7 @@ interface Group {
 }
 
 export default function AdminProducts() {
-  const [tab, setTab] = useState('urunler')
+  const [tab, setTab] = useState('products')
 
   return (
     <>
@@ -47,21 +47,21 @@ export default function AdminProducts() {
       <Card>
         <Tabs
           tabs={[
-            { id: 'urunler', label: 'Ürünler' },
-            { id: 'gruplar', label: 'Ürün grupları' },
-            { id: 'secenekler', label: 'Yapılandırılabilir seçenekler' },
+            { id: 'products', label: 'Ürünler' },
+            { id: 'groups', label: 'Ürün grupları' },
+            { id: 'options', label: 'Yapılandırılabilir seçenekler' },
             { id: 'ekler', label: 'Ek hizmetler' },
-            { id: 'promosyon', label: 'Promosyonlar' },
+            { id: 'promotions', label: 'Promosyonlar' },
             { id: 'alanadi', label: 'Alan adı uzantıları' },
           ]}
           active={tab}
           onChange={setTab}
         />
-        {tab === 'urunler' && <ProductList />}
-        {tab === 'gruplar' && <GroupList />}
-        {tab === 'secenekler' && <ConfigOptionsPanel />}
+        {tab === 'products' && <ProductList />}
+        {tab === 'groups' && <GroupList />}
+        {tab === 'options' && <ConfigOptionsPanel />}
         {tab === 'ekler' && <AddonsPanel />}
-        {tab === 'promosyon' && <PromotionsPanel />}
+        {tab === 'promotions' && <PromotionsPanel />}
         {tab === 'alanadi' && <TLDsPanel />}
       </Card>
     </>

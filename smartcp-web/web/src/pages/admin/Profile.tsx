@@ -67,14 +67,14 @@ export default function AdminProfile() {
         <Tabs
           tabs={[
             { id: 'profil', label: 'Profil' },
-            { id: 'guvenlik', label: 'Güvenlik' },
+            { id: 'security', label: 'Güvenlik' },
             { id: 'oturumlar', label: 'Oturumlar' },
           ]}
           active={tab}
           onChange={setTab}
         />
         {tab === 'profil' && <ProfileForm />}
-        {tab === 'guvenlik' && <SecurityPanel />}
+        {tab === 'security' && <SecurityPanel />}
         {tab === 'oturumlar' && <SessionsPanel />}
       </Card>
     </>

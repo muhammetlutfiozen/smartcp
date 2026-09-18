@@ -263,7 +263,7 @@ func (h *Handler) SendInvoiceEmail(w http.ResponseWriter, r *http.Request) {
 	h.svc.Mail.SendTemplate(r.Context(), template, invoice.ClientID, map[string]any{
 		"invoice_number": invoice.Number,
 		"invoice_total":  invoice.Total.StringFixed(2),
-		"invoice_link":   h.cfg.App.ClientURL + "/faturalar/" + uintText(invoice.ID),
+		"invoice_link":   h.svc.ClientLink("/invoices/" + uintText(invoice.ID)),
 	})
 	httpx.Message(w, "Fatura e-postası gönderildi")
 }

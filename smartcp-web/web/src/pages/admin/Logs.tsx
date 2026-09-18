@@ -47,14 +47,14 @@ export default function AdminLogs() {
           tabs={[
             { id: 'islem', label: 'İşlem günlüğü' },
             { id: 'modul', label: 'Modül çağrıları' },
-            { id: 'eposta', label: 'E-posta' },
+            { id: 'email', label: 'E-posta' },
           ]}
           active={tab}
           onChange={setTab}
         />
         {tab === 'islem' && <ActivityLog />}
         {tab === 'modul' && <ModuleLog />}
-        {tab === 'eposta' && <EmailLog />}
+        {tab === 'email' && <EmailLog />}
       </Card>
     </>
   )

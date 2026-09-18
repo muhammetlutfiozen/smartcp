@@ -115,7 +115,7 @@ export default function ClientInvoices() {
           sort={state.sort}
           onSortChange={state.setSort}
           rowKey={(row) => row.id}
-          onRowClick={(row) => navigate(`/panel/faturalar/${row.id}`)}
+          onRowClick={(row) => navigate(`/panel/invoices/${row.id}`)}
           empty={{ title: 'Fatura bulunamadı' }}
         />
       </Card>

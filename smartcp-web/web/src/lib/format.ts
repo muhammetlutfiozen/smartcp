@@ -1,16 +1,16 @@
-/** Locale-aware formatting helpers, all defaulting to Turkish conventions. */
+/** Locale-aware formatting helpers. The locale follows the UI language. */
 
-const LOCALE = 'tr-TR'
+import { intlLocale } from '@/i18n'
 
 const currencyFormatters = new Map<string, Intl.NumberFormat>()
 
 function formatter(currency: string): Intl.NumberFormat {
-  const key = currency || 'TRY'
+  const key = intlLocale() + ':' + (currency || 'TRY')
   let existing = currencyFormatters.get(key)
   if (!existing) {
-    existing = new Intl.NumberFormat(LOCALE, {
+    existing = new Intl.NumberFormat(intlLocale(), {
       style: 'currency',
-      currency: key,
+      currency: currency || 'TRY',
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })
@@ -33,27 +33,27 @@ export function money(value: string | number | null | undefined, currency = 'TRY
 
 /** number renders an integer with thousands separators. */
 export function number(value: number | null | undefined): string {
-  return new Intl.NumberFormat(LOCALE).format(value ?? 0)
+  return new Intl.NumberFormat(intlLocale()).format(value ?? 0)
 }
 
 /** percent renders a ratio already expressed in percentage points. */
 export function percent(value: number | null | undefined, digits = 1): string {
-  return `%${(value ?? 0).toFixed(digits)}`
+  const text = (value ?? 0).toFixed(digits)
+  return intlLocale() === 'tr-TR' ? `%${text}` : `${text}%`
 }
 
-const dateFormat = new Intl.DateTimeFormat(LOCALE, {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-})
+// Built per call rather than once: the locale can change while the app runs.
+const dateFormat = () =>
+  new Intl.DateTimeFormat(intlLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })
 
-const dateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-})
+const dateTimeFormat = () =>
+  new Intl.DateTimeFormat(intlLocale(), {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
 
 function toDate(value: string | Date | null | undefined): Date | null {
   if (!value) return null
@@ -66,12 +66,12 @@ function toDate(value: string | Date | null | undefined): Date | null {
 
 export function date(value: string | Date | null | undefined, fallback = '—'): string {
   const parsed = toDate(value)
-  return parsed ? dateFormat.format(parsed) : fallback
+  return parsed ? dateFormat().format(parsed) : fallback
 }
 
 export function dateTime(value: string | Date | null | undefined, fallback = '—'): string {
   const parsed = toDate(value)
-  return parsed ? dateTimeFormat.format(parsed) : fallback
+  return parsed ? dateTimeFormat().format(parsed) : fallback
 }
 
 /** relative renders a human "3 gün önce" style distance. */
@@ -79,7 +79,7 @@ export function relative(value: string | Date | null | undefined): string {
   const parsed = toDate(value)
   if (!parsed) return '—'
 
-  const rtf = new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto' })
+  const rtf = new Intl.RelativeTimeFormat(intlLocale(), { numeric: 'auto' })
   const diffMs = parsed.getTime() - Date.now()
   const units: [Intl.RelativeTimeFormatUnit, number][] = [
     ['year', 1000 * 60 * 60 * 24 * 365],
@@ -120,6 +120,6 @@ export function usageRatio(used?: number, limit?: number): number | null {
 export function initials(name: string | null | undefined): string {
   const parts = (name ?? '').trim().split(/\s+/).filter(Boolean)
   if (parts.length === 0) return '?'
-  if (parts.length === 1) return parts[0].slice(0, 2).toLocaleUpperCase(LOCALE)
-  return (parts[0][0] + parts[parts.length - 1][0]).toLocaleUpperCase(LOCALE)
+  if (parts.length === 1) return parts[0].slice(0, 2).toLocaleUpperCase(intlLocale())
+  return (parts[0][0] + parts[parts.length - 1][0]).toLocaleUpperCase(intlLocale())
 }

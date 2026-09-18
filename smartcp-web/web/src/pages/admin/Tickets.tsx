@@ -36,7 +36,7 @@ export default function AdminTickets() {
         <Tabs
           tabs={[
             { id: 'talepler', label: 'Talepler' },
-            { id: 'departman', label: 'Departmanlar' },
+            { id: 'departments', label: 'Departmanlar' },
             { id: 'yanit', label: 'Hazır yanıtlar' },
             { id: 'yukseltme', label: 'Yükseltme kuralları' },
           ]}
@@ -44,7 +44,7 @@ export default function AdminTickets() {
           onChange={setTab}
         />
         {tab === 'talepler' && <TicketList />}
-        {tab === 'departman' && <DepartmentsPanel />}
+        {tab === 'departments' && <DepartmentsPanel />}
         {tab === 'yanit' && <RepliesPanel />}
         {tab === 'yukseltme' && <EscalationPanel />}
       </Card>
@@ -191,7 +191,7 @@ function TicketList() {
           sort={state.sort}
           onSortChange={state.setSort}
           rowKey={(row) => row.id}
-          onRowClick={(row) => navigate(`/admin/destek/${row.id}`)}
+          onRowClick={(row) => navigate(`/admin/tickets/${row.id}`)}
           empty={{ title: 'Destek talebi bulunamadı' }}
           dense
         />

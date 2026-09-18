@@ -62,7 +62,7 @@ export default function ClientStore() {
         description="Paketlerimizi inceleyin ve alan adınızı bulun."
         actions={
           <Link
-            to="/panel/sepet"
+            to="/panel/cart"
             className={cn(
               'inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]',
@@ -182,7 +182,7 @@ function PlanCard({ product, cycle }: { product: CatalogueProduct; cycle: string
         <Button
           className="w-full justify-center"
           variant={product.featured ? 'accent' : 'primary'}
-          onClick={() => navigate(`/panel/magaza/urun/${product.id}`)}
+          onClick={() => navigate(`/panel/store/product/${product.id}`)}
         >
           <ShoppingCart className="size-4" />
           Yapılandır ve seç

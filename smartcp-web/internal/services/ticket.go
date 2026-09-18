@@ -112,7 +112,7 @@ func (s *TicketService) Open(ctx context.Context, in OpenInput) (*models.Ticket,
 			"ticket_number":  ticket.Number,
 			"ticket_subject": ticket.Subject,
 			"ticket_message": ticket.Message,
-			"ticket_link":    s.c.Cfg.App.ClientURL + "/destek/" + strconv.FormatUint(uint64(ticket.ID), 10),
+			"ticket_link":    s.c.ClientLink("/tickets/" + strconv.FormatUint(uint64(ticket.ID), 10)),
 			"department":     dept.Name,
 			"to":             firstNonEmpty(in.Email, ""),
 		})
@@ -121,7 +121,7 @@ func (s *TicketService) Open(ctx context.Context, in OpenInput) (*models.Ticket,
 		Title:   "Yeni destek talebi: " + ticket.Subject,
 		Message: truncateText(ticket.Message, 300),
 		Level:   priorityLevel(priority),
-		URL:     s.c.Cfg.App.URL + "/admin/destek/" + strconv.FormatUint(uint64(ticket.ID), 10),
+		URL:     s.c.AdminLink("/tickets/" + strconv.FormatUint(uint64(ticket.ID), 10)),
 		Attributes: map[string]string{
 			"Departman": dept.Name, "Öncelik": string(priority), "Numara": ticket.Number,
 		},
@@ -220,7 +220,7 @@ func (s *TicketService) Reply(ctx context.Context, in ReplyInput, fromStaff bool
 			"ticket_number":  ticket.Number,
 			"ticket_subject": ticket.Subject,
 			"ticket_message": in.Message,
-			"ticket_link":    s.c.Cfg.App.ClientURL + "/destek/" + strconv.FormatUint(uint64(ticket.ID), 10),
+			"ticket_link":    s.c.ClientLink("/tickets/" + strconv.FormatUint(uint64(ticket.ID), 10)),
 			"to":             ticket.Email,
 		})
 		if !fromStaff {
@@ -228,14 +228,14 @@ func (s *TicketService) Reply(ctx context.Context, in ReplyInput, fromStaff bool
 				Title:   "Talebe yanıt geldi: " + ticket.Number,
 				Message: truncateText(in.Message, 300),
 				Level:   modules.LevelInfo,
-				URL:     s.c.Cfg.App.URL + "/admin/destek/" + strconv.FormatUint(uint64(ticket.ID), 10),
+				URL:     s.c.AdminLink("/tickets/" + strconv.FormatUint(uint64(ticket.ID), 10)),
 			})
 		} else if clientID > 0 {
 			// The customer's bell is how they learn of an answer without
 			// opening their mail.
 			s.c.Notify.Client(ctx, clientID, "Talebinize yanıt verildi: "+ticket.Number,
 				truncateText(in.Message, 200), "info",
-				"/panel/destek/"+strconv.FormatUint(uint64(ticket.ID), 10))
+				"/panel/tickets/"+strconv.FormatUint(uint64(ticket.ID), 10))
 		}
 	}
 
@@ -508,7 +508,7 @@ func (s *TicketService) Escalate(ctx context.Context) (int, error) {
 				Title:   "Talep yükseltildi: " + ticket.Number,
 				Message: rule.Name,
 				Level:   modules.LevelWarning,
-				URL:     s.c.Cfg.App.URL + "/admin/destek/" + strconv.FormatUint(uint64(ticket.ID), 10),
+				URL:     s.c.AdminLink("/tickets/" + strconv.FormatUint(uint64(ticket.ID), 10)),
 			})
 		}
 	}

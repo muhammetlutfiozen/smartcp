@@ -121,7 +121,7 @@ export default function AdminOrders() {
           sort={state.sort}
           onSortChange={state.setSort}
           rowKey={(row) => row.id}
-          onRowClick={(row) => navigate(`/admin/siparisler/${row.id}`)}
+          onRowClick={(row) => navigate(`/admin/orders/${row.id}`)}
           empty={{ title: 'Sipariş bulunamadı' }}
         />
       </Card>

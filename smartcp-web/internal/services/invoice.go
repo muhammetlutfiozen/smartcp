@@ -164,7 +164,7 @@ func (s *InvoiceService) Create(ctx context.Context, in CreateInput) (*models.In
 		s.c.Notify.Client(ctx, client.ID, "Yeni fatura: "+invoice.Number,
 			fmt.Sprintf("%s %s, son ödeme %s", invoice.Total.StringFixed(2), invoice.Currency,
 				invoice.DueDate.Format("02.01.2006")),
-			"info", "/panel/faturalar/"+strconv.FormatUint(uint64(invoice.ID), 10))
+			"info", "/panel/invoices/"+strconv.FormatUint(uint64(invoice.ID), 10))
 	}
 	if in.SendEmail && invoice.Status == models.InvoiceUnpaid {
 		go s.c.Mail.SendTemplate(context.WithoutCancel(ctx), "invoice_created", client.ID,
@@ -402,7 +402,7 @@ func (s *InvoiceService) onPaid(ctx context.Context, invoice *models.Invoice) er
 		Title:   "Fatura ödendi: " + invoice.Number,
 		Message: fmt.Sprintf("%s tarafından %s %s ödendi.", client.DisplayName(), invoice.Total.StringFixed(2), invoice.Currency),
 		Level:   modules.LevelSuccess,
-		URL:     s.c.Cfg.App.URL + "/admin/faturalar/" + strconv.FormatUint(uint64(invoice.ID), 10),
+		URL:     s.c.AdminLink("/invoices/" + strconv.FormatUint(uint64(invoice.ID), 10)),
 		Attributes: map[string]string{
 			"Fatura": invoice.Number, "Müşteri": client.DisplayName(),
 			"Tutar": invoice.Total.StringFixed(2) + " " + invoice.Currency,
@@ -704,7 +704,7 @@ func (s *InvoiceService) templateVars(ctx context.Context, invoice *models.Invoi
 		"invoice_total":    s.c.Pricing.Format(invoice.Total, currency),
 		"invoice_balance":  s.c.Pricing.Format(invoice.Balance(), currency),
 		"invoice_status":   string(invoice.Status),
-		"invoice_link":     s.c.Cfg.App.ClientURL + "/faturalar/" + strconv.FormatUint(uint64(invoice.ID), 10),
+		"invoice_link":     s.c.ClientLink("/invoices/" + strconv.FormatUint(uint64(invoice.ID), 10)),
 		"client_name":      client.DisplayName(),
 	}
 }

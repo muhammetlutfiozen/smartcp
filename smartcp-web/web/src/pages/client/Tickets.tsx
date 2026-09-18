@@ -134,7 +134,7 @@ export default function ClientTickets() {
           sort={state.sort}
           onSortChange={state.setSort}
           rowKey={(row) => row.id}
-          onRowClick={(row) => navigate(`/panel/destek/${row.id}`)}
+          onRowClick={(row) => navigate(`/panel/tickets/${row.id}`)}
           empty={{
             title: 'Destek talebiniz yok',
             description: 'Bir sorunuz olduğunda yeni talep açabilirsiniz.',
@@ -181,7 +181,7 @@ function NewTicketModal({ open, onClose }: { open: boolean; onClose: () => void 
       void queryClient.invalidateQueries({ queryKey: ['client-tickets'] })
       setAttachments([])
       onClose()
-      navigate(`/panel/destek/${data.id}`)
+      navigate(`/panel/tickets/${data.id}`)
     },
     onError: (error) =>
       toast.error('Talep oluşturulamadı', error instanceof ApiError ? error.message : ''),

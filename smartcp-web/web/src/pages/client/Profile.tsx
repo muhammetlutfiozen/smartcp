@@ -40,15 +40,15 @@ export default function ClientProfile() {
         <Tabs
           tabs={[
             { id: 'bilgiler', label: 'Hesap bilgileri' },
-            { id: 'kisiler', label: 'İletişim kişileri' },
-            { id: 'guvenlik', label: 'Güvenlik' },
+            { id: 'contacts', label: 'İletişim kişileri' },
+            { id: 'security', label: 'Güvenlik' },
           ]}
           active={tab}
           onChange={setTab}
         />
         {tab === 'bilgiler' && <ProfileForm />}
-        {tab === 'kisiler' && <ContactsPanel />}
-        {tab === 'guvenlik' && <SecurityPanel />}
+        {tab === 'contacts' && <ContactsPanel />}
+        {tab === 'security' && <SecurityPanel />}
       </Card>
     </>
   )

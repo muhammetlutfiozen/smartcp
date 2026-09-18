@@ -157,7 +157,7 @@ export default function AdminTicketDetail() {
         title={ticket.subject}
         description={`${ticket.number} · ${ticket.department?.name ?? ''}`}
         breadcrumb={
-          <Link to="/admin/destek" className="hover:underline">
+          <Link to="/admin/tickets" className="hover:underline">
             ← Destek
           </Link>
         }
@@ -307,7 +307,7 @@ export default function AdminTicketDetail() {
             <CardBody className="space-y-4">
               {ticket.client_id && (
                 <Link
-                  to={`/admin/musteriler/${ticket.client_id}`}
+                  to={`/admin/clients/${ticket.client_id}`}
                   className="flex items-center gap-2 text-sm text-[var(--primary)] hover:underline"
                 >
                   <User className="size-4" />

@@ -36,7 +36,7 @@ interface ModuleMeta {
 }
 
 export default function AdminServers() {
-  const [tab, setTab] = useState('sunucular')
+  const [tab, setTab] = useState('servers')
 
   return (
     <>
@@ -44,18 +44,18 @@ export default function AdminServers() {
         title="Sunucular"
         description="Hizmetlerin sağlandığı sunucular, panel bağlantıları ve yük dağıtım grupları."
       />
-      <Card className={tab === 'sunucular' ? 'mb-6' : undefined}>
+      <Card className={tab === 'servers' ? 'mb-6' : undefined}>
         <Tabs
           tabs={[
-            { id: 'sunucular', label: 'Sunucular' },
-            { id: 'gruplar', label: 'Sunucu grupları' },
+            { id: 'servers', label: 'Sunucular' },
+            { id: 'groups', label: 'Sunucu grupları' },
           ]}
           active={tab}
           onChange={setTab}
         />
-        {tab === 'gruplar' && <ServerGroupsPanel />}
+        {tab === 'groups' && <ServerGroupsPanel />}
       </Card>
-      {tab === 'sunucular' && <ServerList />}
+      {tab === 'servers' && <ServerList />}
     </>
   )
 }
@@ -166,7 +166,7 @@ function ServerList() {
                       while a scripted open after the request round-trip is
                       exactly what pop-up blockers stop. */}
                   <a
-                    href={`/admin/panel-git/sunucu/${server.id}`}
+                    href={`/admin/panel-login/sunucu/${server.id}`}
                     target="_blank"
                     rel="noopener"
                     className={buttonClass('outline', 'sm', 'flex-1 justify-center')}

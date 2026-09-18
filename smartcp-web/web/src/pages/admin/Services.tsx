@@ -25,7 +25,7 @@ interface Service {
 }
 
 export default function AdminServices() {
-  const [tab, setTab] = useState('hizmetler')
+  const [tab, setTab] = useState('services')
   const queue = useQuery({
     queryKey: ['admin', 'module-queue'],
     queryFn: () => fetchData<QueueEntry[]>('/admin/module-queue', { per_page: 100 }),
@@ -49,14 +49,14 @@ export default function AdminServices() {
       <Card>
         <Tabs
           tabs={[
-            { id: 'hizmetler', label: 'Hizmetler' },
+            { id: 'services', label: 'Hizmetler' },
             { id: 'iptaller', label: 'İptal talepleri', badge: pendingCancellations },
             { id: 'kuyruk', label: 'Modül kuyruğu', badge: openQueue },
           ]}
           active={tab}
           onChange={setTab}
         />
-        {tab === 'hizmetler' && <ServiceList />}
+        {tab === 'services' && <ServiceList />}
         {tab === 'iptaller' && <CancellationList />}
         {tab === 'kuyruk' && <ModuleQueueList />}
       </Card>
@@ -174,7 +174,7 @@ function ServiceList() {
           sort={state.sort}
           onSortChange={state.setSort}
           rowKey={(row) => row.id}
-          onRowClick={(row) => navigate(`/admin/hizmetler/${row.id}`)}
+          onRowClick={(row) => navigate(`/admin/services/${row.id}`)}
           empty={{ title: 'Hizmet bulunamadı' }}
           dense
         />
@@ -228,7 +228,7 @@ function CancellationList() {
       header: 'Hizmet',
       render: (row) => (
         <Link
-          to={`/admin/hizmetler/${row.service_id}`}
+          to={`/admin/services/${row.service_id}`}
           className="font-mono text-sm hover:underline"
           onClick={(event) => event.stopPropagation()}
         >

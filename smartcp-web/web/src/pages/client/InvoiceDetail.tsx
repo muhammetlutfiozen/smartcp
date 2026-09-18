@@ -106,7 +106,7 @@ export default function ClientInvoiceDetail() {
       <PageHeader
         title={`Fatura ${invoice.number}`}
         breadcrumb={
-          <Link to="/panel/faturalar" className="hover:underline">
+          <Link to="/panel/invoices" className="hover:underline">
             ← Faturalarım
           </Link>
         }

@@ -39,37 +39,37 @@ export function ClientLayout() {
     {
       items: [
         { to: '/panel', label: 'Genel Bakış', icon: <LayoutDashboard className="size-4" />, end: true },
-        { to: '/panel/hizmetler', label: 'Hizmetlerim', icon: <Server className="size-4" /> },
-        { to: '/panel/alan-adlari', label: 'Alan Adlarım', icon: <Globe className="size-4" /> },
+        { to: '/panel/services', label: 'Hizmetlerim', icon: <Server className="size-4" /> },
+        { to: '/panel/domains', label: 'Alan Adlarım', icon: <Globe className="size-4" /> },
       ],
     },
     {
       title: 'Finans',
       items: [
-        { to: '/panel/faturalar', label: 'Faturalarım', icon: <Receipt className="size-4" />, badge: summary?.unpaid_invoices },
-        { to: '/panel/teklifler', label: 'Tekliflerim', icon: <FileText className="size-4" /> },
-        { to: '/panel/odeme-gecmisi', label: 'Ödeme Geçmişi', icon: <Wallet className="size-4" /> },
-        { to: '/panel/odeme-yontemleri', label: 'Ödeme Yöntemleri', icon: <CreditCard className="size-4" /> },
-        { to: '/panel/ortaklik', label: 'Ortaklık Programı', icon: <Handshake className="size-4" /> },
+        { to: '/panel/invoices', label: 'Faturalarım', icon: <Receipt className="size-4" />, badge: summary?.unpaid_invoices },
+        { to: '/panel/quotes', label: 'Tekliflerim', icon: <FileText className="size-4" /> },
+        { to: '/panel/billing', label: 'Ödeme Geçmişi', icon: <Wallet className="size-4" /> },
+        { to: '/panel/payment-methods', label: 'Ödeme Yöntemleri', icon: <CreditCard className="size-4" /> },
+        { to: '/panel/affiliate', label: 'Ortaklık Programı', icon: <Handshake className="size-4" /> },
       ],
     },
     {
       title: 'Destek',
       items: [
-        { to: '/panel/destek', label: 'Destek Taleplerim', icon: <LifeBuoy className="size-4" />, badge: summary?.open_tickets },
-        { to: '/panel/bilgi-bankasi', label: 'Bilgi Bankası', icon: <BookOpen className="size-4" /> },
-        { to: '/panel/duyurular', label: 'Duyurular', icon: <Megaphone className="size-4" /> },
-        { to: '/panel/ag-durumu', label: 'Ağ Durumu', icon: <Activity className="size-4" /> },
-        { to: '/panel/indirmeler', label: 'İndirmeler', icon: <FileDown className="size-4" /> },
-        { to: '/panel/eposta-gecmisi', label: 'E-posta Geçmişi', icon: <Mail className="size-4" /> },
+        { to: '/panel/tickets', label: 'Destek Taleplerim', icon: <LifeBuoy className="size-4" />, badge: summary?.open_tickets },
+        { to: '/panel/knowledgebase', label: 'Bilgi Bankası', icon: <BookOpen className="size-4" /> },
+        { to: '/panel/announcements', label: 'Duyurular', icon: <Megaphone className="size-4" /> },
+        { to: '/panel/network-status', label: 'Ağ Durumu', icon: <Activity className="size-4" /> },
+        { to: '/panel/downloads', label: 'İndirmeler', icon: <FileDown className="size-4" /> },
+        { to: '/panel/emails', label: 'E-posta Geçmişi', icon: <Mail className="size-4" /> },
       ],
     },
     {
       title: 'Hesap',
       items: [
-        { to: '/panel/magaza', label: 'Yeni Sipariş', icon: <ShoppingBag className="size-4" /> },
-        { to: '/panel/paketler', label: 'Paket Teklifleri', icon: <Package className="size-4" /> },
-        { to: '/panel/profil', label: 'Hesap Ayarları', icon: <User className="size-4" /> },
+        { to: '/panel/store', label: 'Yeni Sipariş', icon: <ShoppingBag className="size-4" /> },
+        { to: '/panel/bundles', label: 'Paket Teklifleri', icon: <Package className="size-4" /> },
+        { to: '/panel/profile', label: 'Hesap Ayarları', icon: <User className="size-4" /> },
       ],
     },
   ]
@@ -113,7 +113,7 @@ function CartLink() {
 
   return (
     <Link
-      to="/panel/sepet"
+      to="/panel/cart"
       className="relative flex size-9 items-center justify-center rounded-lg transition-colors hover:bg-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
       aria-label={`Sepet — ${count} kalem`}
     >

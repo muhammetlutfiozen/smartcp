@@ -39,12 +39,12 @@ export default function AdminAutomation() {
         <Tabs
           tabs={[
             { id: 'gorevler', label: 'Görevler' },
-            { id: 'gecmis', label: 'Çalışma geçmişi' },
+            { id: 'history', label: 'Çalışma geçmişi' },
           ]}
           active={tab}
           onChange={setTab}
         />
-        {tab === 'gecmis' && <RunHistory />}
+        {tab === 'history' && <RunHistory />}
       </Card>
       {tab === 'gorevler' && <TaskGrid />}
     </>

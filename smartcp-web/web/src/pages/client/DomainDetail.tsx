@@ -42,7 +42,7 @@ export default function ClientDomainDetail() {
   const { id } = useParams()
   const toast = useToast()
   const queryClient = useQueryClient()
-  const [tab, setTab] = useState('genel')
+  const [tab, setTab] = useState('general')
 
   const { data, isLoading } = useQuery({
     queryKey: ['client', 'domain', id],
@@ -63,12 +63,12 @@ export default function ClientDomainDetail() {
   const can = (capability: string) => (capabilities ?? []).includes(capability)
 
   const tabs = [
-    { id: 'genel', label: 'Genel' },
+    { id: 'general', label: 'Genel' },
     ...(can('nameservers') ? [{ id: 'ns', label: 'İsim sunucuları' }] : []),
     ...(can('dns') ? [{ id: 'dns', label: 'DNS kayıtları' }] : []),
-    ...(can('contacts') ? [{ id: 'iletisim', label: 'WHOIS iletişim' }] : []),
-    ...(can('email_forwarding') ? [{ id: 'eposta', label: 'E-posta yönlendirme' }] : []),
-    ...(can('child_nameservers') ? [{ id: 'altns', label: 'Özel isim sunucuları' }] : []),
+    ...(can('contacts') ? [{ id: 'contact', label: 'WHOIS iletişim' }] : []),
+    ...(can('email_forwarding') ? [{ id: 'email', label: 'E-posta yönlendirme' }] : []),
+    ...(can('child_nameservers') ? [{ id: 'child-ns', label: 'Özel isim sunucuları' }] : []),
   ]
 
   return (
@@ -76,7 +76,7 @@ export default function ClientDomainDetail() {
       <PageHeader
         title={domain.domain}
         breadcrumb={
-          <Link to="/panel/alan-adlari" className="hover:underline">
+          <Link to="/panel/domains" className="hover:underline">
             ← Alan Adlarım
           </Link>
         }
@@ -90,7 +90,7 @@ export default function ClientDomainDetail() {
       <Card>
         <Tabs tabs={tabs} active={tab} onChange={setTab} />
 
-        {tab === 'genel' && (
+        {tab === 'general' && (
           <CardBody className="space-y-6">
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
               <Detail label="Kayıt tarihi" value={date(domain.reg_date)} />
@@ -111,13 +111,13 @@ export default function ClientDomainDetail() {
 
         {tab === 'ns' && <NameserverPanel domainId={domain.id} initial={domain.nameservers ?? []} />}
         {tab === 'dns' && <DNSPanel domainId={domain.id} />}
-        {tab === 'iletisim' && (
+        {tab === 'contact' && (
           <CardBody>
             <WhoisContacts domainID={String(domain.id)} />
           </CardBody>
         )}
-        {tab === 'eposta' && <EmailForwardPanel domainId={domain.id} domainName={domain.domain} />}
-        {tab === 'altns' && <ChildNameserverPanel domainId={domain.id} domainName={domain.domain} />}
+        {tab === 'email' && <EmailForwardPanel domainId={domain.id} domainName={domain.domain} />}
+        {tab === 'child-ns' && <ChildNameserverPanel domainId={domain.id} domainName={domain.domain} />}
       </Card>
     </>
   )
