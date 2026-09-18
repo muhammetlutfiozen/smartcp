@@ -1,9 +1,11 @@
 package services
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -156,11 +158,30 @@ func (s *PaymentService) HandleWebhook(ctx context.Context, gatewayName string, 
 		return "", http.StatusNotImplemented, httpx.BadRequest("Bu ödeme yöntemi bildirim desteklemiyor")
 	}
 
+	// The raw body is kept for the gateway log before the module consumes it:
+	// when a payment goes missing, what actually arrived is the first thing an
+	// operator needs to see.
+	raw, _ := io.ReadAll(io.LimitReader(r.Body, 256<<10))
+	r.Body = io.NopCloser(bytes.NewReader(raw))
+	entry := models.GatewayLog{
+		Gateway: gatewayName, Payload: string(raw), ReceivedAt: time.Now(),
+		IPAddress: httpx.ClientIP(r, s.c.Cfg.HTTP.TrustedProxies),
+	}
+
 	result, err := handler.HandleWebhook(ctx, cfg, r)
 	if err != nil {
 		s.c.Log.Warn("ödeme bildirimi reddedildi", "gateway", gatewayName, "error", err.Error())
+		entry.Status, entry.Message = "failed", err.Error()
+		s.c.DB.WithContext(ctx).Create(&entry)
 		return "", http.StatusBadRequest, err
 	}
+	entry.Event, entry.InvoiceID, entry.Reference = string(result.Event), result.InvoiceID, result.TransactionID
+	entry.Amount, entry.Message = result.Amount.String(), result.Message
+	entry.Status = "success"
+	if result.Event == modules.EventIgnored {
+		entry.Status = "ignored"
+	}
+	s.c.DB.WithContext(ctx).Create(&entry)
 
 	respBody, respCode := result.Response, result.ResponseCode
 	if respCode == 0 {
@@ -193,10 +214,26 @@ func (s *PaymentService) HandleWebhook(ctx context.Context, gatewayName string, 
 			"%s üzerinden iade bildirimi alındı: %s", gatewayName, result.TransactionID)
 
 	case modules.EventChargeback:
+		// A dispute is a case to work, not just an alert: it gets a record
+		// staff can resolve, with the money and the customer attached.
+		dispute := models.Dispute{
+			Gateway: gatewayName, InvoiceID: result.InvoiceID, TransactionID: result.TransactionID,
+			Amount: result.Amount, Currency: result.Currency, Reason: result.Message,
+			Status: "open", OpenedAt: time.Now(),
+		}
+		var invoice models.Invoice
+		if result.InvoiceID > 0 && s.c.DB.WithContext(ctx).First(&invoice, result.InvoiceID).Error == nil {
+			dispute.ClientID = invoice.ClientID
+			if dispute.Currency == "" {
+				dispute.Currency = invoice.Currency
+			}
+		}
+		s.c.DB.WithContext(ctx).Create(&dispute)
 		s.c.Notify.Dispatch(ctx, EventPaymentFailed, modules.Notification{
 			Title:   "Ters ibraz (chargeback) bildirimi",
 			Message: fmt.Sprintf("%d numaralı fatura için itiraz açıldı.", result.InvoiceID),
 			Level:   modules.LevelError,
+			URL:     s.c.AdminLink("/disputes"),
 		})
 	}
 	return respBody, respCode, nil

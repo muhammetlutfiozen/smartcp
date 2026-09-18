@@ -49,6 +49,9 @@ func (s *ClientService) Register(ctx context.Context, in RegisterInput) (*models
 	}
 
 	email := strings.ToLower(strings.TrimSpace(in.Email))
+	if s.c.Lists.EmailBanned(ctx, email) {
+		return nil, httpx.Forbidden("Bu e-posta adresi veya alan adı ile kayıt olunamaz")
+	}
 	var existing int64
 	if err := s.c.DB.WithContext(ctx).Model(&models.User{}).
 		Where("email = ?", email).Count(&existing).Error; err != nil {
@@ -325,14 +328,62 @@ func (s *ClientService) ChangePassword(ctx context.Context, userID uint, current
 	return nil
 }
 
+// ErrSecurityQuestion is returned by RequestPasswordReset when the account
+// has a security question and the answer is missing or wrong. The question
+// text rides along so the form can ask it.
+type ErrSecurityQuestion struct{ Question string }
+
+func (e *ErrSecurityQuestion) Error() string { return "güvenlik sorusu yanıtı gerekli" }
+
+// normaliseAnswer makes a security answer forgiving of case and spacing.
+func normaliseAnswer(answer string) string {
+	return strings.ToLower(strings.Join(strings.Fields(answer), " "))
+}
+
+// SetSecurityQuestion stores a user's question and hashed answer, or clears
+// them when the question id is zero.
+func (s *ClientService) SetSecurityQuestion(ctx context.Context, userID, questionID uint, answer string) error {
+	updates := map[string]any{"security_question_id": 0, "security_answer_hash": ""}
+	if questionID > 0 {
+		var question models.ListEntry
+		if err := s.c.DB.WithContext(ctx).Where("id = ? AND kind = ? AND active = ?",
+			questionID, "security_question", true).First(&question).Error; err != nil {
+			return httpx.BadRequest("Güvenlik sorusu bulunamadı")
+		}
+		if strings.TrimSpace(answer) == "" {
+			return httpx.BadRequest("Güvenlik sorusunun yanıtı boş olamaz")
+		}
+		hash, err := auth.HashPassword(normaliseAnswer(answer), s.c.Cfg.Auth.BcryptCost)
+		if err != nil {
+			return httpx.FromDB(err)
+		}
+		updates["security_question_id"], updates["security_answer_hash"] = questionID, hash
+	}
+	if err := s.c.DB.WithContext(ctx).Model(&models.User{}).Where("id = ?", userID).Updates(updates).Error; err != nil {
+		return httpx.FromDB(err)
+	}
+	return nil
+}
+
 // RequestPasswordReset issues a reset token and mails the link.
 // It never reveals whether the address exists.
-func (s *ClientService) RequestPasswordReset(ctx context.Context, email string) error {
+func (s *ClientService) RequestPasswordReset(ctx context.Context, email, answer string) error {
 	var user models.User
 	err := s.c.DB.WithContext(ctx).Where("email = ?", strings.ToLower(strings.TrimSpace(email))).
 		First(&user).Error
 	if err != nil {
 		return nil
+	}
+
+	// A security question, when set, stands between a stolen mailbox and the
+	// account; the answer is checked like a password.
+	if user.SecurityQuestionID > 0 && user.SecurityAnswerHash != "" {
+		var question models.ListEntry
+		if s.c.DB.WithContext(ctx).First(&question, user.SecurityQuestionID).Error == nil {
+			if answer == "" || !auth.VerifyPassword(user.SecurityAnswerHash, normaliseAnswer(answer)) {
+				return &ErrSecurityQuestion{Question: question.Value}
+			}
+		}
 	}
 
 	token := auth.RandomToken(48)

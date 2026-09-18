@@ -522,3 +522,37 @@ func defaultStr(v, fallback string) string {
 	}
 	return v
 }
+
+// SecurityQuestions lists the questions a customer may choose from.
+func (h *Handler) SecurityQuestions(w http.ResponseWriter, r *http.Request) {
+	var rows []models.ListEntry
+	h.svc.DB.WithContext(r.Context()).Where("kind = ? AND active = ?", "security_question", true).
+		Order("sort_order asc, id asc").Find(&rows)
+	out := make([]map[string]any, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, map[string]any{"id": row.ID, "question": row.Value})
+	}
+	var user models.User
+	current := uint(0)
+	if h.svc.DB.WithContext(r.Context()).First(&user, handlers.Actor(r).ID).Error == nil {
+		current = user.SecurityQuestionID
+	}
+	httpx.OK(w, map[string]any{"questions": out, "current": current})
+}
+
+// SetSecurityQuestion stores the customer's chosen question and answer.
+func (h *Handler) SetSecurityQuestion(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		QuestionID uint   `json:"question_id"`
+		Answer     string `json:"answer" validate:"max=255"`
+	}
+	if err := httpx.Decode(r, &req); err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	if err := h.svc.Clients.SetSecurityQuestion(r.Context(), handlers.Actor(r).ID, req.QuestionID, req.Answer); err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	httpx.Message(w, "Güvenlik sorusu kaydedildi")
+}

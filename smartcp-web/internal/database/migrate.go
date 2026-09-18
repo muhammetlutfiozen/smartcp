@@ -34,6 +34,7 @@ func Entities() []any {
 		&models.Setting{}, &models.LandingBlock{}, &models.EmailTemplate{}, &models.EmailLog{},
 		&models.CustomField{}, &models.CustomFieldValue{},
 		&models.ActivityLog{}, &models.ModuleLog{}, &models.ModuleQueue{}, &models.AddonModule{}, &models.AddonRecord{},
+		&models.GatewayLog{}, &models.Dispute{}, &models.TrackedLink{}, &models.ListEntry{}, &models.TicketFeedback{},
 		&models.NotificationRule{}, &models.Notification{},
 		&models.Todo{}, &models.CalendarEvent{}, &models.Attachment{},
 		&models.CronTaskRun{}, &models.LoginAttempt{}, &models.RefreshToken{}, &models.IPBan{},

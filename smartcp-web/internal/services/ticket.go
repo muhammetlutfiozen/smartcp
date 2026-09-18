@@ -47,6 +47,14 @@ func (s *TicketService) Open(ctx context.Context, in OpenInput) (*models.Ticket,
 	if in.ClientID == nil && (in.Email == "" || in.Name == "") {
 		return nil, httpx.BadRequest("Misafir talebi için ad ve e-posta zorunludur")
 	}
+	// The spam filter and the e-mail ban list guard the public ticket form,
+	// which is the one door on the site that accepts text from anyone.
+	if in.ClientID == nil && s.c.Lists.EmailBanned(ctx, in.Email) {
+		return nil, httpx.Forbidden("Bu e-posta adresinden talep açılamaz")
+	}
+	if phrase, spam := s.c.Lists.LooksLikeSpam(ctx, in.Subject, in.Message); spam {
+		return nil, httpx.BadRequest("Talep spam filtresine takıldı: " + phrase)
+	}
 
 	priority := in.Priority
 	if priority == "" {
@@ -401,6 +409,30 @@ func (s *TicketService) Rate(ctx context.Context, ticketID, clientID uint, ratin
 	}
 	if res.RowsAffected == 0 {
 		return httpx.NotFound("Destek talebi bulunamadı")
+	}
+
+	// The feedback report attributes the rating to the staff member who did
+	// most of the answering, so a poor score lands with the right person.
+	type count struct {
+		AdminID uint
+		N       int64
+	}
+	var top count
+	s.c.DB.WithContext(ctx).Model(&models.TicketReply{}).
+		Select("admin_id, COUNT(*) AS n").
+		Where("ticket_id = ? AND admin_id IS NOT NULL AND admin_id > 0", ticketID).
+		Group("admin_id").Order("n desc").Limit(1).Scan(&top)
+	entry := models.TicketFeedback{
+		TicketID: ticketID, ClientID: clientID, AdminID: top.AdminID,
+		Rating: rating, Comment: feedback, Date: time.Now(),
+	}
+	var existing models.TicketFeedback
+	if err := s.c.DB.WithContext(ctx).Where("ticket_id = ?", ticketID).First(&existing).Error; err == nil {
+		entry.ID = existing.ID
+		entry.CreatedAt = existing.CreatedAt
+	}
+	if err := s.c.DB.WithContext(ctx).Save(&entry).Error; err != nil {
+		s.c.Log.Warn("talep değerlendirmesi kaydedilemedi", "ticket_id", ticketID, "error", err)
 	}
 	return nil
 }

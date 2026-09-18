@@ -63,6 +63,9 @@ func Router(svc *services.Container, cfg *config.Config, scheduler *tasks.Schedu
 		mountCron(api, svc, cfg, scheduler)
 	})
 
+	// Short tracked links live outside /api so they read well in a campaign.
+	r.Get("/go/{slug}", pub.TrackedRedirect)
+
 	// The compiled front end is served from the same origin as the API.
 	mountFrontend(r, cfg)
 	return r
@@ -130,6 +133,8 @@ func mountClient(api chi.Router, cli *client.Handler, pub *public.Handler, authn
 		c.Get("/profile", cli.Profile)
 		c.Put("/profile", cli.UpdateProfile)
 		c.Post("/profile/password", cli.ChangePassword)
+		c.Get("/profile/security-question", cli.SecurityQuestions)
+		c.Post("/profile/security-question", cli.SetSecurityQuestion)
 		c.Post("/profile/2fa/setup", cli.Setup2FA)
 		c.Post("/profile/2fa/confirm", cli.Confirm2FA)
 		c.Post("/profile/2fa/disable", cli.Disable2FA)

@@ -27,6 +27,7 @@ type Config struct {
 // App holds general product level settings.
 type App struct {
 	Name        string
+	Version     string // stamped by the binary at start-up
 	URL         string
 	ClientURL   string
 	Env         string // development | staging | production

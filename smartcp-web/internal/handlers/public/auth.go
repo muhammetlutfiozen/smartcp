@@ -3,6 +3,7 @@
 package public
 
 import (
+	"errors"
 	"net/http"
 	"time"
 
@@ -134,7 +135,8 @@ func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 
 // forgotRequest asks for a password reset link.
 type forgotRequest struct {
-	Email string `json:"email" validate:"required,email"`
+	Email  string `json:"email" validate:"required,email"`
+	Answer string `json:"answer" validate:"max=255"`
 }
 
 // ForgotPassword sends a reset link without revealing whether the account exists.
@@ -144,7 +146,13 @@ func (h *Handler) ForgotPassword(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, r, err)
 		return
 	}
-	if err := h.svc.Clients.RequestPasswordReset(r.Context(), req.Email); err != nil {
+	if err := h.svc.Clients.RequestPasswordReset(r.Context(), req.Email, req.Answer); err != nil {
+		var question *services.ErrSecurityQuestion
+		if errors.As(err, &question) {
+			// Not an error to the form: it now has a question to ask.
+			httpx.OK(w, map[string]any{"security_question": question.Question, "answer_required": true})
+			return
+		}
 		httpx.Error(w, r, err)
 		return
 	}

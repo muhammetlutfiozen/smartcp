@@ -287,6 +287,59 @@ func mountAdmin(api chi.Router, adm *admin.Handler, authn *middleware.Authentica
 		a.With(middleware.RequirePermission("staff.manage")).Post("/api-credentials", adm.CreateAPICredential)
 		a.With(middleware.RequirePermission("staff.manage")).Delete("/api-credentials/{id}", adm.RevokeAPICredential)
 
+		// Login accounts (a user may reach several clients).
+		a.With(middleware.RequirePermission("clients.view")).Get("/users", adm.Users)
+		a.With(middleware.RequirePermission("clients.edit")).Post("/users/{id}/password", adm.UserPassword)
+		a.With(middleware.RequirePermission("clients.edit")).Post("/users/{id}", adm.UserUpdate)
+		a.With(middleware.RequirePermission("services.view")).Get("/service-addons", adm.ServiceAddons)
+		a.With(middleware.RequirePermission("orders.manage")).Post("/orders", adm.CreateOrder)
+
+		// Reports beyond the dashboard.
+		a.Group(func(g chi.Router) {
+			g.Use(middleware.RequirePermission("reports.view"))
+			g.Get("/reports/invoice-totals", adm.InvoiceTotals)
+			g.Get("/reports/daily-performance", adm.DailyPerformance)
+			g.Get("/reports/income-forecast", adm.IncomeForecast)
+			g.Get("/reports/annual-income", adm.AnnualIncome)
+			g.Get("/reports/new-customers", adm.NewCustomers)
+			g.Get("/reports/ticket-feedback", adm.TicketFeedbackReport)
+			g.Get("/reports/invoice-export", adm.InvoiceExport)
+		})
+
+		// Disputes and the gateway callback log.
+		a.With(middleware.RequirePermission("invoices.view")).Get("/disputes", adm.Disputes)
+		a.With(middleware.RequirePermission("invoices.edit")).Post("/disputes/{id}", adm.UpdateDispute)
+		a.With(middleware.RequirePermission("logs.view")).Get("/logs/gateway", adm.GatewayLogs)
+
+		// Tools.
+		a.Group(func(g chi.Router) {
+			g.Use(middleware.RequirePermission("tools.export"))
+			g.Get("/tools/whois", adm.Whois)
+			g.Get("/tools/dns", adm.DNSLookup)
+			g.Get("/tools/system-info", adm.SystemInfo)
+			g.Get("/tracked-links", adm.TrackedLinks)
+			g.Post("/tracked-links", adm.SaveTrackedLink)
+			g.Delete("/tracked-links/{id}", adm.DeleteTrackedLink)
+		})
+		a.Group(func(g chi.Router) {
+			g.Use(middleware.RequirePermission("settings.manage"))
+			g.Get("/tools/database", adm.DatabaseStatus)
+			g.Post("/tools/cleanup", adm.Cleanup)
+			g.Get("/tools/backup", adm.DatabaseBackup)
+			g.Get("/lists/{kind}", adm.ListEntries)
+			g.Post("/lists/{kind}", adm.SaveListEntry)
+			g.Delete("/lists/{kind}/{id}", adm.DeleteListEntry)
+			g.Get("/ip-bans", adm.IPBans)
+			g.Post("/ip-bans", adm.SaveIPBan)
+			g.Delete("/ip-bans/{id}", adm.DeleteIPBan)
+			g.Get("/order-statuses", adm.OrderStatuses)
+			g.Post("/order-statuses", adm.SaveOrderStatus)
+			g.Delete("/order-statuses/{id}", adm.DeleteOrderStatus)
+		})
+		a.With(middleware.RequirePermission("products.view")).Get("/bundles", adm.Bundles)
+		a.With(middleware.RequirePermission("products.manage")).Post("/bundles", adm.SaveBundle)
+		a.With(middleware.RequirePermission("products.manage")).Delete("/bundles/{id}", adm.DeleteBundle)
+
 		// Logs
 		a.Group(func(g chi.Router) {
 			g.Use(middleware.RequirePermission("logs.view"))

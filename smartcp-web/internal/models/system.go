@@ -349,3 +349,91 @@ type AddonRecord struct {
 
 // TableName pins the table name.
 func (AddonRecord) TableName() string { return "addon_records" }
+
+// GatewayLog records every callback a payment gateway sends, successful or
+// not (WHMCS tblgatewaylog). When a payment goes missing, this is where the
+// operator looks first.
+type GatewayLog struct {
+	Base
+	Gateway    string    `gorm:"size:64;index" json:"gateway"`
+	Event      string    `gorm:"size:64" json:"event"`
+	InvoiceID  uint      `gorm:"index" json:"invoice_id"`
+	Reference  string    `gorm:"size:190" json:"reference"`
+	Amount     string    `gorm:"size:32" json:"amount"`
+	Status     string    `gorm:"size:32;index" json:"status"` // success|failed|ignored
+	Message    string    `gorm:"size:512" json:"message"`
+	Payload    string    `gorm:"type:text" json:"payload"`
+	IPAddress  string    `gorm:"size:45" json:"ip_address"`
+	ReceivedAt time.Time `gorm:"index" json:"received_at"`
+}
+
+// TableName pins the table name.
+func (GatewayLog) TableName() string { return "gateway_logs" }
+
+// Dispute is a chargeback or payment dispute raised at the gateway. It is
+// opened by the webhook and closed by staff once the case is resolved.
+type Dispute struct {
+	Base
+	Gateway       string     `gorm:"size:64" json:"gateway"`
+	InvoiceID     uint       `gorm:"index" json:"invoice_id"`
+	ClientID      uint       `gorm:"index" json:"client_id"`
+	TransactionID string     `gorm:"size:190" json:"transaction_id"`
+	Amount        Money      `gorm:"type:decimal(20,6);default:0" json:"amount"`
+	Currency      string     `gorm:"size:3" json:"currency"`
+	Reason        string     `gorm:"size:255" json:"reason"`
+	Status        string     `gorm:"size:24;index;default:open" json:"status"` // open|won|lost|withdrawn
+	Notes         string     `gorm:"type:text" json:"notes"`
+	OpenedAt      time.Time  `json:"opened_at"`
+	ResolvedAt    *time.Time `json:"resolved_at"`
+	Invoice       *Invoice   `gorm:"foreignKey:InvoiceID" json:"invoice,omitempty"`
+	Client        *Client    `gorm:"foreignKey:ClientID" json:"client,omitempty"`
+}
+
+// TableName pins the table name.
+func (Dispute) TableName() string { return "disputes" }
+
+// TrackedLink is a short redirect whose clicks are counted (WHMCS Link
+// Tracking), for measuring campaigns and partner links.
+type TrackedLink struct {
+	Base
+	Name      string     `gorm:"size:190" json:"name"`
+	Slug      string     `gorm:"size:64;uniqueIndex" json:"slug"`
+	TargetURL string     `gorm:"size:1024" json:"target_url"`
+	Clicks    int        `json:"clicks"`
+	LastClick *time.Time `json:"last_click"`
+	Active    bool       `gorm:"default:true" json:"active"`
+}
+
+// TableName pins the table name.
+func (TrackedLink) TableName() string { return "tracked_links" }
+
+// ListEntry is one row of a simple administrative list: banned e-mail
+// domains, security questions, ticket spam filters. One table serves them
+// all; Kind tells them apart.
+type ListEntry struct {
+	Base
+	Kind      string `gorm:"size:32;index" json:"kind"`
+	Value     string `gorm:"size:255" json:"value"`
+	Label     string `gorm:"size:255" json:"label"`
+	Notes     string `gorm:"size:512" json:"notes"`
+	Active    bool   `gorm:"default:true" json:"active"`
+	SortOrder int    `json:"sort_order"`
+}
+
+// TableName pins the table name.
+func (ListEntry) TableName() string { return "list_entries" }
+
+// TicketFeedback is the rating a customer gives a closed ticket.
+type TicketFeedback struct {
+	Base
+	TicketID uint      `gorm:"uniqueIndex" json:"ticket_id"`
+	ClientID uint      `gorm:"index" json:"client_id"`
+	AdminID  uint      `gorm:"index" json:"admin_id"` // who answered most
+	Rating   int       `json:"rating"`                // 1..5
+	Comment  string    `gorm:"type:text" json:"comment"`
+	Date     time.Time `json:"date"`
+	Ticket   *Ticket   `gorm:"foreignKey:TicketID" json:"ticket,omitempty"`
+}
+
+// TableName pins the table name.
+func (TicketFeedback) TableName() string { return "ticket_feedback" }

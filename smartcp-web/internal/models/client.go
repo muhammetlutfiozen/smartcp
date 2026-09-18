@@ -144,24 +144,27 @@ func (c Contact) FullName() string { return c.FirstName + " " + c.LastName }
 // which is how Smart CP models WHMCS 8 style multi-account access.
 type User struct {
 	SoftBase
-	Email             string     `gorm:"size:190;uniqueIndex;not null" json:"email"`
-	FirstName         string     `gorm:"size:120" json:"first_name"`
-	LastName          string     `gorm:"size:120" json:"last_name"`
-	PasswordHash      string     `gorm:"size:255" json:"-"`
-	Language          string     `gorm:"size:8;default:tr" json:"language"`
-	TwoFactor         bool       `json:"two_factor_enabled"`
-	TwoFactorSecret   string     `gorm:"size:255" json:"-"`
-	RecoveryCodes     StringList `gorm:"type:text" json:"-"`
-	EmailVerified     bool       `json:"email_verified"`
-	VerifyToken       string     `gorm:"size:64;index" json:"-"`
-	ResetToken        string     `gorm:"size:64;index" json:"-"`
-	ResetExpires      *time.Time `json:"-"`
-	FailedLogins      int        `json:"-"`
-	LockedUntil       *time.Time `json:"-"`
-	LastLoginAt       *time.Time `json:"last_login_at"`
-	LastLoginIP       string     `gorm:"size:45" json:"last_login_ip"`
-	PasswordChangedAt *time.Time `json:"password_changed_at"`
-	LegacyID          uint       `gorm:"index" json:"legacy_id,omitempty"`
+	Email           string     `gorm:"size:190;uniqueIndex;not null" json:"email"`
+	FirstName       string     `gorm:"size:120" json:"first_name"`
+	LastName        string     `gorm:"size:120" json:"last_name"`
+	PasswordHash    string     `gorm:"size:255" json:"-"`
+	Language        string     `gorm:"size:8;default:tr" json:"language"`
+	TwoFactor       bool       `json:"two_factor_enabled"`
+	TwoFactorSecret string     `gorm:"size:255" json:"-"`
+	RecoveryCodes   StringList `gorm:"type:text" json:"-"`
+	EmailVerified   bool       `json:"email_verified"`
+	VerifyToken     string     `gorm:"size:64;index" json:"-"`
+	ResetToken      string     `gorm:"size:64;index" json:"-"`
+	// A security question guards the password reset when the user set one.
+	SecurityQuestionID uint       `json:"security_question_id"`
+	SecurityAnswerHash string     `gorm:"size:255" json:"-"`
+	ResetExpires       *time.Time `json:"-"`
+	FailedLogins       int        `json:"-"`
+	LockedUntil        *time.Time `json:"-"`
+	LastLoginAt        *time.Time `json:"last_login_at"`
+	LastLoginIP        string     `gorm:"size:45" json:"last_login_ip"`
+	PasswordChangedAt  *time.Time `json:"password_changed_at"`
+	LegacyID           uint       `gorm:"index" json:"legacy_id,omitempty"`
 }
 
 // TableName pins the table name.

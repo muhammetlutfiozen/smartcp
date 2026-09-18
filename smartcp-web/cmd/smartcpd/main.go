@@ -35,6 +35,9 @@ func main() {
 
 func run() error {
 	cfg, err := config.Load()
+	if err == nil {
+		cfg.App.Version = version
+	}
 	if err != nil {
 		return fmt.Errorf("yapılandırma yüklenemedi: %w", err)
 	}

@@ -2,8 +2,13 @@ package public
 
 import (
 	"net/http"
+	"time"
+
+	"github.com/go-chi/chi/v5"
+	"gorm.io/gorm"
 
 	"github.com/smartcp/smartcp/internal/httpx"
+	"github.com/smartcp/smartcp/internal/models"
 )
 
 // LicenseCheck is the endpoint licensed software calls to verify its key. It
@@ -35,4 +40,21 @@ func (h *Handler) LicenseCheck(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.OK(w, result)
+}
+
+// TrackedRedirect follows a short link and counts the click. Unknown or
+// disabled links go to the home page rather than an error: a stale link in a
+// campaign should not strand the visitor.
+func (h *Handler) TrackedRedirect(w http.ResponseWriter, r *http.Request) {
+	slug := chi.URLParam(r, "slug")
+	var link models.TrackedLink
+	err := h.svc.DB.WithContext(r.Context()).Where("slug = ? AND active = ?", slug, true).First(&link).Error
+	if err != nil {
+		http.Redirect(w, r, h.cfg.App.ClientURL+"/", http.StatusFound)
+		return
+	}
+	now := time.Now()
+	h.svc.DB.WithContext(r.Context()).Model(&link).
+		Updates(map[string]any{"clicks": gorm.Expr("clicks + 1"), "last_click": now})
+	http.Redirect(w, r, link.TargetURL, http.StatusFound)
 }

@@ -54,6 +54,8 @@ type Container struct {
 	Bundles      *BundleService
 	Addons       *AddonService
 	AddonModules *AddonModuleService
+	Insights     *InsightService
+	Lists        *ListService
 	MailPipe     *MailPipeService
 	Landing      *LandingService
 }
@@ -100,6 +102,8 @@ func New(db *database.DB, cfg *config.Config, log *slog.Logger) (*Container, err
 	c.Bundles = &BundleService{c: c}
 	c.Addons = &AddonService{c: c}
 	c.AddonModules = &AddonModuleService{c: c}
+	c.Insights = &InsightService{c: c}
+	c.Lists = &ListService{c: c}
 	c.MailPipe = &MailPipeService{c: c}
 	c.Landing = &LandingService{c: c}
 
