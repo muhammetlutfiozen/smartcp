@@ -98,3 +98,36 @@ func TestSessionCapableModulesAdvertiseAdminSSO(t *testing.T) {
 		t.Error("manual modülü admin_sso bildirmemeli")
 	}
 }
+
+// A connection test that succeeds has to be visible on the server card: the
+// result is what the card, the dashboard's "servers down" count and the
+// outage alert all read.
+func TestServerTestPersistsTheResult(t *testing.T) {
+	svc := newTestContainer(t)
+	ctx := context.Background()
+
+	server := models.Server{Name: "Elle", Module: "manual", Hostname: "panel.ornek.com", Active: true}
+	if err := database.CreateWithFlags(svc.DB.DB, &server); err != nil {
+		t.Fatalf("sunucu eklenemedi: %v", err)
+	}
+
+	status, err := svc.Provisioning.TestServer(ctx, server.ID)
+	if err != nil {
+		t.Fatalf("test başarısız: %v", err)
+	}
+	if !status.Reachable {
+		t.Fatalf("manual modülü her zaman erişilebilir olmalı: %+v", status)
+	}
+
+	var stored models.Server
+	svc.DB.First(&stored, server.ID)
+	if !stored.Reachable {
+		t.Fatal("başarılı test kayda yansımadı: sunucu hâlâ erişilemez görünüyor")
+	}
+	if stored.LastCheckAt == nil {
+		t.Fatal("son kontrol zamanı yazılmadı")
+	}
+	if stored.StatusMsg != status.Message {
+		t.Fatalf("durum mesajı yazılmadı: %q", stored.StatusMsg)
+	}
+}

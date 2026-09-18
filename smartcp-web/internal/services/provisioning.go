@@ -650,22 +650,31 @@ func (s *ProvisioningService) TestServer(ctx context.Context, serverID uint) (*m
 	}
 
 	status, testErr := mod.TestConnection(ctx, s.serverConfig(&server))
+
+	// The result is written through the struct, selecting the fields
+	// explicitly: a map keyed by JSON names silently failed ("no such column:
+	// load_average"), so no test — and no nightly check — ever persisted, and
+	// every server showed as unreachable regardless of the answer.
 	now := time.Now()
-	updates := map[string]any{
-		"last_check_at":  now,
-		"reachable":      status.Reachable,
-		"status_message": status.Message,
-	}
+	server.LastCheckAt = &now
+	server.Reachable = status.Reachable
+	server.StatusMsg = status.Message
+	fields := []string{"LastCheckAt", "Reachable", "StatusMsg"}
 	if status.LoadAverage != "" {
-		updates["load_average"] = status.LoadAverage
+		server.LoadAvg = status.LoadAverage
+		fields = append(fields, "LoadAvg")
 	}
 	if status.ActiveAccounts > 0 {
-		updates["active_accounts"] = status.ActiveAccounts
+		server.ActiveAccounts = status.ActiveAccounts
+		fields = append(fields, "ActiveAccounts")
 	}
 	if status.DiskUsedPct > 0 {
-		updates["disk_used_pct"] = status.DiskUsedPct
+		server.DiskUsedPct = status.DiskUsedPct
+		fields = append(fields, "DiskUsedPct")
 	}
-	s.c.DB.WithContext(ctx).Model(&server).Updates(updates)
+	if err := s.c.DB.WithContext(ctx).Model(&server).Select(fields).Updates(&server).Error; err != nil {
+		s.c.Log.Error("sunucu durumu kaydedilemedi", "server_id", server.ID, "error", err)
+	}
 
 	if testErr != nil {
 		return &status, httpx.BadRequest("Bağlantı testi başarısız: " + testErr.Error())
