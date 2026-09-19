@@ -10,7 +10,7 @@ COPY web/ ./
 RUN npm run build
 
 # ─── Go derleme ──────────────────────────────────────────────────────────────
-FROM golang:1.25-alpine AS api
+FROM golang:1.26-alpine AS api
 WORKDIR /build
 
 RUN apk add --no-cache git ca-certificates tzdata

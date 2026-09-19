@@ -635,9 +635,13 @@ func (h *Handler) DatabaseBackup(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		cmd := exec.CommandContext(ctx, tool, args...)
+		// Both tools read the password from the environment, which keeps it out
+		// of the process list.
+		passwordVar := "MYSQL_PWD"
 		if h.cfg.Database.Driver == "postgres" {
-			cmd.Env = append(os.Environ(), "PGPASSWORD="+h.cfg.Database.Password)
+			passwordVar = "PGPASSWORD"
 		}
+		cmd.Env = append(os.Environ(), passwordVar+"="+h.cfg.Database.Password)
 		var out, stderr bytes.Buffer
 		cmd.Stdout, cmd.Stderr = &out, &stderr
 		if err := cmd.Run(); err != nil {
@@ -653,8 +657,8 @@ func (h *Handler) DatabaseBackup(w http.ResponseWriter, r *http.Request) {
 }
 
 // dumpCommand builds the dump invocation for a networked database. The
-// password goes through the environment (PostgreSQL) or a client option
-// (MySQL), never through argv where other users could read it.
+// password is never part of argv (where every local user could read it); the
+// caller passes it through PGPASSWORD / MYSQL_PWD.
 func dumpCommand(cfg config.Database) (string, []string) {
 	port := cfg.Port
 	if cfg.Driver == "postgres" {
@@ -671,7 +675,6 @@ func dumpCommand(cfg config.Database) (string, []string) {
 	}
 	return "mysqldump", []string{
 		"--single-transaction", "--routines", "--triggers",
-		"-h", cfg.Host, "-P", fmt.Sprint(port), "-u", cfg.User,
-		"--password=" + cfg.Password, cfg.Name,
+		"-h", cfg.Host, "-P", fmt.Sprint(port), "-u", cfg.User, cfg.Name,
 	}
 }
